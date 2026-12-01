@@ -20,8 +20,8 @@
     
     "autoload": {
         "psr-4": {
-            "Splash\\SyliusSplashPlugin\\":     "src/",
-            "Test\\Splash\\SyliusSplashPlugin\\":     "tests/"
+            "Splash\\SyliusSplashPlugin\\":             "src/",
+            "Test\\Splash\\SyliusSplashPlugin\\":       "tests/"
         }
     },
 
@@ -32,13 +32,16 @@
     },
     
     "require-dev": {
-        "badpixxel/php-sdk":                            "dev-main"
+        "badpixxel/php-sdk":                            "^2.0"
     },
 
     "config": {
         "allow-plugins": {
             "phpro/grumphp": true,
             "symfony/thanks": false
+        },
+        "audit": {
+            "block-insecure":   false
         }
     }
 }

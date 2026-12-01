@@ -13,7 +13,7 @@
  *  file that was distributed with this source code.
  */
 
-namespace   Splash\SyliusSplashPlugin\Services;
+namespace Splash\SyliusSplashPlugin\Services;
 
 use ArrayObject;
 use Doctrine\Common\Collections\Collection;

@@ -13,7 +13,7 @@
  *  file that was distributed with this source code.
  */
 
-namespace   Splash\SyliusSplashPlugin\Services;
+namespace Splash\SyliusSplashPlugin\Services;
 
 use Doctrine\ORM\EntityManagerInterface as Manager;
 use Exception;

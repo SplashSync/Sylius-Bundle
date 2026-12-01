@@ -13,11 +13,11 @@
  *  file that was distributed with this source code.
  */
 
-namespace   Splash\SyliusSplashPlugin\Services;
+namespace Splash\SyliusSplashPlugin\Services;
 
 use ArrayObject;
 use Doctrine\ORM\EntityManagerInterface as Manager;
-use Splash\Core\SplashCore      as Splash;
+use Splash\Core\SplashCore as Splash;
 use Splash\Models\Objects\ObjectsTrait;
 use Splash\SyliusSplashPlugin\Helpers\ChannelsAwareTrait;
 use Sylius\Bundle\ChannelBundle\Doctrine\ORM\ChannelRepository as Channels;

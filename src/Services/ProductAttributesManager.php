@@ -13,11 +13,11 @@
  *  file that was distributed with this source code.
  */
 
-namespace   Splash\SyliusSplashPlugin\Services;
+namespace Splash\SyliusSplashPlugin\Services;
 
 use ArrayObject;
 use Doctrine\ORM\EntityManagerInterface as Manager;
-use Splash\Core\SplashCore      as Splash;
+use Splash\Core\SplashCore as Splash;
 use Splash\SyliusSplashPlugin\Services\ProductTranslationsManager as Translations;
 use Sylius\Bundle\ProductBundle\Doctrine\ORM\ProductOptionRepository as Options;
 use Sylius\Component\Core\Model\ProductVariantInterface as Variant;

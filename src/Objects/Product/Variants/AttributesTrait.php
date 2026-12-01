@@ -185,7 +185,7 @@ trait AttributesTrait
         }
         //====================================================================//
         // Walk on All Available Languages
-        foreach ($this->translations->getLocales()  as $locale) {
+        foreach ($this->translations->getLocales() as $locale) {
             //====================================================================//
             // Decode Multilang Field Name
             $baseFieldName = $this->translations->fieldNameDecode($locale, $fieldName);

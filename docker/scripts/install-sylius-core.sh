@@ -31,6 +31,11 @@ if [ ! -f /home/core.installed.lock ]; then
     composer config --global --no-plugins allow-plugins
 
     ################################################################################
+    # FIX Composer 2.9+ Security Blocking: allow outdated Sylius versions
+    echo "Disable Composer Security Blocking"
+    composer config --global --no-plugins audit.block-insecure false
+
+    ################################################################################
     # Install Sylius Standard Project
     echo "Install Sylius $SYLIUS_VERSION"
     composer create-project sylius/sylius-standard /var/www/html $SYLIUS_VERSION
