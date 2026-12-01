@@ -27,6 +27,12 @@ if [ ! -f /home/module.installed.lock ]; then
     composer config minimum-stability dev
     COMPOSER_MEMORY_LIMIT=-1 composer require splash/sylius-splash-plugin:dev-local --no-scripts --no-progress --no-suggest
 
+    ################################################################################
+    # FIX Sylius Standard 1.13+ requires PhpUnit 10, Splash Core 2.x Tests needs PhpUnit 9
+    echo "Force PhpUnit 9 for Splash Core Tests"
+    composer require --dev "phpunit/phpunit:^9.6" --no-update --no-interaction
+    COMPOSER_MEMORY_LIMIT=-1 composer update phpunit/phpunit lchrusciel/api-test-case -W --no-scripts --no-progress --no-interaction
+
     echo "YEP" > /home/module.installed.lock
 else
     echo "SKIP >> Splash DEV Module Already Installed"

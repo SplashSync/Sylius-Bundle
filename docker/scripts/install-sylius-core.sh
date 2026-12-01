@@ -28,6 +28,7 @@ if [ ! -f /home/core.installed.lock ]; then
     composer config --global --no-plugins allow-plugins.symfony/flex true
     composer config --global --no-plugins allow-plugins.phpstan/extension-installer true
     composer config --global --no-plugins allow-plugins.dealerdirect/phpcodesniffer-composer-installer false
+    composer config --global --no-plugins allow-plugins.rector/extension-installer false
     composer config --global --no-plugins allow-plugins
 
     ################################################################################
