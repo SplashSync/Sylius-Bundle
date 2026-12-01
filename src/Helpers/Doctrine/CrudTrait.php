@@ -17,8 +17,8 @@ namespace Splash\SyliusSplashPlugin\Helpers\Doctrine;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Splash\Client\Splash;
+use Sylius\Bundle\ResourceBundle\Doctrine\ORM\EntityRepository;
 use Sylius\Component\Resource\Model\ResourceInterface;
-use Sylius\Component\Resource\Repository\RepositoryInterface;
 
 /**
  * Generic Doctrine Object Crud Helps
@@ -33,9 +33,11 @@ trait CrudTrait
     protected EntityManagerInterface $entityManager;
 
     /**
-     * @var RepositoryInterface
+     * Sylius Objects Repository
+     *
+     * @var EntityRepository
      */
-    protected RepositoryInterface $repository;
+    protected EntityRepository $repository;
 
     /**
      * Load Request Object
