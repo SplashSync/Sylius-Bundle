@@ -1,0 +1,38 @@
+################################################################################
+#
+#  This file is part of SplashSync Project.
+#
+#  Copyright (C) Splash Sync <www.splashsync.com>
+#
+#  This program is distributed in the hope that it will be useful,
+#  but WITHOUT ANY WARRANTY; without even the implied warranty of
+#  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+#
+#  For the full copyright and license information, please view the LICENSE
+#  file that was distributed with this source code.
+#
+#  @author Bernard Paquier <contact@splashsync.com>
+#
+################################################################################
+
+################################################################################
+# SQLite Compatibility
+################################################################################
+
+################################################################################
+# The atomic promotions usage modifier uses MySQL native SQL ("FOR UPDATE"):
+# drop the decoration, the default Doctrine modifier is used instead.
+services:
+    sylius.promotion_usage_modifier.atomic:     '@sylius.promotion_usage_modifier'
+
+################################################################################
+# Sylius 1.x date functions are MySQL/PostgreSQL only (admin dashboard)
+doctrine:
+    orm:
+        dql:
+            string_functions:
+                DAY:                App\Doctrine\SqliteDateFunction
+                HOUR:               App\Doctrine\SqliteDateFunction
+                MONTH:              App\Doctrine\SqliteDateFunction
+                WEEK:               App\Doctrine\SqliteDateFunction
+                YEAR:               App\Doctrine\SqliteDateFunction

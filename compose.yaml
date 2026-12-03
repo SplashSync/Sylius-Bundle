@@ -1,0 +1,55 @@
+################################################################################
+#
+#  This file is part of SplashSync Project.
+#
+#  Copyright (C) Splash Sync <www.splashsync.com>
+#
+#  This program is distributed in the hope that it will be useful,
+#  but WITHOUT ANY WARRANTY; without even the implied warranty of
+#  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+#
+#  For the full copyright and license information, please view the LICENSE
+#  file that was distributed with this source code.
+#
+#  @author Bernard Paquier <contact@splashsync.com>
+#
+################################################################################
+
+################################################################################
+# Docker Compose — Dev environment for the Splash Sync Plugin for Sylius
+#
+# Each service lives in its own file under docker/ and is pulled in via the
+# `include` directive (Compose v2.20+). Sylius runs from all-in-one images
+# (docker/sylius/Dockerfile): Sylius installed, SQLite database with fixtures
+# copied in RAM on each start, admin assets compiled. Same images in CI/CD.
+#
+#   - Sylius 1.14        : always started (LTS, bridge with Gen 2)
+#   - Sylius 2.0 & 2.2   : profile "sylius2" (docker compose --profile sylius2 up -d)
+#
+# Inside a container: `make` lists the available commands (db, module, test...).
+#
+# Hosts to add to /etc/hosts (make docker-ips):
+#
+#   172.122.0.114   v1-14.sylius.local
+#   172.122.0.200   v2-0.sylius.local
+#   172.122.0.202   v2-2.sylius.local
+#   172.122.0.100   toolkit.sylius.local
+#
+################################################################################
+
+name: "splash-sylius"
+
+include:
+    - ./docker/sylius-1.14.yml
+    - ./docker/sylius-2.0.yml
+    - ./docker/sylius-2.2.yml
+    - ./docker/toolkit.yml
+
+################################################################################
+# Default Private Network
+networks:
+    default:
+        driver:             bridge
+        ipam:
+            config:
+                - subnet:   172.122.0.0/24

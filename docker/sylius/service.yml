@@ -1,0 +1,39 @@
+################################################################################
+#
+#  This file is part of SplashSync Project.
+#
+#  Copyright (C) Splash Sync <www.splashsync.com>
+#
+#  This program is distributed in the hope that it will be useful,
+#  but WITHOUT ANY WARRANTY; without even the implied warranty of
+#  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+#
+#  For the full copyright and license information, please view the LICENSE
+#  file that was distributed with this source code.
+#
+#  @author Bernard Paquier <contact@splashsync.com>
+#
+################################################################################
+
+################################################################################
+# Sylius All-In-One — Common Service Definition
+#
+# Not included in compose.yaml: each docker/sylius-X.Y.yml extends it.
+################################################################################
+
+services:
+
+    sylius:
+        build:
+            context:            ${PWD}/docker/sylius
+        tty:                    true
+        environment:
+            APP_ENV:            dev
+            APP_DEBUG:          1
+            SPLASH_WS_KEY:      ThisTokenIsNotSoSecretChangeIt
+            SPLASH_WS_HOST:     http://toolkit.sylius.local/ws/soap
+        volumes:
+            # Splash Sylius Plugin sources (same path as GitLab CI)
+            - ${PWD}:/builds/SplashSync/Sylius-Bundle:ro
+            # In-container Makefile: live edits without image rebuild
+            - ${PWD}/docker/sylius:/opt/sylius:ro

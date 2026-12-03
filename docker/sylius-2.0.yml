@@ -1,0 +1,40 @@
+################################################################################
+#
+#  This file is part of SplashSync Project.
+#
+#  Copyright (C) Splash Sync <www.splashsync.com>
+#
+#  This program is distributed in the hope that it will be useful,
+#  but WITHOUT ANY WARRANTY; without even the implied warranty of
+#  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+#
+#  For the full copyright and license information, please view the LICENSE
+#  file that was distributed with this source code.
+#
+#  @author Bernard Paquier <contact@splashsync.com>
+#
+################################################################################
+
+################################################################################
+# Sylius 2.0 — PHP 8.3
+################################################################################
+
+services:
+
+    sylius-2.0:
+        extends:
+            file:               sylius/service.yml
+            service:            sylius
+        image:                  registry.gitlab.com/splashsync/sylius-bundle:sylius-2.0
+        build:
+            args:
+                SYLIUS_VERSION: "2.0"
+                PHP_VERSION:    "8.3"
+        container_name:         v2-0.sylius.local
+        profiles:               [ "sylius2" ]
+        environment:
+            SPLASH_WS_ID:       ThisIsSylius20Key
+        networks:
+            default:
+                ipv4_address:   172.122.0.200
+                aliases:        [ v2-0.sylius.local ]

@@ -1,4 +1,3 @@
-#!/bin/sh
 ################################################################################
 #
 #  This file is part of SplashSync Project.
@@ -17,10 +16,18 @@
 ################################################################################
 
 ################################################################################
-# Check if Yarn is Installed
-if [ ! -f /home/yarn.installed.lock ]; then
-    wall-e auto --ansi
-    echo "YEP" > /home/yarn.installed.lock
-else
-    echo "SKIP >> Yarn for Ubuntu Already Installed"
-fi
+# Splash Toolkit V3 — Local Splash server for all Sylius versions
+################################################################################
+
+services:
+
+    toolkit:
+        image:                  'splashsync/toolkit:3.0'
+        container_name:         toolkit.sylius.local
+        hostname:               toolkit.sylius.local
+        volumes:
+            - ${PWD}/docker/toolkit/splash.yaml:/app/config/packages/splash.yaml:ro
+        networks:
+            default:
+                ipv4_address:   172.122.0.100
+                aliases:        [ toolkit.sylius.local ]

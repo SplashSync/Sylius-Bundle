@@ -1,14 +1,18 @@
 
+################################################################################
+# Splash Connection: static values for CI/CD
+# In local dev, "make module" replaces them with each container env vars
+# (SPLASH_WS_ID, SPLASH_WS_KEY, SPLASH_WS_HOST): the bundle reads connections
+# at container compilation, %env()% placeholders are not resolved there.
 splash:
     connections:
-        sylius:    
+        sylius:
             name:           Sylius Server
             id:             ThisIsSyliusWsId
             key:            ThisIsSyliusWsEncryptionKey
             host:           http://toolkit.sylius.local/ws/soap
     test:
-        VAT:                0
-        
+        VAT:                0.0
+
 splash_sylius_splash:
     default_channel:    FASHION_WEB
-    

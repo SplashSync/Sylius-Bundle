@@ -1,5 +1,5 @@
 
 splash_ws:
-    resource: "@SplashBundle/Resources/config/routing.yml"
+    resource: "@SplashBundle/Resources/config/routing.php"
     prefix: /ws
     

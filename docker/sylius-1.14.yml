@@ -1,4 +1,3 @@
-#!/bin/sh
 ################################################################################
 #
 #  This file is part of SplashSync Project.
@@ -16,19 +15,25 @@
 #
 ################################################################################
 
-set -e
-cd /var/www/html
-
 ################################################################################
-# Check if Sylius Assets is Installed
-if [ ! -f /home/assets.installed.lock ]; then
+# Sylius 1.14 — PHP 8.3
+################################################################################
 
-    echo "Install Sylius Assets"
-    yarn install && yarn build
-    bin/console assets:install public --no-interaction
-    bin/console sylius:theme:assets:install public --no-interaction
+services:
 
-    echo "YEP" > /home/assets.installed.lock
-else
-    echo "SKIP >> Sylius Assets Already Installed"
-fi
+    sylius-1.14:
+        extends:
+            file:               sylius/service.yml
+            service:            sylius
+        image:                  registry.gitlab.com/splashsync/sylius-bundle:sylius-1.14
+        build:
+            args:
+                SYLIUS_VERSION: "1.14"
+                PHP_VERSION:    "8.3"
+        container_name:         v1-14.sylius.local
+        environment:
+            SPLASH_WS_ID:       ThisIsSylius114Key
+        networks:
+            default:
+                ipv4_address:   172.122.0.114
+                aliases:        [ v1-14.sylius.local ]

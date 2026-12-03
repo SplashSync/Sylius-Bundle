@@ -1,21 +1,71 @@
+################################################################################
+#
+#  This file is part of SplashSync Project.
+#
+#  Copyright (C) Splash Sync <www.splashsync.com>
+#
+#  This program is distributed in the hope that it will be useful,
+#  but WITHOUT ANY WARRANTY; without even the implied warranty of
+#  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+#
+#  For the full copyright and license information, please view the LICENSE
+#  file that was distributed with this source code.
+#
+#  @author Bernard Paquier <contact@splashsync.com>
+#
+################################################################################
 
 splash:
-    ################################################################################
-    # List of Available Connector Connections
-    ################################################################################
+
+    ############################################################################
+    # Allow Notifications for Generic Users
+    notify:                 [ "ROLE_USER" ]
+
+    ############################################################################
+    # List of Available Connector Connections (one per Sylius version)
     connections:
-        
+
         ########################################################################
-        # Sylius Latest Server
-        sylius-latest:
-            id:                 ThisIsSyliusWsId
-            key:                ThisIsSyliusWsEncryptionKey
-            name:               Sylius Latest
+        # Sylius 1.14 — local dev
+        sylius-1-14:
+            id:                 ThisIsSylius114Key
+            key:                ThisTokenIsNotSoSecretChangeIt
+            name:               Sylius 1.14
             host:               false
             connector:          soap
             config:
                 Extended:           true
-                WsIdentifier:       ThisIsSyliusWsId
-                WsEncryptionKey:    ThisIsSyliusWsEncryptionKey
-                WsHost:             http://latest.sylius.local
+                WsIdentifier:       ThisIsSylius114Key
+                WsEncryptionKey:    ThisTokenIsNotSoSecretChangeIt
+                WsHost:             http://v1-14.sylius.local
+                WsPath:             /ws/splash
+
+        ########################################################################
+        # Sylius 2.0 — local dev
+        sylius-2-0:
+            id:                 ThisIsSylius20Key
+            key:                ThisTokenIsNotSoSecretChangeIt
+            name:               Sylius 2.0
+            host:               false
+            connector:          soap
+            config:
+                Extended:           true
+                WsIdentifier:       ThisIsSylius20Key
+                WsEncryptionKey:    ThisTokenIsNotSoSecretChangeIt
+                WsHost:             http://v2-0.sylius.local
+                WsPath:             /ws/splash
+
+        ########################################################################
+        # Sylius 2.2 — local dev
+        sylius-2-2:
+            id:                 ThisIsSylius22Key
+            key:                ThisTokenIsNotSoSecretChangeIt
+            name:               Sylius 2.2
+            host:               false
+            connector:          soap
+            config:
+                Extended:           true
+                WsIdentifier:       ThisIsSylius22Key
+                WsEncryptionKey:    ThisTokenIsNotSoSecretChangeIt
+                WsHost:             http://v2-2.sylius.local
                 WsPath:             /ws/splash
