@@ -31,7 +31,7 @@ trait PrimaryTrait
         //====================================================================//
         // Extract Primary Key
         $number = $keys['number'] ?? null;
-        if (empty($number) || !is_string($number)) {
+        if (empty($number)) {
             return null;
         }
 

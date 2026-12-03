@@ -15,7 +15,8 @@
 
 namespace Splash\SyliusSplashPlugin\Objects\Address;
 
-use Splash\Client\Splash;
+use Splash\Core\Client\Splash;
+use Splash\Core\Helpers\ObjectsHelper;
 use Sylius\Component\Core\Model\AddressInterface;
 
 /**
@@ -60,7 +61,7 @@ trait CrudTrait
         }
         //====================================================================//
         // Load Customer
-        $customer = $this->customers->find((int) self::objects()->id($this->in["customer"]));
+        $customer = $this->customers->find((int) ObjectsHelper::id($this->in["customer"]));
         if (empty($customer)) {
             return Splash::log()->errNull("Address : Unable Load Parent Customer");
         }

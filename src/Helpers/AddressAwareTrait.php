@@ -15,6 +15,7 @@
 
 namespace Splash\SyliusSplashPlugin\Helpers;
 
+use Splash\Core\Helpers\ObjectsHelper;
 use Sylius\Bundle\CoreBundle\Doctrine\ORM\AddressRepository;
 use Sylius\Component\Core\Model\AddressInterface;
 
@@ -38,7 +39,7 @@ trait AddressAwareTrait
     public function getAddress(string $fieldData): ?AddressInterface
     {
         /** @var null|AddressInterface $address */
-        $address = $this->addresses->find((int) self::objects()->id($fieldData));
+        $address = $this->addresses->find((int) ObjectsHelper::id($fieldData));
 
         return $address ?: null;
     }

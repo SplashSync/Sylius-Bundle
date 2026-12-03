@@ -15,6 +15,9 @@
 
 namespace Splash\SyliusSplashPlugin\Objects\Order;
 
+use Splash\Core\Dictionary\SplFields;
+use Splash\Core\Helpers\PricesHelper;
+
 /**
  * Sylius Customer Order Totals Field
  */
@@ -27,7 +30,7 @@ trait TotalsTrait
     {
         //====================================================================//
         // Order Total Price
-        $this->fieldsFactory()->create(SPL_T_PRICE)
+        $this->fieldsFactory()->create(SplFields::PRICE)
             ->identifier("price_total")
             ->name("Order Total")
             ->microData("http://schema.org/Invoice", "total")
@@ -36,7 +39,7 @@ trait TotalsTrait
         ;
         //====================================================================//
         // Order Total Shipping
-        $this->fieldsFactory()->create(SPL_T_PRICE)
+        $this->fieldsFactory()->create(SplFields::PRICE)
             ->identifier("price_shipping")
             ->name("Order Shipping")
             ->microData("http://schema.org/Invoice", "totalShipping")
@@ -45,7 +48,7 @@ trait TotalsTrait
         ;
         //====================================================================//
         // Order Total Shipping
-        $this->fieldsFactory()->create(SPL_T_PRICE)
+        $this->fieldsFactory()->create(SplFields::PRICE)
             ->identifier("price_discount")
             ->name("Order Discounts")
             ->microData("http://schema.org/Invoice", "totalDiscount")
@@ -55,7 +58,7 @@ trait TotalsTrait
 
         //====================================================================//
         // Order Currency Code
-        $this->fieldsFactory()->create(SPL_T_CURRENCY)
+        $this->fieldsFactory()->create(SplFields::CURRENCY)
             ->identifier("currencyCode")
             ->name("Currency")
             ->isReadOnly()
@@ -75,7 +78,7 @@ trait TotalsTrait
         switch ($fieldName) {
             case 'price_total':
                 $orderTotal = $this->object->getTotal();
-                $this->out[$fieldName] = self::prices()->encode(
+                $this->out[$fieldName] = PricesHelper::encode(
                     null,
                     self::toVatPercents($orderTotal - $this->object->getTaxTotal(), $orderTotal),
                     (double) ($orderTotal / 100),
@@ -84,7 +87,7 @@ trait TotalsTrait
 
                 break;
             case 'price_shipping':
-                $this->out[$fieldName] = self::prices()->encode(
+                $this->out[$fieldName] = PricesHelper::encode(
                     (double) ($this->object->getShippingTotal() / 100),
                     0.0,
                     null,
@@ -93,7 +96,7 @@ trait TotalsTrait
 
                 break;
             case 'price_discount':
-                $this->out[$fieldName] = self::prices()->encode(
+                $this->out[$fieldName] = PricesHelper::encode(
                     (double) abs($this->object->getOrderPromotionTotal() / 100),
                     0.0,
                     null,

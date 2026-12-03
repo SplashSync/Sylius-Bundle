@@ -15,6 +15,7 @@
 
 namespace Splash\SyliusSplashPlugin\Objects\Order;
 
+use Splash\Core\Dictionary\SplFields;
 use Sylius\Component\Core\Model\ShipmentInterface;
 
 /**
@@ -36,7 +37,7 @@ trait ShipmentTrait
         }
         //====================================================================//
         // First Shipment - Tracking Number
-        $this->fieldsFactory()->create(SPL_T_VARCHAR)
+        $this->fieldsFactory()->create(SplFields::VARCHAR)
             ->identifier("tracking_number")
             ->name("Tracking Number")
             ->description("[First Shipment] Tracking Number")
@@ -44,7 +45,7 @@ trait ShipmentTrait
         ;
         //====================================================================//
         // First Shipment - Carrier Code
-        $this->fieldsFactory()->create(SPL_T_VARCHAR)
+        $this->fieldsFactory()->create(SplFields::VARCHAR)
             ->identifier("carrier_code")
             ->name("Code")
             ->description("[Shipment] Code")
@@ -53,7 +54,7 @@ trait ShipmentTrait
         ;
         //====================================================================//
         // First Shipment - Carrier Name
-        $this->fieldsFactory()->create(SPL_T_VARCHAR)
+        $this->fieldsFactory()->create(SplFields::VARCHAR)
             ->identifier("carrier_name")
             ->name("Name")
             ->description("[Shipment] Name")

@@ -16,8 +16,9 @@
 namespace Splash\SyliusSplashPlugin\Objects\Order;
 
 use Exception;
-use Splash\Client\Splash;
-use Splash\Models\Objects\Order\Status as OrderStatus;
+use Splash\Core\Client\Splash;
+use Splash\Core\Dictionary\Objects\Order\Status as OrderStatus;
+use Splash\Core\Dictionary\SplFields;
 use Splash\SyliusSplashPlugin\Helpers\ShippingStatusIdentifier;
 use Sylius\Component\Core\OrderShippingStates;
 use Sylius\Component\Core\OrderShippingTransitions;
@@ -36,7 +37,7 @@ trait StatusShippingTrait
         $isLogistic = $this->isLogisticMode();
         //====================================================================//
         // Order Shipment Status
-        $this->fieldsFactory()->create(SPL_T_VARCHAR)
+        $this->fieldsFactory()->create(SplFields::VARCHAR)
             ->identifier("shipping_status")
             ->name("Shipping Status")
             ->microData(
@@ -106,13 +107,10 @@ trait StatusShippingTrait
      *
      * @throws Exception
      *
-     * @SuppressWarnings(PHPMD.CyclomaticComplexity)
+     * @SuppressWarnings(CyclomaticComplexity)
      */
     private function updateShippingStatus(string $current, string $new): void
     {
-        //====================================================================//
-        // Create State Machine
-        $stateMachine = $this->stateMachine->get($this->object, OrderShippingTransitions::GRAPH);
         //====================================================================//
         // Cancelled => Ready [FORCED]
         if (OrderStatus::isCanceled($current) && !OrderStatus::isCanceled($new)) {
@@ -132,7 +130,11 @@ trait StatusShippingTrait
         if (OrderStatus::isCanceled($new)) {
             //====================================================================//
             // Move Order State to Ready by State Machine
-            $stateMachine->apply(OrderShippingTransitions::TRANSITION_CANCEL);
+            $this->stateMachine->apply(
+                $this->object,
+                OrderShippingTransitions::GRAPH,
+                OrderShippingTransitions::TRANSITION_CANCEL
+            );
             //====================================================================//
             // Force Set First Shipment State to Ready
             if ($shipment = $this->getFirstShipment()) {
@@ -148,7 +150,11 @@ trait StatusShippingTrait
             //====================================================================//
             // Only if Order not Already Shipped (OrderInTransit is OrderDelivered there...)
             if (!OrderStatus::isDelivered((string) $current)) {
-                $stateMachine->apply(OrderShippingTransitions::TRANSITION_SHIP);
+                $this->stateMachine->apply(
+                    $this->object,
+                    OrderShippingTransitions::GRAPH,
+                    OrderShippingTransitions::TRANSITION_SHIP
+                );
             }
             //====================================================================//
             // Force Set First Shipment State to Ready

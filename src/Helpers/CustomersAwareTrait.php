@@ -15,6 +15,7 @@
 
 namespace Splash\SyliusSplashPlugin\Helpers;
 
+use Splash\Core\Helpers\ObjectsHelper;
 use Sylius\Bundle\CoreBundle\Doctrine\ORM\CustomerRepository;
 use Sylius\Component\Core\Model\CustomerInterface;
 
@@ -38,7 +39,7 @@ trait CustomersAwareTrait
     public function getCustomer(string $fieldData): ?CustomerInterface
     {
         /** @var null|CustomerInterface $customer */
-        $customer = $this->customers->find((int) self::objects()->id($fieldData));
+        $customer = $this->customers->find((int) ObjectsHelper::id($fieldData));
 
         return $customer ?: null;
     }

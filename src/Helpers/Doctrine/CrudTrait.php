@@ -16,7 +16,7 @@
 namespace Splash\SyliusSplashPlugin\Helpers\Doctrine;
 
 use Doctrine\ORM\EntityManagerInterface;
-use Splash\Client\Splash;
+use Splash\Core\Client\Splash;
 use Sylius\Bundle\ResourceBundle\Doctrine\ORM\EntityRepository;
 use Sylius\Component\Resource\Model\ResourceInterface;
 

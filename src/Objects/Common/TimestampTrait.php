@@ -15,6 +15,8 @@
 
 namespace Splash\SyliusSplashPlugin\Objects\Common;
 
+use Splash\Core\Dictionary\SplFields;
+
 trait TimestampTrait
 {
     /**
@@ -24,7 +26,7 @@ trait TimestampTrait
     {
         //====================================================================//
         // Creation Date
-        $this->fieldsFactory()->create(SPL_T_DATETIME)
+        $this->fieldsFactory()->create(SplFields::DATETIME)
             ->identifier("createdAt")
             ->name("Created")
             ->group("Meta")
@@ -33,7 +35,7 @@ trait TimestampTrait
         ;
         //====================================================================//
         // Last Change Date
-        $this->fieldsFactory()->create(SPL_T_DATETIME)
+        $this->fieldsFactory()->create(SplFields::DATETIME)
             ->identifier("updatedAt")
             ->name("Updated")
             ->group("Meta")

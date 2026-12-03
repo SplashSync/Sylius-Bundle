@@ -15,6 +15,8 @@
 
 namespace Splash\SyliusSplashPlugin\Objects\Common;
 
+use Splash\Core\Dictionary\SplFields;
+
 /**
  * Access Channel Information on Orders & Invoices
  */
@@ -29,7 +31,7 @@ trait ChannelTrait
     {
         //====================================================================//
         // Sylius Channel Code
-        $this->fieldsFactory()->create(SPL_T_VARCHAR)
+        $this->fieldsFactory()->create(SplFields::VARCHAR)
             ->identifier("channel_code")
             ->name("Channel Code")
             ->group("Meta")
@@ -38,7 +40,7 @@ trait ChannelTrait
         ;
         //====================================================================//
         // Prestashop Shop Name
-        $this->fieldsFactory()->create(SPL_T_VARCHAR)
+        $this->fieldsFactory()->create(SplFields::VARCHAR)
             ->identifier("channel_name")
             ->name("Channel Name")
             ->group("Meta")
@@ -47,7 +49,7 @@ trait ChannelTrait
         ;
         //====================================================================//
         // Prestashop Shop Url
-        $this->fieldsFactory()->create(SPL_T_URL)
+        $this->fieldsFactory()->create(SplFields::URL)
             ->identifier("channel_url")
             ->name("Channel Url")
             ->group("Meta")

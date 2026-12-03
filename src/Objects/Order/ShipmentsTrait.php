@@ -15,6 +15,8 @@
 
 namespace Splash\SyliusSplashPlugin\Objects\Order;
 
+use Splash\Core\Dictionary\SplFields;
+use Splash\Core\Helpers\ListsHelper;
 use Sylius\Component\Core\Model\ShipmentInterface;
 
 /**
@@ -36,7 +38,7 @@ trait ShipmentsTrait
     {
         //====================================================================//
         // Shipment - Item ID
-        $this->fieldsFactory()->create(SPL_T_INT)
+        $this->fieldsFactory()->create(SplFields::INT)
             ->identifier("id")
             ->inList(self::$shipmentsList)
             ->name("ID")
@@ -45,8 +47,8 @@ trait ShipmentsTrait
             ->isReadOnly()
         ;
         //====================================================================//
-        // Shipment - Code
-        $this->fieldsFactory()->create(SPL_T_INT)
+        // Shipment - Code (Shipping Method Code)
+        $this->fieldsFactory()->create(SplFields::VARCHAR)
             ->identifier("code")
             ->inList(self::$shipmentsList)
             ->name("Code")
@@ -56,7 +58,7 @@ trait ShipmentsTrait
         ;
         //====================================================================//
         // Shipment - Name
-        $this->fieldsFactory()->create(SPL_T_INT)
+        $this->fieldsFactory()->create(SplFields::VARCHAR)
             ->identifier("name")
             ->inList(self::$shipmentsList)
             ->name("Name")
@@ -66,7 +68,7 @@ trait ShipmentsTrait
         ;
         //====================================================================//
         // Shipment - Status
-        $this->fieldsFactory()->create(SPL_T_VARCHAR)
+        $this->fieldsFactory()->create(SplFields::VARCHAR)
             ->identifier("state")
             ->inList(self::$shipmentsList)
             ->name("Status")
@@ -76,7 +78,7 @@ trait ShipmentsTrait
         ;
         //====================================================================//
         // Shipment - Tracking Number
-        $this->fieldsFactory()->create(SPL_T_VARCHAR)
+        $this->fieldsFactory()->create(SplFields::VARCHAR)
             ->identifier("tracking")
             ->inList(self::$shipmentsList)
             ->name("Tracking")
@@ -92,13 +94,13 @@ trait ShipmentsTrait
      * @param string $key       Input List Key
      * @param string $fieldName Field Identifier / Name
      *
-     * @SuppressWarnings(PHPMD.CyclomaticComplexity)
+     * @SuppressWarnings(CyclomaticComplexity)
      */
     protected function getShipmentsFields(string $key, string $fieldName): void
     {
         //====================================================================//
         // Check if List field & Init List Array
-        $fieldId = self::lists()->initOutput($this->out, self::$shipmentsList, $fieldName);
+        $fieldId = ListsHelper::initOutput($this->out, self::$shipmentsList, $fieldName);
         if (!$fieldId) {
             return;
         }
@@ -143,7 +145,7 @@ trait ShipmentsTrait
             }
             //====================================================================//
             // Insert Data in List
-            self::lists()->insert($this->out, self::$shipmentsList, $fieldName, $index, $value);
+            ListsHelper::insert($this->out, self::$shipmentsList, $fieldName, $index, $value);
         }
     }
 }

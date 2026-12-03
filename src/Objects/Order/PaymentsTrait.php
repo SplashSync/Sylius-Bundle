@@ -15,6 +15,9 @@
 
 namespace Splash\SyliusSplashPlugin\Objects\Order;
 
+use Splash\Core\Dictionary\SplFields;
+use Splash\Core\Helpers\DatesHelper;
+use Splash\Core\Helpers\ListsHelper;
 use Sylius\Component\Payment\Model\PaymentInterface;
 
 /**
@@ -64,7 +67,7 @@ trait PaymentsTrait
     {
         //====================================================================//
         // Payment Line Date
-        $this->fieldsFactory()->create(SPL_T_DATE)
+        $this->fieldsFactory()->create(SplFields::DATE)
             ->identifier("createdAt")
             ->inList("payments")
             ->name("Date")
@@ -75,7 +78,7 @@ trait PaymentsTrait
         ;
         //====================================================================//
         // Payment Line Payment Identifier
-        $this->fieldsFactory()->create(SPL_T_VARCHAR)
+        $this->fieldsFactory()->create(SplFields::VARCHAR)
             ->identifier("id")
             ->inList("payments")
             ->name("Number")
@@ -86,7 +89,7 @@ trait PaymentsTrait
         ;
         //====================================================================//
         // Payment Line Payment Method
-        $this->fieldsFactory()->create(SPL_T_VARCHAR)
+        $this->fieldsFactory()->create(SplFields::VARCHAR)
             ->identifier("method")
             ->inList("payments")
             ->name("Method")
@@ -98,7 +101,7 @@ trait PaymentsTrait
         ;
         //====================================================================//
         // Payment Line Amount
-        $this->fieldsFactory()->create(SPL_T_DOUBLE)
+        $this->fieldsFactory()->create(SplFields::DOUBLE)
             ->identifier("amount")
             ->inList("payments")
             ->name("Amount")
@@ -109,7 +112,7 @@ trait PaymentsTrait
         ;
         //====================================================================//
         // Payment Line Currency
-        $this->fieldsFactory()->create(SPL_T_DOUBLE)
+        $this->fieldsFactory()->create(SplFields::CURRENCY)
             ->identifier("currencyCode")
             ->inList("payments")
             ->name("Currency")
@@ -130,7 +133,7 @@ trait PaymentsTrait
     {
         //====================================================================//
         // Check if List field & Init List Array
-        $fieldId = self::lists()->InitOutput($this->out, "payments", $fieldName);
+        $fieldId = ListsHelper::initOutput($this->out, "payments", $fieldName);
         if (!$fieldId) {
             return;
         }
@@ -142,7 +145,7 @@ trait PaymentsTrait
             // READ Fields
             switch ($fieldId) {
                 case 'createdAt':
-                    $value = $payment->{'get'.ucfirst($fieldId)}()->format(SPL_T_DATECAST);
+                    $value = $payment->getCreatedAt()?->format(DatesHelper::DATE_CAST);
 
                     break;
                 case 'id':
@@ -163,7 +166,7 @@ trait PaymentsTrait
             }
             //====================================================================//
             // Insert Data in List
-            self::lists()->Insert($this->out, "payments", $fieldName, $index, $value);
+            ListsHelper::insert($this->out, "payments", $fieldName, $index, $value);
         }
         unset($this->in[$key]);
     }

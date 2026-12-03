@@ -15,6 +15,7 @@
 
 namespace Splash\SyliusSplashPlugin\Objects\Order;
 
+use Splash\Core\Dictionary\SplFields;
 use Splash\SyliusSplashPlugin\Helpers\OrderStatusIdentifier;
 
 /**
@@ -29,7 +30,7 @@ trait StatusMetaTrait
     {
         //====================================================================//
         // Order is Cancelled
-        $this->fieldsFactory()->create(SPL_T_BOOL)
+        $this->fieldsFactory()->create(SplFields::BOOL)
             ->identifier("isCanceled")
             ->name("Is Canceled")
             ->microData("http://schema.org/OrderStatus", "OrderCanceled")
@@ -38,7 +39,7 @@ trait StatusMetaTrait
         ;
         //====================================================================//
         // Order is Draft
-        $this->fieldsFactory()->create(SPL_T_BOOL)
+        $this->fieldsFactory()->create(SplFields::BOOL)
             ->identifier("isDraft")
             ->name("Is Draft")
             ->microData("http://schema.org/OrderStatus", "OrderDraft")
@@ -47,7 +48,7 @@ trait StatusMetaTrait
         ;
         //====================================================================//
         // Order is Validated
-        $this->fieldsFactory()->create(SPL_T_BOOL)
+        $this->fieldsFactory()->create(SplFields::BOOL)
             ->identifier("isValidated")
             ->name("Is Validated")
             ->description("Checkout Completed")
@@ -57,7 +58,7 @@ trait StatusMetaTrait
         ;
         //====================================================================//
         // Order is Processing
-        $this->fieldsFactory()->create(SPL_T_BOOL)
+        $this->fieldsFactory()->create(SplFields::BOOL)
             ->identifier("isProcessing")
             ->name("Is Processing")
             ->description("Waiting for Shipment")
@@ -67,7 +68,7 @@ trait StatusMetaTrait
         ;
         //====================================================================//
         // Order is Shipped
-        $this->fieldsFactory()->create(SPL_T_BOOL)
+        $this->fieldsFactory()->create(SplFields::BOOL)
             ->identifier("isShipped")
             ->name("Is Shipped")
             ->description("Shipping Completed")
@@ -77,7 +78,7 @@ trait StatusMetaTrait
         ;
         //====================================================================//
         // Order is Paid
-        $this->fieldsFactory()->create(SPL_T_BOOL)
+        $this->fieldsFactory()->create(SplFields::BOOL)
             ->identifier("isPaid")
             ->name("Is Paid")
             ->description("Payment Completed")

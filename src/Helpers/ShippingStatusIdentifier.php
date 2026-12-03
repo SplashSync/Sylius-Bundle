@@ -15,7 +15,7 @@
 
 namespace Splash\SyliusSplashPlugin\Helpers;
 
-use Splash\Models\Objects\Order\Status as OrderStatus;
+use Splash\Core\Dictionary\Objects\Order\Status as OrderStatus;
 use Sylius\Component\Core\Model\OrderInterface;
 use Sylius\Component\Core\OrderShippingStates;
 

@@ -15,6 +15,9 @@
 
 namespace Splash\SyliusSplashPlugin\Objects\Address;
 
+use Splash\Core\Dictionary\SplFields;
+use Splash\Core\Helpers\ObjectsHelper;
+
 /**
  * Sylius Address Core Fields
  */
@@ -28,7 +31,7 @@ trait CoreTrait
         //====================================================================//
         // Customer
         $this->fieldsFactory()
-            ->create((string) self::objects()->encode("ThirdParty", SPL_T_ID))
+            ->create((string) ObjectsHelper::encode("ThirdParty", SplFields::ID))
             ->identifier("customer")
             ->name("Customer")
             ->description("Customer Link")
@@ -37,7 +40,7 @@ trait CoreTrait
         ;
         //====================================================================//
         // Firstname
-        $this->fieldsFactory()->create(SPL_T_VARCHAR)
+        $this->fieldsFactory()->create(SplFields::VARCHAR)
             ->identifier("firstname")
             ->name("First Name")
             ->microData("http://schema.org/Person", "familyName")
@@ -46,7 +49,7 @@ trait CoreTrait
         ;
         //====================================================================//
         // Lastname
-        $this->fieldsFactory()->create(SPL_T_VARCHAR)
+        $this->fieldsFactory()->create(SplFields::VARCHAR)
             ->identifier("lastname")
             ->name("Last Name")
             ->microData("http://schema.org/Person", "givenName")
@@ -55,7 +58,7 @@ trait CoreTrait
         ;
         //====================================================================//
         // Phone
-        $this->fieldsFactory()->create(SPL_T_PHONE)
+        $this->fieldsFactory()->create(SplFields::PHONE)
             ->identifier("phoneNumber")
             ->name("Phone")
             ->isLogged()
@@ -65,14 +68,14 @@ trait CoreTrait
 
         //====================================================================//
         // Company
-        $this->fieldsFactory()->create(SPL_T_VARCHAR)
+        $this->fieldsFactory()->create(SplFields::VARCHAR)
             ->identifier("company")
             ->name("Company Name")
             ->microData("http://schema.org/Organization", "legalName")
         ;
         //====================================================================//
         // Street
-        $this->fieldsFactory()->create(SPL_T_VARCHAR)
+        $this->fieldsFactory()->create(SplFields::VARCHAR)
             ->identifier("street")
             ->name("Street")
             ->microData("http://schema.org/PostalAddress", "streetAddress")
@@ -80,7 +83,7 @@ trait CoreTrait
         ;
         //====================================================================//
         // City Name
-        $this->fieldsFactory()->create(SPL_T_VARCHAR)
+        $this->fieldsFactory()->create(SplFields::VARCHAR)
             ->identifier("city")
             ->name("City")
             ->microData("http://schema.org/PostalAddress", "addressLocality")
@@ -89,7 +92,7 @@ trait CoreTrait
         ;
         //====================================================================//
         // Zip Code
-        $this->fieldsFactory()->create(SPL_T_VARCHAR)
+        $this->fieldsFactory()->create(SplFields::VARCHAR)
             ->identifier("postcode")
             ->name("Zip/Postal Code")
             ->microData("http://schema.org/PostalAddress", "postalCode")
@@ -98,7 +101,7 @@ trait CoreTrait
         ;
         //====================================================================//
         // Country ISO Code
-        $this->fieldsFactory()->create(SPL_T_COUNTRY)
+        $this->fieldsFactory()->create(SplFields::COUNTRY)
             ->identifier("countrycode")
             ->name("Country ISO Code")
             ->microData("http://schema.org/PostalAddress", "addressCountry")
@@ -106,14 +109,14 @@ trait CoreTrait
         ;
         //====================================================================//
         // State Name
-        $this->fieldsFactory()->create(SPL_T_VARCHAR)
+        $this->fieldsFactory()->create(SplFields::VARCHAR)
             ->identifier("provinceName")
             ->name("Province Name")
             ->isReadOnly()
         ;
         //====================================================================//
         // State Code
-        $this->fieldsFactory()->create(SPL_T_STATE)
+        $this->fieldsFactory()->create(SplFields::STATE)
             ->identifier("provinceCode")
             ->name("Province Code")
             ->microData("http://schema.org/PostalAddress", "addressRegion")
@@ -127,7 +130,7 @@ trait CoreTrait
      * @param string $key       Input List Key
      * @param string $fieldName Field Identifier / Name
      *
-     * @SuppressWarnings(PHPMD.CyclomaticComplexity)
+     * @SuppressWarnings(CyclomaticComplexity)
      */
     public function getCoreFields(string $key, string $fieldName): void
     {
@@ -166,7 +169,7 @@ trait CoreTrait
      * @param string $fieldName Field Identifier / Name
      * @param mixed  $fieldData Field Data
      *
-     * @SuppressWarnings(PHPMD.CyclomaticComplexity)
+     * @SuppressWarnings(CyclomaticComplexity)
      */
     public function setCoreFields(string $fieldName, $fieldData): void
     {
@@ -175,7 +178,7 @@ trait CoreTrait
                 if ($fieldData && is_string($fieldData)) {
                     $this->setGenericObject(
                         $fieldName,
-                        $this->customers->find((int) self::objects()->id($fieldData))
+                        $this->customers->find((int) ObjectsHelper::id($fieldData))
                     );
                 }
 

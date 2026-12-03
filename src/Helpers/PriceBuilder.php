@@ -15,7 +15,7 @@
 
 namespace Splash\SyliusSplashPlugin\Helpers;
 
-use Splash\Models\Objects\PricesTrait;
+use Splash\Core\Helpers\PricesHelper;
 use Sylius\Component\Taxation\Model\TaxRateInterface;
 
 /**
@@ -23,8 +23,15 @@ use Sylius\Component\Taxation\Model\TaxRateInterface;
  */
 class PriceBuilder
 {
-    use PricesTrait;
-
+    /**
+     * Build a Splash Price Array from a Sylius Price (in cents)
+     *
+     * @param int                   $price    Sylius Price, in cents
+     * @param string                $currency Currency ISO Code
+     * @param null|TaxRateInterface $taxRate  Applicable Tax Rate
+     *
+     * @return null|array<string, null|scalar>
+     */
     public static function toPrice(int $price, string $currency, ?TaxRateInterface $taxRate): ?array
     {
         //====================================================================//
@@ -34,7 +41,7 @@ class PriceBuilder
 
         //====================================================================//
         // Encode Splash Price Array
-        return self::prices()->encode(
+        return PricesHelper::encode(
             // Tax Excluded Price
             $taxIncl ? null : doubleval($price / 100),
             // TAX Percent

@@ -20,7 +20,8 @@ use Exception;
 use Splash\Bundle\Connectors\Standalone;
 use Splash\Bundle\Models\AbstractConnector;
 use Splash\Bundle\Services\ConnectorsManager;
-use Splash\Client\Splash;
+use Splash\Core\Client\Splash;
+use Splash\Core\Dictionary\SplOperations;
 use Splash\Local\Local;
 use Sylius\Component\Core\Model\AddressInterface;
 use Sylius\Component\Core\Model\ChannelPricingInterface;
@@ -34,6 +35,8 @@ use Sylius\Component\Product\Model\ProductTranslationInterface;
  * Sylius Bundle Doctrine Entity Changes Event Listener
  *
  * Catch changes on Entities & Sends Commits to Splash
+ *
+ * @SuppressWarnings(CouplingBetweenObjects)
  */
 class ObjectEventListener
 {
@@ -92,7 +95,7 @@ class ObjectEventListener
      */
     public function postPersist(LifecycleEventArgs $eventArgs): void
     {
-        $this->doGenericCommit($eventArgs, SPL_A_CREATE);
+        $this->doGenericCommit($eventArgs, SplOperations::CREATE);
     }
 
     /**
@@ -127,7 +130,7 @@ class ObjectEventListener
             }
             //====================================================================//
             // Commit Object Change
-            $this->doCommit($this->getLocalClass()->getConnector(), $objectType, $objectIds, SPL_A_UPDATE);
+            $this->doCommit($this->getLocalClass()->getConnector(), $objectType, $objectIds, SplOperations::UPDATE);
             //====================================================================//
             // After Updates on Product
             if (is_a($object = $eventArgs->getObject(), ProductInterface::class)) {
@@ -146,7 +149,7 @@ class ObjectEventListener
      */
     public function preRemove(LifecycleEventArgs $eventArgs): void
     {
-        $this->doGenericCommit($eventArgs, SPL_A_DELETE);
+        $this->doGenericCommit($eventArgs, SplOperations::DELETE);
     }
 
     /**
@@ -205,7 +208,7 @@ class ObjectEventListener
         }
         //====================================================================//
         // Locked (Just created) => Skip
-        if ((SPL_A_UPDATE == $action) && Splash::object($objectType)->isLocked()) {
+        if ((SplOperations::UPDATE == $action) && Splash::object($objectType)->isLocked()) {
             return;
         }
         //====================================================================//
@@ -387,7 +390,7 @@ class ObjectEventListener
         if (Splash::object($objectType)->isLocked($objectIds)) {
             return false;
         }
-        if ((SPL_A_CREATE == $action)) {
+        if ((SplOperations::CREATE == $action)) {
             return false;
         }
 

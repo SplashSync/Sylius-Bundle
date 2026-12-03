@@ -16,6 +16,9 @@
 namespace Splash\SyliusSplashPlugin\Objects\Order;
 
 use Exception;
+use Splash\Core\Dictionary\SplFields;
+use Splash\Core\Helpers\ListsHelper;
+use Splash\Core\Helpers\ObjectsHelper;
 use Splash\SyliusSplashPlugin\Helpers\PriceBuilder;
 use Sylius\Component\Core\Model\AdjustmentInterface;
 use Sylius\Component\Core\Model\OrderInterface;
@@ -36,7 +39,7 @@ trait ItemsTrait
     {
         //====================================================================//
         // Order Line Product SKU
-        $this->fieldsFactory()->create(SPL_T_VARCHAR)
+        $this->fieldsFactory()->create(SplFields::VARCHAR)
             ->identifier("sku")
             ->InList("items")
             ->name("All Items Sku")
@@ -47,7 +50,7 @@ trait ItemsTrait
         ;
         //====================================================================//
         // Order Line Product SKU
-        $this->fieldsFactory()->create(SPL_T_VARCHAR)
+        $this->fieldsFactory()->create(SplFields::VARCHAR)
             ->identifier("alternateSku")
             ->InList("items")
             ->name("Product Sku")
@@ -58,7 +61,7 @@ trait ItemsTrait
         ;
         //====================================================================//
         // Order Line Description
-        $this->fieldsFactory()->create(SPL_T_VARCHAR)
+        $this->fieldsFactory()->create(SplFields::VARCHAR)
             ->identifier("name")
             ->inList("items")
             ->name("Description")
@@ -68,7 +71,7 @@ trait ItemsTrait
         ;
         //====================================================================//
         // Order Line Product Identifier
-        $this->fieldsFactory()->create((string) self::objects()->encode("Product", SPL_T_ID))
+        $this->fieldsFactory()->create((string) ObjectsHelper::encode("Product", SplFields::ID))
             ->identifier("productId")
             ->inList("items")
             ->name("Product ID")
@@ -78,7 +81,7 @@ trait ItemsTrait
         ;
         //====================================================================//
         // Order Line Quantity
-        $this->fieldsFactory()->create(SPL_T_INT)
+        $this->fieldsFactory()->create(SplFields::INT)
             ->identifier("qty")
             ->inList("items")
             ->name("Quantity")
@@ -88,7 +91,7 @@ trait ItemsTrait
         ;
         //====================================================================//
         // Order Line Unit Price
-        $this->fieldsFactory()->create(SPL_T_PRICE)
+        $this->fieldsFactory()->create(SplFields::PRICE)
             ->identifier("price")
             ->inList("items")
             ->name("Unit Price")
@@ -98,7 +101,7 @@ trait ItemsTrait
         ;
         //====================================================================//
         // Order Line Tax Name
-        $this->fieldsFactory()->create(SPL_T_VARCHAR)
+        $this->fieldsFactory()->create(SplFields::VARCHAR)
             ->identifier("taxName")
             ->inList("items")
             ->name("Tax Name")
@@ -108,7 +111,7 @@ trait ItemsTrait
         ;
         //====================================================================//
         // Order Line Discount
-        $this->fieldsFactory()->create(SPL_T_DOUBLE)
+        $this->fieldsFactory()->create(SplFields::DOUBLE)
             ->identifier("discount")
             ->inList("items")
             ->name("Discount (%)")
@@ -124,13 +127,13 @@ trait ItemsTrait
      * @param string $key       Input List Key
      * @param string $fieldName Field Identifier / Name
      *
-     * @SuppressWarnings(PHPMD.CyclomaticComplexity)
+     * @SuppressWarnings(CyclomaticComplexity)
      */
     protected function getItemsFields(string $key, string $fieldName): void
     {
         //====================================================================//
         // Check if List field & Init List Array
-        $fieldId = self::lists()->initOutput($this->out, "items", $fieldName);
+        $fieldId = ListsHelper::initOutput($this->out, "items", $fieldName);
         if (!$fieldId) {
             return;
         }
@@ -156,7 +159,7 @@ trait ItemsTrait
             }
             //====================================================================//
             // Insert Data in List
-            self::lists()->insert($this->out, "items", $fieldName, $index, $value);
+            ListsHelper::insert($this->out, "items", $fieldName, $index, $value);
         }
         unset($this->in[$key]);
     }
@@ -256,7 +259,7 @@ trait ItemsTrait
     private function getOrderItemProductId($orderItem): ?string
     {
         if ($orderItem instanceof OrderItemInterface) {
-            return self::objects()->encode(
+            return ObjectsHelper::encode(
                 "Product",
                 $this->getOrderItemVariant($orderItem)->getId()
             );

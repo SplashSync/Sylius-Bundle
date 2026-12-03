@@ -16,7 +16,9 @@
 namespace Splash\SyliusSplashPlugin\Objects\Order;
 
 use Exception;
-use Splash\Client\Splash;
+use Splash\Core\Client\Splash;
+use Splash\Core\Dictionary\SplFields;
+use Splash\Core\Helpers\ObjectsHelper;
 
 /**
  * Sylius Order Core Fields
@@ -31,7 +33,7 @@ trait CoreTrait
         //====================================================================//
         // Customer
         $this->fieldsFactory()
-            ->create((string) self::objects()->encode("ThirdParty", SPL_T_ID))
+            ->create((string) ObjectsHelper::encode("ThirdParty", SplFields::ID))
             ->identifier("customer")
             ->name("Customer")
             ->microData("http://schema.org/Organization", "ID")
@@ -40,7 +42,7 @@ trait CoreTrait
         ;
         //====================================================================//
         // Customer Email
-        $this->fieldsFactory()->create(SPL_T_EMAIL)
+        $this->fieldsFactory()->create(SplFields::EMAIL)
             ->identifier("email")
             ->name("Customer Email")
             ->microData("http://schema.org/ContactPoint", "email")
@@ -49,7 +51,7 @@ trait CoreTrait
         ;
         //====================================================================//
         // Order Number
-        $this->fieldsFactory()->create(SPL_T_VARCHAR)
+        $this->fieldsFactory()->create(SplFields::VARCHAR)
             ->identifier("number")
             ->name("Order Reference")
             ->microData("http://schema.org/Order", "orderNumber")
@@ -60,7 +62,7 @@ trait CoreTrait
         ;
         //====================================================================//
         // Order Date
-        $this->fieldsFactory()->create(SPL_T_DATE)
+        $this->fieldsFactory()->create(SplFields::DATE)
             ->identifier("checkoutCompletedAt")
             ->name("Order Date")
             ->microData("http://schema.org/Order", "orderDate")
@@ -70,7 +72,7 @@ trait CoreTrait
         //====================================================================//
         // Customer Billing Address
         $this->fieldsFactory()
-            ->create((string) self::objects()->encode("Address", SPL_T_ID))
+            ->create((string) ObjectsHelper::encode("Address", SplFields::ID))
             ->identifier("billingAddress")
             ->name("Billing Address")
             ->microData("http://schema.org/Order", "billingAddress")
@@ -80,7 +82,7 @@ trait CoreTrait
         //====================================================================//
         // Customer Shipping Address
         $this->fieldsFactory()
-            ->create((string) self::objects()->encode("Address", SPL_T_ID))
+            ->create((string) ObjectsHelper::encode("Address", SplFields::ID))
             ->identifier("shippingAddress")
             ->name("Shipping Address")
             ->microData("http://schema.org/Order", "orderDelivery")
@@ -89,7 +91,7 @@ trait CoreTrait
         ;
         //====================================================================//
         // Order Note
-        $this->fieldsFactory()->create(SPL_T_TEXT)
+        $this->fieldsFactory()->create(SplFields::TEXT)
             ->identifier("notes")
             ->name("Order Note")
             ->microData("http://schema.org/Order", "description")
@@ -144,7 +146,7 @@ trait CoreTrait
      *
      * @throws Exception
      *
-     * @SuppressWarnings(PHPMD.CyclomaticComplexity)
+     * @SuppressWarnings(CyclomaticComplexity)
      */
     public function setCoreFields(string $fieldName, $fieldData): void
     {

@@ -17,6 +17,7 @@ namespace Splash\SyliusSplashPlugin\Objects\Order;
 
 use Doctrine\ORM\QueryBuilder;
 use Splash\Bundle\Helpers\Doctrine\ObjectsListHelperTrait;
+use Splash\Core\Helpers\DatesHelper;
 use Sylius\Component\Core\Model\OrderInterface;
 
 /**
@@ -59,7 +60,7 @@ trait ObjectsListTrait
     protected function getObjectListArray(OrderInterface $order): array
     {
         $orderDate = $order->getCheckoutCompletedAt();
-        $orderDateStr = $orderDate ? $orderDate->format(SPL_T_DATECAST) : "";
+        $orderDateStr = $orderDate ? $orderDate->format(DatesHelper::DATE_CAST) : "";
 
         return array(
             'id' => $order->getId(),

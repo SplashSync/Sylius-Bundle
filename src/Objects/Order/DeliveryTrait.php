@@ -15,6 +15,7 @@
 
 namespace Splash\SyliusSplashPlugin\Objects\Order;
 
+use Splash\Core\Dictionary\SplFields;
 use Sylius\Component\Core\Model\AddressInterface;
 
 /**
@@ -38,7 +39,7 @@ trait DeliveryTrait
 
         //====================================================================//
         // Company
-        $this->fieldsFactory()->create(SPL_T_VARCHAR)
+        $this->fieldsFactory()->create(SplFields::VARCHAR)
             ->identifier("company")
             ->name("[D] Company")
             ->microData("http://schema.org/Organization", "legalName")
@@ -47,7 +48,7 @@ trait DeliveryTrait
         ;
         //====================================================================//
         // Contact Full Name
-        $this->fieldsFactory()->create(SPL_T_VARCHAR)
+        $this->fieldsFactory()->create(SplFields::VARCHAR)
             ->identifier("fullName")
             ->name("[D] Contact Name")
             ->microData("http://schema.org/PostalAddress", "alternateName")
@@ -56,7 +57,7 @@ trait DeliveryTrait
         ;
         //====================================================================//
         // Address
-        $this->fieldsFactory()->create(SPL_T_VARCHAR)
+        $this->fieldsFactory()->create(SplFields::VARCHAR)
             ->identifier("street")
             ->name("[D] Street Address")
             ->microData("http://schema.org/PostalAddress", "streetAddress")
@@ -65,7 +66,7 @@ trait DeliveryTrait
         ;
         //====================================================================//
         // Zip Code
-        $this->fieldsFactory()->create(SPL_T_VARCHAR)
+        $this->fieldsFactory()->create(SplFields::VARCHAR)
             ->identifier("postcode")
             ->name("[D] Postal Code")
             ->microData("http://schema.org/PostalAddress", "postalCode")
@@ -74,7 +75,7 @@ trait DeliveryTrait
         ;
         //====================================================================//
         // City Name
-        $this->fieldsFactory()->create(SPL_T_VARCHAR)
+        $this->fieldsFactory()->create(SplFields::VARCHAR)
             ->identifier("city")
             ->name("[D] City")
             ->microData("http://schema.org/PostalAddress", "addressLocality")
@@ -83,7 +84,7 @@ trait DeliveryTrait
         ;
         //====================================================================//
         // State Name
-        $this->fieldsFactory()->create(SPL_T_VARCHAR)
+        $this->fieldsFactory()->create(SplFields::VARCHAR)
             ->identifier("provinceName")
             ->name("[D] State")
             ->group($groupName)
@@ -91,7 +92,7 @@ trait DeliveryTrait
         ;
         //====================================================================//
         // Country ISO Code
-        $this->fieldsFactory()->create(SPL_T_COUNTRY)
+        $this->fieldsFactory()->create(SplFields::COUNTRY)
             ->identifier("countrycode")
             ->name("[D] Country")
             ->microData("http://schema.org/PostalAddress", "addressCountry")
@@ -100,7 +101,7 @@ trait DeliveryTrait
         ;
         //====================================================================//
         // Other
-        $this->fieldsFactory()->create(SPL_T_VARCHAR)
+        $this->fieldsFactory()->create(SplFields::VARCHAR)
             ->identifier("shipping_note")
             ->name("[D] Other")
             ->description("Other: Remarks, Relay Point Code, more...")

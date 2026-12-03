@@ -15,7 +15,8 @@
 
 namespace Splash\SyliusSplashPlugin\Objects\Order;
 
-use Splash\Models\Objects\Order\Status as OrderStatus;
+use Splash\Core\Dictionary\Objects\Order\Status as OrderStatus;
+use Splash\Core\Dictionary\SplFields;
 use Splash\SyliusSplashPlugin\Helpers\OrderStatusIdentifier;
 
 /**
@@ -31,7 +32,7 @@ trait StatusOrderTrait
         $isLogistic = $this->isLogisticMode();
         //====================================================================//
         // Order Current Status
-        $this->fieldsFactory()->create(SPL_T_VARCHAR)
+        $this->fieldsFactory()->create(SplFields::VARCHAR)
             ->identifier("status")
             ->name("Order Status")
             ->microData(
