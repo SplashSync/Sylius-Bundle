@@ -15,6 +15,8 @@
 
 namespace Splash\SyliusSplashPlugin\Objects\Product;
 
+use Splash\Core\Dictionary\SplFields;
+
 /**
  * Sylius Product Prices Fields
  */
@@ -37,24 +39,27 @@ trait PricingTrait
             //====================================================================//
             // Generate Identifier Suffix
             $suffix = $this->pricing->getChannelSuffix($channel);
+            $currency = (string) $channel->getBaseCurrency()?->getCode();
 
             //====================================================================//
             // Product Selling Price
-            $this->fieldsFactory()->create(SPL_T_PRICE)
+            $this->fieldsFactory()->create(SplFields::PRICE)
                 ->identifier("price".$suffix)
                 ->name("Price (".$channel->getCode().")")
                 ->description("Selling Price Tax excl.(".$channel->getName().")")
                 ->microData("http://schema.org/Product", "price".$suffix)
                 ->group($groupName)
+                ->addOption("Currency", $currency)
             ;
             //====================================================================//
             // WholeSale Price
-            $this->fieldsFactory()->create(SPL_T_PRICE)
+            $this->fieldsFactory()->create(SplFields::PRICE)
                 ->identifier("originalPrice".$suffix)
                 ->name("Wholesale Price (".$channel->getCode().")")
                 ->description("Wholesale Price Tax excl.(".$channel->getName().")")
                 ->group($groupName)
                 ->microData("http://schema.org/Product", "wholesalePrice".$suffix)
+                ->addOption("Currency", $currency)
             ;
         }
     }
@@ -80,26 +85,18 @@ trait PricingTrait
             $suffix = $this->pricing->getChannelSuffix($channel);
             //====================================================================//
             // READ Fields
-            switch ($fieldName) {
-                //====================================================================//
-                // PRICE INFORMATIONS
-                //====================================================================//
-
-                case 'price'.$suffix:
-                    //====================================================================//
-                    // Read Price
-                    $this->out[$fieldName] = $this->pricing->getChannelPrice($this->object, $channel, false);
-                    unset($this->in[$key]);
-
-                    break;
-                case 'originalPrice'.$suffix:
-                    //====================================================================//
-                    // Read Wholesale Price
-                    $this->out[$fieldName] = $this->pricing->getChannelPrice($this->object, $channel, true);
-                    unset($this->in[$key]);
-
-                    break;
+            $original = match ($fieldName) {
+                'price'.$suffix => false,
+                'originalPrice'.$suffix => true,
+                default => null,
+            };
+            if (null === $original) {
+                continue;
             }
+            //====================================================================//
+            // Read Price or Wholesale Price
+            $this->out[$fieldName] = $this->pricing->getChannelPrice($this->object, $channel, $original);
+            unset($this->in[$key]);
         }
     }
 

@@ -16,11 +16,10 @@
 namespace Splash\SyliusSplashPlugin\Objects;
 
 use Splash\Bundle\Models\AbstractStandaloneObject;
-use Splash\Models\Objects\GenericFieldsTrait;
-use Splash\Models\Objects\IntelParserTrait;
-use Splash\Models\Objects\ListsTrait;
-use Splash\Models\Objects\PrimaryKeysAwareInterface;
-use Splash\Models\Objects\SimpleFieldsTrait;
+use Splash\Core\Interfaces\Object\PrimaryKeysAwareInterface;
+use Splash\Core\Models\Objects\GenericFieldsTrait;
+use Splash\Core\Models\Objects\IntelParserTrait;
+use Splash\Core\Models\Objects\SimpleFieldsTrait;
 use Splash\SyliusSplashPlugin\Services\ProductAttributesManager as Attributes;
 use Splash\SyliusSplashPlugin\Services\ProductCrudManager as Crud;
 use Splash\SyliusSplashPlugin\Services\ProductImagesManager as Images;
@@ -40,7 +39,6 @@ class Product extends AbstractStandaloneObject implements PrimaryKeysAwareInterf
     // Splash Php Core Traits
     use IntelParserTrait;
     use SimpleFieldsTrait;
-    use ListsTrait;
     use GenericFieldsTrait;
 
     // Product Traits

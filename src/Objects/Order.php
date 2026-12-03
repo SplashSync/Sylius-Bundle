@@ -16,19 +16,17 @@
 namespace Splash\SyliusSplashPlugin\Objects;
 
 use Doctrine\ORM\EntityManagerInterface as Manager;
-use SM\Factory\Factory as SmFactory;
 use Splash\Bundle\Models\AbstractStandaloneObject;
-use Splash\Client\Splash;
-use Splash\Models\Objects\GenericFieldsTrait;
-use Splash\Models\Objects\IntelParserTrait;
-use Splash\Models\Objects\ListsTrait;
-use Splash\Models\Objects\PricesTrait;
-use Splash\Models\Objects\PrimaryKeysAwareInterface;
-use Splash\Models\Objects\SimpleFieldsTrait;
+use Splash\Core\Client\Splash;
+use Splash\Core\Interfaces\Object\PrimaryKeysAwareInterface;
+use Splash\Core\Models\Objects\GenericFieldsTrait;
+use Splash\Core\Models\Objects\IntelParserTrait;
+use Splash\Core\Models\Objects\SimpleFieldsTrait;
 use Splash\SyliusSplashPlugin\Helpers\AddressAwareTrait;
 use Splash\SyliusSplashPlugin\Helpers\ChannelsAwareTrait;
 use Splash\SyliusSplashPlugin\Helpers\CustomersAwareTrait;
 use Splash\SyliusSplashPlugin\Services\TaxManager;
+use Sylius\Abstraction\StateMachine\StateMachineInterface;
 use Sylius\Bundle\ChannelBundle\Doctrine\ORM\ChannelRepository as Channels;
 use Sylius\Bundle\CoreBundle\Doctrine\ORM\AddressRepository as Addresses;
 use Sylius\Bundle\CoreBundle\Doctrine\ORM\CustomerRepository as Customers;
@@ -50,8 +48,6 @@ class Order extends AbstractStandaloneObject implements PrimaryKeysAwareInterfac
     // Splash Php Core Traits
     use IntelParserTrait;
     use SimpleFieldsTrait;
-    use ListsTrait;
-    use PricesTrait;
     use GenericFieldsTrait;
 
     // Common Traits
@@ -117,9 +113,9 @@ class Order extends AbstractStandaloneObject implements PrimaryKeysAwareInterfac
     protected FactoryInterface $factory;
 
     /**
-     * @var SmFactory
+     * @var StateMachineInterface
      */
-    private SmFactory $stateMachine;
+    private StateMachineInterface $stateMachine;
 
     /**
      * @var TaxManager
@@ -133,14 +129,14 @@ class Order extends AbstractStandaloneObject implements PrimaryKeysAwareInterfac
     /**
      * Service Constructor
      *
-     * @param Orders           $repository
-     * @param Channels         $channels
-     * @param Customers        $customer
-     * @param Addresses        $address
-     * @param Manager          $manager
-     * @param FactoryInterface $factory
-     * @param SmFactory        $stateMachine
-     * @param array            $configuration
+     * @param Orders                $repository
+     * @param Channels              $channels
+     * @param Customers             $customer
+     * @param Addresses             $address
+     * @param Manager               $manager
+     * @param FactoryInterface      $factory
+     * @param StateMachineInterface $stateMachine
+     * @param array                 $configuration
      */
     public function __construct(
         Orders $repository,
@@ -149,7 +145,7 @@ class Order extends AbstractStandaloneObject implements PrimaryKeysAwareInterfac
         Addresses $address,
         Manager $manager,
         FactoryInterface $factory,
-        SmFactory $stateMachine,
+        StateMachineInterface $stateMachine,
         array $configuration,
         TaxManager $taxManager
     ) {

@@ -17,11 +17,10 @@ namespace Splash\SyliusSplashPlugin\Objects;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Splash\Bundle\Models\AbstractStandaloneObject;
-use Splash\Models\Objects\GenericFieldsTrait;
-use Splash\Models\Objects\IntelParserTrait;
-use Splash\Models\Objects\ListsTrait;
-use Splash\Models\Objects\PrimaryKeysAwareInterface;
-use Splash\Models\Objects\SimpleFieldsTrait;
+use Splash\Core\Interfaces\Object\PrimaryKeysAwareInterface;
+use Splash\Core\Models\Objects\GenericFieldsTrait;
+use Splash\Core\Models\Objects\IntelParserTrait;
+use Splash\Core\Models\Objects\SimpleFieldsTrait;
 use Sylius\Bundle\CoreBundle\Doctrine\ORM\CustomerRepository;
 use Sylius\Component\Core\Model\CustomerInterface;
 use Sylius\Component\Resource\Factory\Factory;
@@ -37,7 +36,6 @@ class ThirdParty extends AbstractStandaloneObject implements PrimaryKeysAwareInt
     // Splash Php Core Traits
     use IntelParserTrait;
     use SimpleFieldsTrait;
-    use ListsTrait;
     use GenericFieldsTrait;
 
     // ThirdParty Traits

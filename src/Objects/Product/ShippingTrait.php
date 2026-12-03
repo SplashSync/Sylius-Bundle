@@ -15,6 +15,8 @@
 
 namespace Splash\SyliusSplashPlugin\Objects\Product;
 
+use Splash\Core\Dictionary\SplFields;
+
 /**
  * Sylius Product Shipping Fields
  */
@@ -29,7 +31,7 @@ trait ShippingTrait
 
         //====================================================================//
         // Weight
-        $this->fieldsFactory()->create(SPL_T_DOUBLE)
+        $this->fieldsFactory()->create(SplFields::DOUBLE)
             ->identifier("weight")
             ->name("Weight")
             ->group($groupName)
@@ -37,7 +39,7 @@ trait ShippingTrait
         ;
         //====================================================================//
         // Height
-        $this->fieldsFactory()->create(SPL_T_DOUBLE)
+        $this->fieldsFactory()->create(SplFields::DOUBLE)
             ->identifier("height")
             ->name("Height")
             ->group($groupName)
@@ -45,7 +47,7 @@ trait ShippingTrait
         ;
         //====================================================================//
         // Depth
-        $this->fieldsFactory()->create(SPL_T_DOUBLE)
+        $this->fieldsFactory()->create(SplFields::DOUBLE)
             ->identifier("depth")
             ->name("Depth")
             ->group($groupName)
@@ -53,7 +55,7 @@ trait ShippingTrait
         ;
         //====================================================================//
         // Width
-        $this->fieldsFactory()->create(SPL_T_DOUBLE)
+        $this->fieldsFactory()->create(SplFields::DOUBLE)
             ->identifier("width")
             ->name("Width")
             ->group($groupName)

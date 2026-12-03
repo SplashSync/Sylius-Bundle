@@ -15,6 +15,8 @@
 
 namespace Splash\SyliusSplashPlugin\Objects\Product;
 
+use Splash\Core\Dictionary\SplFields;
+
 /**
  * Sylius Product Stocks Fields
  */
@@ -29,7 +31,7 @@ trait StocksTrait
 
         //====================================================================//
         // Stock Reel
-        $this->fieldsFactory()->create(SPL_T_INT)
+        $this->fieldsFactory()->create(SplFields::INT)
             ->identifier("onHand")
             ->name("Stock on Hands")
             ->microData("http://schema.org/Offer", "inventoryLevel")
@@ -38,7 +40,7 @@ trait StocksTrait
         ;
         //====================================================================//
         // Out of Stock Flag
-        $this->fieldsFactory()->create(SPL_T_BOOL)
+        $this->fieldsFactory()->create(SplFields::BOOL)
             ->identifier("outofstock")
             ->name("Out of stock")
             ->microData("http://schema.org/ItemAvailability", "OutOfStock")

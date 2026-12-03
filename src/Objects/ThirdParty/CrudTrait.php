@@ -15,7 +15,7 @@
 
 namespace Splash\SyliusSplashPlugin\Objects\ThirdParty;
 
-use Splash\Client\Splash;
+use Splash\Core\Client\Splash;
 use Sylius\Component\Core\Model\CustomerInterface;
 
 /**

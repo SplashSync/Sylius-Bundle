@@ -17,8 +17,8 @@ namespace Splash\SyliusSplashPlugin\Services;
 
 use ArrayObject;
 use Doctrine\ORM\EntityManagerInterface as Manager;
-use Splash\Core\SplashCore as Splash;
-use Splash\Models\Objects\ObjectsTrait;
+use Splash\Core\Client\Splash;
+use Splash\Core\Helpers\ObjectsHelper;
 use Splash\SyliusSplashPlugin\Helpers\ChannelsAwareTrait;
 use Sylius\Bundle\ChannelBundle\Doctrine\ORM\ChannelRepository as Channels;
 use Sylius\Bundle\CoreBundle\Doctrine\ORM\ProductRepository as Products;
@@ -34,7 +34,6 @@ use Sylius\Component\Product\Model\ProductVariantInterface as Variant;
  */
 class ProductCrudManager
 {
-    use ObjectsTrait;
     use ChannelsAwareTrait;
 
     /**
@@ -222,16 +221,19 @@ class ProductCrudManager
             return false;
         }
         //====================================================================//
+        // Last Variant => Delete the Product, Variants & Prices are Cascaded.
+        // Done in a single flush: Sylius price history log entries cascade
+        // persist their channel pricing, a second flush would re-insert
+        // the removed variant and its prices.
+        if ($product->getVariants()->count() <= 1) {
+            $this->products->remove($product);
+
+            return true;
+        }
+        //====================================================================//
         // Delete Product Variant from Product
         $product->removeVariant($variant);
         $this->variants->remove($variant);
-        //====================================================================//
-        // If Product has no more Variant
-        if (0 == $product->getVariants()->count()) {
-            //====================================================================//
-            // Delete
-            $this->products->remove($product);
-        }
 
         return true;
     }
@@ -312,7 +314,7 @@ class ProductCrudManager
         }
         //====================================================================//
         // Extract Variable Product Id
-        $baseVariantId = self::objects()->id($variant["id"]);
+        $baseVariantId = ObjectsHelper::id($variant["id"]);
         if (!$baseVariantId) {
             return null;
         }

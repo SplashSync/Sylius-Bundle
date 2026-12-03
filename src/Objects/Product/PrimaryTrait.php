@@ -31,7 +31,7 @@ trait PrimaryTrait
         //====================================================================//
         // Extract Primary Key
         $variantCode = $keys['code'] ?? null;
-        if (empty($variantCode) || !is_string($variantCode)) {
+        if (empty($variantCode)) {
             return null;
         }
 

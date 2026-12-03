@@ -15,6 +15,8 @@
 
 namespace Splash\SyliusSplashPlugin\Objects\Product;
 
+use Splash\Core\Dictionary\SplFields;
+
 /**
  * Sylius Product Taxes Fields
  */
@@ -33,7 +35,7 @@ trait TaxesTrait
 
         //====================================================================//
         // Product Default Tax Category
-        $this->fieldsFactory()->create(SPL_T_VARCHAR)
+        $this->fieldsFactory()->create(SplFields::VARCHAR)
             ->identifier("tax_category")
             ->name("Tax Category")
             ->description("Product Tax Category ")
@@ -42,7 +44,7 @@ trait TaxesTrait
         ;
         //====================================================================//
         // Product Default Tax Rate
-        $this->fieldsFactory()->create(SPL_T_VARCHAR)
+        $this->fieldsFactory()->create(SplFields::VARCHAR)
             ->identifier("default_tax_rate")
             ->name("Default Tax")
             ->description("Default Tax Rate")
@@ -51,7 +53,7 @@ trait TaxesTrait
         ;
         //====================================================================//
         // Product Default Tax Rate is Included
-        $this->fieldsFactory()->create(SPL_T_BOOL)
+        $this->fieldsFactory()->create(SplFields::BOOL)
             ->identifier("default_tax_rate_included")
             ->name("Tax Included")
             ->description("Default Tax Rate is Included in Price")

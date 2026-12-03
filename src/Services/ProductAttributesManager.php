@@ -17,7 +17,7 @@ namespace Splash\SyliusSplashPlugin\Services;
 
 use ArrayObject;
 use Doctrine\ORM\EntityManagerInterface as Manager;
-use Splash\Core\SplashCore as Splash;
+use Splash\Core\Client\Splash;
 use Splash\SyliusSplashPlugin\Services\ProductTranslationsManager as Translations;
 use Sylius\Bundle\ProductBundle\Doctrine\ORM\ProductOptionRepository as Options;
 use Sylius\Component\Core\Model\ProductVariantInterface as Variant;
@@ -146,7 +146,7 @@ class ProductAttributesManager
     {
         //====================================================================//
         // Check Attribute is Array
-        if (!is_iterable($fieldData) || empty($fieldData)) {
+        if (empty($fieldData)) {
             return false;
         }
         //====================================================================//

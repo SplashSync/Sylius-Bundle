@@ -31,7 +31,7 @@ trait PrimaryTrait
         //====================================================================//
         // Extract Primary Key
         $email = $keys['email'] ?? null;
-        if (empty($email) || !is_string($email)) {
+        if (empty($email)) {
             return null;
         }
 

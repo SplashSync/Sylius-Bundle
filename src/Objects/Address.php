@@ -17,10 +17,9 @@ namespace Splash\SyliusSplashPlugin\Objects;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Splash\Bundle\Models\AbstractStandaloneObject;
-use Splash\Models\Objects\GenericFieldsTrait;
-use Splash\Models\Objects\IntelParserTrait;
-use Splash\Models\Objects\ListsTrait;
-use Splash\Models\Objects\SimpleFieldsTrait;
+use Splash\Core\Models\Objects\GenericFieldsTrait;
+use Splash\Core\Models\Objects\IntelParserTrait;
+use Splash\Core\Models\Objects\SimpleFieldsTrait;
 use Sylius\Bundle\CoreBundle\Doctrine\ORM\AddressRepository;
 use Sylius\Bundle\CoreBundle\Doctrine\ORM\CustomerRepository;
 use Sylius\Component\Core\Factory\AddressFactory as Factory;
@@ -35,7 +34,6 @@ class Address extends AbstractStandaloneObject
     // Splash Php Core Traits
     use IntelParserTrait;
     use SimpleFieldsTrait;
-    use ListsTrait;
     use GenericFieldsTrait;
 
     // Sylius Address Traits

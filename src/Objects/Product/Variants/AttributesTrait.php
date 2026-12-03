@@ -15,6 +15,8 @@
 
 namespace Splash\SyliusSplashPlugin\Objects\Product\Variants;
 
+use Splash\Core\Dictionary\SplFields;
+use Splash\Core\Helpers\ListsHelper;
 use Sylius\Component\Core\Model\ProductInterface as Product;
 use Sylius\Component\Product\Model\ProductOptionValueInterface as Option;
 
@@ -41,7 +43,7 @@ trait AttributesTrait
 
         //====================================================================//
         // Product Variation Attribute Code (Default Language Only)
-        $this->fieldsFactory()->create(SPL_T_VARCHAR)
+        $this->fieldsFactory()->create(SplFields::VARCHAR)
             ->identifier("code")
             ->name("Code")
             ->description("Attribute Code")
@@ -57,7 +59,7 @@ trait AttributesTrait
         foreach ($this->translations->getLocales() as $locale) {
             //====================================================================//
             // Product Variation Attribute Name
-            $this->fieldsFactory()->create(SPL_T_VARCHAR)
+            $this->fieldsFactory()->create(SplFields::VARCHAR)
                 ->identifier("name")
                 ->name("Name")
                 ->description("Attribute Name")
@@ -69,7 +71,7 @@ trait AttributesTrait
             ;
             //====================================================================//
             // Product Variation Attribute Value
-            $this->fieldsFactory()->create(SPL_T_VARCHAR)
+            $this->fieldsFactory()->create(SplFields::VARCHAR)
                 ->identifier("value")
                 ->name("Value")
                 ->description("Attribute Value")
@@ -96,7 +98,7 @@ trait AttributesTrait
     {
         //====================================================================//
         // Check if List field & Init List Array
-        $fieldId = self::lists()->initOutput($this->out, "attributes", $fieldName);
+        $fieldId = ListsHelper::initOutput($this->out, "attributes", $fieldName);
         if (!$fieldId) {
             return;
         }
@@ -108,7 +110,7 @@ trait AttributesTrait
             $value = $this->getVariantsAttributesField($optionValue, $fieldId);
             //====================================================================//
             // Push Attribute Data to List
-            self::lists()->insert($this->out, "attributes", $fieldId, $index, $value);
+            ListsHelper::insert($this->out, "attributes", $fieldId, $index, $value);
         }
         unset($this->in[$key]);
     }

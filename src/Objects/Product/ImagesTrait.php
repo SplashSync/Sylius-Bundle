@@ -16,7 +16,8 @@
 namespace Splash\SyliusSplashPlugin\Objects\Product;
 
 use Doctrine\ORM\PersistentCollection;
-use Sylius\Component\Core\Model\ImagesAwareInterface;
+use Splash\Core\Dictionary\SplFields;
+use Splash\Core\Helpers\ListsHelper;
 use Sylius\Component\Core\Model\ProductImageInterface;
 
 /**
@@ -37,7 +38,7 @@ trait ImagesTrait
 
         //====================================================================//
         // Product Images List
-        $this->fieldsFactory()->create(SPL_T_IMG)
+        $this->fieldsFactory()->create(SplFields::IMG)
             ->identifier("image")
             ->inList("images")
             ->name("Image")
@@ -46,7 +47,7 @@ trait ImagesTrait
         ;
         //====================================================================//
         // Product Images => Position
-        $this->fieldsFactory()->create(SPL_T_INT)
+        $this->fieldsFactory()->create(SplFields::INT)
             ->identifier("position")
             ->inList("images")
             ->name("Position")
@@ -57,7 +58,7 @@ trait ImagesTrait
         ;
         //====================================================================//
         // Product Images => Is Cover
-        $this->fieldsFactory()->create(SPL_T_BOOL)
+        $this->fieldsFactory()->create(SplFields::BOOL)
             ->identifier("cover")
             ->inList("images")
             ->name("Cover")
@@ -67,7 +68,7 @@ trait ImagesTrait
         ;
         //====================================================================//
         // Product Images => Is Visible Image
-        $this->fieldsFactory()->create(SPL_T_BOOL)
+        $this->fieldsFactory()->create(SplFields::BOOL)
             ->identifier("visible")
             ->inList("images")
             ->name("Visible")
@@ -87,12 +88,7 @@ trait ImagesTrait
     {
         //====================================================================//
         // Check if List field & Init List Array
-        if (!($this->product instanceof ImagesAwareInterface)) {
-            return;
-        }
-        //====================================================================//
-        // Check if List field & Init List Array
-        $fieldId = self::lists()->initOutput($this->out, "images", $fieldName);
+        $fieldId = ListsHelper::initOutput($this->out, "images", $fieldName);
         if (!$fieldId) {
             return;
         }
@@ -129,7 +125,7 @@ trait ImagesTrait
             }
             //====================================================================//
             // Insert Data in List
-            self::lists()->insert($this->out, "images", $fieldName, $index, $value);
+            ListsHelper::insert($this->out, "images", $fieldName, $index, $value);
             $isFirst = false;
         }
         unset($this->in[$key]);
@@ -147,9 +143,9 @@ trait ImagesTrait
             // PRODUCT IMAGES
             //====================================================================//
             case 'images':
-                $this->images->setImages($this->object, $fieldData ?? array());
+                $updated = $this->images->setImages($this->object, $fieldData ?? array());
                 $images = $this->product->getImages();
-                if (!($images instanceof PersistentCollection) || $images->isDirty()) {
+                if ($updated || !($images instanceof PersistentCollection) || $images->isDirty()) {
                     $this->needUpdate("product");
                 }
 

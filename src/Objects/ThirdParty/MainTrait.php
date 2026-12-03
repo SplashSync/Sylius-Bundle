@@ -15,7 +15,8 @@
 
 namespace Splash\SyliusSplashPlugin\Objects\ThirdParty;
 
-use Splash\Client\Splash;
+use Splash\Core\Client\Splash;
+use Splash\Core\Dictionary\SplFields;
 use Sylius\Component\Customer\Model\CustomerInterface;
 
 /**
@@ -30,7 +31,7 @@ trait MainTrait
     {
         //====================================================================//
         // Phone
-        $this->fieldsFactory()->create(SPL_T_PHONE)
+        $this->fieldsFactory()->create(SplFields::PHONE)
             ->identifier("phoneNumber")
             ->name("Phone")
             ->microData("http://schema.org/Person", "telephone")
@@ -40,7 +41,7 @@ trait MainTrait
         ;
         //====================================================================//
         // Gender Name
-        $this->fieldsFactory()->create(SPL_T_VARCHAR)
+        $this->fieldsFactory()->create(SplFields::VARCHAR)
             ->identifier("gender")
             ->name("Social Title")
             ->microData("http://schema.org/Person", "honorificPrefix")
@@ -48,7 +49,7 @@ trait MainTrait
         ;
         //====================================================================//
         // Gender Type
-        $this->fieldsFactory()->create(SPL_T_INT)
+        $this->fieldsFactory()->create(SplFields::INT)
             ->identifier("gender_type")
             ->name("Social Title (ID)")
             ->microData("http://schema.org/Person", "gender")
@@ -58,14 +59,14 @@ trait MainTrait
         ;
         //====================================================================//
         // Birth Date
-        $this->fieldsFactory()->create(SPL_T_DATE)
+        $this->fieldsFactory()->create(SplFields::DATE)
             ->identifier("birthday")
             ->name("Birthday")
             ->microData("http://schema.org/Person", "birthDate")
         ;
         //====================================================================//
         // Newsletter
-        $this->fieldsFactory()->create(SPL_T_BOOL)
+        $this->fieldsFactory()->create(SplFields::BOOL)
             ->identifier("SubscribedToNewsletter")
             ->name("Newsletter")
             ->microData("http://schema.org/Organization", "newsletter")

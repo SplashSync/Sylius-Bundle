@@ -15,7 +15,7 @@
 
 namespace Splash\SyliusSplashPlugin\Services;
 
-use Splash\Components\UnitConverter;
+use Splash\Core\Components\UnitConverter;
 
 class UnitsManager
 {

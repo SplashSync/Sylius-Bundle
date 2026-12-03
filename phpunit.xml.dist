@@ -17,9 +17,14 @@
 
     <testsuites>
         <testsuite name="All">
-            <directory>vendor/splash/phpcore/Tests/*</directory>
-            <directory>vendor/splash/php-bundle/tests/*</directory>
-            <directory>vendor/splash/splash/sylius-splash-plugin/tests/*</directory>
+            <directory>vendor/splash/validator/phpunit</directory>
+            <directory>vendor/splash/php-bundle/phpunit/*</directory>
+        </testsuite>
+        <testsuite name="Validator">
+            <directory>vendor/splash/validator/phpunit</directory>
+        </testsuite>
+        <testsuite name="Bundle">
+            <directory>vendor/splash/php-bundle/phpunit/*</directory>
         </testsuite>
     </testsuites>
 
@@ -39,10 +44,12 @@
         <env    name="APP_ENV" value="test" />
         <env    name="SYMFONY_DEPRECATIONS_HELPER" value="disabled" />
         <env    name="APP_SECRET" value="ThisIsNotSecret" />
+        <!-- Sylius 2.2+: router default_uri, .env is not loaded by vendor/autoload.php -->
+        <env    name="DEFAULT_URI" value="http://localhost" />
         <server name="KERNEL_CLASS" value="App\Kernel" />
         <server name="SERVER_NAME" value="http://localhost:8000"/>
         <const  name="SPLASH_DEBUG" value="true" />
-        <server name="SPLASH_TRAVIS" value="true" />
+        <server name="SPLASH_CI" value="true" />
 
         <!-- Only Test Specified Types -->
         <!--<const  name="SPLASH_TYPES"     value="Address" />-->

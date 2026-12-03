@@ -15,7 +15,7 @@
 
 namespace Splash\SyliusSplashPlugin\Objects\Product;
 
-use Splash\Client\Splash;
+use Splash\Core\Client\Splash;
 use Sylius\Bundle\CoreBundle\Doctrine\ORM\ProductVariantRepository;
 use Sylius\Component\Core\Model\ProductInterface;
 use Sylius\Component\Product\Model\ProductVariantInterface as Variant;

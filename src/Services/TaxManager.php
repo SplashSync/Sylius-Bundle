@@ -17,7 +17,7 @@ namespace Splash\SyliusSplashPlugin\Services;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Exception;
-use Splash\Client\Splash;
+use Splash\Core\Client\Splash;
 use Splash\SyliusSplashPlugin\Helpers\ChannelsAwareTrait;
 use Sylius\Component\Channel\Repository\ChannelRepositoryInterface;
 use Sylius\Component\Core\Model\AdjustmentInterface;

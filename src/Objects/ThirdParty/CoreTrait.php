@@ -15,6 +15,8 @@
 
 namespace Splash\SyliusSplashPlugin\Objects\ThirdParty;
 
+use Splash\Core\Dictionary\SplFields;
+
 /**
  * Sylius Customers Core Fields
  */
@@ -27,7 +29,7 @@ trait CoreTrait
     {
         //====================================================================//
         // Company
-        $this->fieldsFactory()->create(SPL_T_VARCHAR)
+        $this->fieldsFactory()->create(SplFields::VARCHAR)
             ->identifier("user_id")
             ->name("User Id")
             ->description("User Id")
@@ -36,7 +38,7 @@ trait CoreTrait
         ;
         //====================================================================//
         // Firstname
-        $this->fieldsFactory()->create(SPL_T_VARCHAR)
+        $this->fieldsFactory()->create(SplFields::VARCHAR)
             ->identifier("firstname")
             ->name("First Name")
             ->microData("http://schema.org/Person", "familyName")
@@ -45,7 +47,7 @@ trait CoreTrait
         ;
         //====================================================================//
         // Lastname
-        $this->fieldsFactory()->create(SPL_T_VARCHAR)
+        $this->fieldsFactory()->create(SplFields::VARCHAR)
             ->identifier("lastname")
             ->name("Last Name")
             ->microData("http://schema.org/Person", "givenName")
@@ -54,7 +56,7 @@ trait CoreTrait
         ;
         //====================================================================//
         // Email
-        $this->fieldsFactory()->create(SPL_T_EMAIL)
+        $this->fieldsFactory()->create(SplFields::EMAIL)
             ->identifier("email")
             ->name("Email")
             ->microData("http://schema.org/ContactPoint", "email")

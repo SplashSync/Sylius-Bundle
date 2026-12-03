@@ -247,19 +247,20 @@ class ProductTranslationsManager
         $translations = $option->getTranslations();
         //====================================================================//
         // Add Translation if No Exists
-        if (!isset($translations[$isoCode])) {
-            $translations[$isoCode] = $this->createOptionTranslation($option, $locale);
+        /** @var null|ProductOptionTranslationInterface $translation */
+        $translation = $translations[$isoCode] ?? null;
+        if (!$translation) {
+            $translations[$isoCode] = $translation = $this->createOptionTranslation($option, $locale);
         }
-        /** @var ProductOptionTranslationInterface[] $translations */
         //====================================================================//
         // Compare Values
-        $current = $translations[$isoCode]->getName();
+        $current = $translation->getName();
         if ($current == $fieldData) {
             return false;
         }
         //====================================================================//
         // Write Value to Translation
-        $translations[$isoCode]->setName($fieldData);
+        $translation->setName($fieldData);
 
         return true;
     }
@@ -284,19 +285,20 @@ class ProductTranslationsManager
         $translations = $optionValue->getTranslations();
         //====================================================================//
         // Add Translation if No Exists
-        if (!isset($translations[$isoCode])) {
-            $translations[$isoCode] = $this->createOptionValueTranslation($optionValue, $locale);
+        /** @var null|ProductOptionValueTranslationInterface $translation */
+        $translation = $translations[$isoCode] ?? null;
+        if (!$translation) {
+            $translations[$isoCode] = $translation = $this->createOptionValueTranslation($optionValue, $locale);
         }
-        /** @var ProductOptionValueTranslationInterface[] $translations */
         //====================================================================//
         // Compare Values
-        $current = $translations[$locale->getCode()]->getValue();
+        $current = $translation->getValue();
         if ($current == $fieldData) {
             return false;
         }
         //====================================================================//
         // Write Value to Translation
-        $translations[$isoCode]->setValue($fieldData);
+        $translation->setValue($fieldData);
 
         return true;
     }

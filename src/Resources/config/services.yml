@@ -121,7 +121,7 @@ services:
             - "@sylius.repository.address"
             - "@sylius.manager.order"
             - "@sylius.factory.order"
-            - "@sm.factory"
+            - "@sylius_abstraction.state_machine"
             - "%splash_sylius%"
         tags:
             # Register as Standalone Connector Object           
@@ -138,7 +138,7 @@ services:
             - "@sylius.repository.address"
             - "@sylius.manager.order"
             - "@sylius.factory.order"
-            - "@sm.factory"
+            - "@sylius_abstraction.state_machine"
             - "%splash_sylius%"     
         tags:
             # Register as Standalone Connector Object           

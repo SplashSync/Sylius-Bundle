@@ -18,7 +18,7 @@ namespace Splash\SyliusSplashPlugin\Objects;
 /**
  * Sylius Invoice Object
  *
- * @SuppressWarnings(PHPMD.CamelCasePropertyName)
+ * @SuppressWarnings(CamelCasePropertyName)
  */
 class Invoice extends Order
 {

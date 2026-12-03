@@ -17,7 +17,6 @@ namespace Splash\SyliusSplashPlugin\Services;
 
 use Doctrine\ORM\EntityManagerInterface as Manager;
 use Exception;
-use Splash\Models\Objects\PricesTrait;
 use Splash\SyliusSplashPlugin\Helpers\ChannelsAwareTrait;
 use Splash\SyliusSplashPlugin\Helpers\PriceBuilder;
 use Sylius\Bundle\ChannelBundle\Doctrine\ORM\ChannelRepository;
@@ -34,7 +33,6 @@ use Sylius\Component\Taxation\Resolver\TaxRateResolverInterface;
  */
 class ProductPricingManager
 {
-    use PricesTrait;
     use ChannelsAwareTrait;
 
     /**
@@ -110,6 +108,8 @@ class ProductPricingManager
 
     /**
      * Get Product Price on a Channel
+     *
+     * @return null|array<string, null|scalar>
      */
     public function getChannelPrice(Variant $variant, Channel $channel, bool $original): ?array
     {
@@ -138,8 +138,8 @@ class ProductPricingManager
      *
      * @throws Exception
      *
-     * @SuppressWarnings(PHPMD.CyclomaticComplexity)
-     * @SuppressWarnings(PHPMD.NPathComplexity)
+     * @SuppressWarnings(CyclomaticComplexity)
+     * @SuppressWarnings(NPathComplexity)
      */
     public function setChannelPrice(Variant $variant, Channel $channel, bool $original, ?array $fieldData): bool
     {

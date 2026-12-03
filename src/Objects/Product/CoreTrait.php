@@ -15,6 +15,8 @@
 
 namespace Splash\SyliusSplashPlugin\Objects\Product;
 
+use Splash\Core\Dictionary\SplFields;
+
 /**
  * Sylius Product Core Fields
  */
@@ -27,7 +29,7 @@ trait CoreTrait
     {
         //====================================================================//
         // Company
-        $this->fieldsFactory()->create(SPL_T_VARCHAR)
+        $this->fieldsFactory()->create(SplFields::VARCHAR)
             ->identifier("code")
             ->name("Reference")
             ->description("Product reference")
@@ -39,7 +41,7 @@ trait CoreTrait
         ;
         //====================================================================//
         // Enable Flag
-        $this->fieldsFactory()->create(SPL_T_BOOL)
+        $this->fieldsFactory()->create(SplFields::BOOL)
             ->identifier("enabled")
             ->name("Active")
             ->microData("http://schema.org/Product", "offered")
@@ -47,7 +49,7 @@ trait CoreTrait
         ;
         //====================================================================//
         // Product Variation Parent Link
-        $this->fieldsFactory()->create(SPL_T_VARCHAR)
+        $this->fieldsFactory()->create(SplFields::VARCHAR)
             ->identifier("parent_id")
             ->name("Parent")
             ->microData("http://schema.org/Product", "isVariationOf")

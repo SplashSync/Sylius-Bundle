@@ -15,6 +15,8 @@
 
 namespace Splash\SyliusSplashPlugin\Objects\Product;
 
+use Splash\Core\Dictionary\SplFields;
+
 /**
  * Sylius Product Descriptions Fields
  */
@@ -40,7 +42,7 @@ trait DescriptionsTrait
         foreach ($this->translations->getLocales() as $locale) {
             //====================================================================//
             // Name without Options
-            $this->fieldsFactory()->create(SPL_T_VARCHAR)
+            $this->fieldsFactory()->create(SplFields::VARCHAR)
                 ->identifier("name")
                 ->name("Product Name without Options")
                 ->group($groupName)
@@ -50,7 +52,7 @@ trait DescriptionsTrait
             ;
             //====================================================================//
             // Name with Options
-            $this->fieldsFactory()->create(SPL_T_VARCHAR)
+            $this->fieldsFactory()->create(SplFields::VARCHAR)
                 ->identifier("fullName")
                 ->name("Product Name with Options")
                 ->group($groupName)
@@ -60,7 +62,7 @@ trait DescriptionsTrait
             ;
             //====================================================================//
             // Slug
-            $this->fieldsFactory()->create(SPL_T_VARCHAR)
+            $this->fieldsFactory()->create(SplFields::VARCHAR)
                 ->identifier("slug")
                 ->name("Slug (Url)")
                 ->group($groupName)
@@ -71,7 +73,7 @@ trait DescriptionsTrait
             ;
             //====================================================================//
             // Long Description
-            $this->fieldsFactory()->create(SPL_T_TEXT)
+            $this->fieldsFactory()->create(SplFields::TEXT)
                 ->identifier("description")
                 ->name("Description")
                 ->group($groupName)
@@ -80,7 +82,7 @@ trait DescriptionsTrait
             ;
             //====================================================================//
             // Short Description
-            $this->fieldsFactory()->create(SPL_T_VARCHAR)
+            $this->fieldsFactory()->create(SplFields::VARCHAR)
                 ->identifier("shortDescription")
                 ->name("Short Description")
                 ->group($groupName)
@@ -89,7 +91,7 @@ trait DescriptionsTrait
             ;
             //====================================================================//
             // Meta Description
-            $this->fieldsFactory()->create(SPL_T_VARCHAR)
+            $this->fieldsFactory()->create(SplFields::VARCHAR)
                 ->identifier("metaDescription")
                 ->name("Meta Description")
                 ->group($groupName)

@@ -15,7 +15,10 @@
 
 namespace Splash\SyliusSplashPlugin\Objects\Product\Variants;
 
-use Splash\Client\Splash;
+use Splash\Core\Client\Splash;
+use Splash\Core\Dictionary\SplFields;
+use Splash\Core\Helpers\ListsHelper;
+use Splash\Core\Helpers\ObjectsHelper;
 use Sylius\Component\Core\Model\ProductInterface as Product;
 use Sylius\Component\Core\Model\ProductVariantInterface as Variant;
 
@@ -44,7 +47,7 @@ trait CoreTrait
     {
         //====================================================================//
         // Product Variation List - Product Link
-        $this->fieldsFactory()->Create((string) self::objects()->Encode("Product", SPL_T_ID))
+        $this->fieldsFactory()->Create((string) ObjectsHelper::encode("Product", SplFields::ID))
             ->identifier("id")
             ->name("Variants")
             ->inList("variants")
@@ -54,7 +57,7 @@ trait CoreTrait
 
         //====================================================================//
         // Product Variation List - Product SKU
-        $this->fieldsFactory()->Create(SPL_T_VARCHAR)
+        $this->fieldsFactory()->Create(SplFields::VARCHAR)
             ->identifier("code")
             ->name("SKU")
             ->inList("variants")
@@ -73,8 +76,8 @@ trait CoreTrait
     {
         //====================================================================//
         // Check if List field & Init List Array
-        $fieldId = self::lists()->initOutput($this->out, "variants", $fieldName);
-        if (!$fieldId || !($this->product instanceof Product)) {
+        $fieldId = ListsHelper::initOutput($this->out, "variants", $fieldName);
+        if (!$fieldId) {
             return;
         }
         //====================================================================//
@@ -91,7 +94,7 @@ trait CoreTrait
             // Read Products Variants Infos
             switch ($fieldId) {
                 case 'id':
-                    $value = (string) self::objects()->encode("Product", $variant->getId());
+                    $value = (string) ObjectsHelper::encode("Product", $variant->getId());
 
                     break;
                 case 'code':
@@ -105,7 +108,7 @@ trait CoreTrait
             }
             //====================================================================//
             // Add Variant Infos to List
-            self::lists()->insert($this->out, "variants", $fieldId, $index, $value);
+            ListsHelper::insert($this->out, "variants", $fieldId, $index, $value);
         }
         unset($this->in[$key]);
     }

@@ -20,8 +20,8 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\EntityManagerInterface as Manager;
 use Exception;
 use Liip\ImagineBundle\Imagine\Cache\CacheManager;
-use Splash\Client\Splash;
-use Splash\Models\Objects\ImagesTrait;
+use Splash\Core\Client\Splash;
+use Splash\Core\Helpers\ImagesHelper;
 use Sylius\Component\Core\Model\ImagesAwareInterface;
 use Sylius\Component\Core\Model\ProductImageInterface;
 use Sylius\Component\Core\Model\ProductVariantInterface;
@@ -34,12 +34,10 @@ use Symfony\Component\Routing\RouterInterface as Router;
  * Product Images Manager
  * Manage Access to Products Images
  *
- * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
+ * @SuppressWarnings(CouplingBetweenObjects)
  */
 class ProductImagesManager
 {
-    use ImagesTrait;
-
     /**
      * @var Router
      */
@@ -160,8 +158,12 @@ class ProductImagesManager
         );
 
         //====================================================================//
+        // Image Name: Sylius Image Type is optional, fallback on File Name
+        $imgName = (string) $image->getType() ?: pathinfo($imgFile, PATHINFO_FILENAME);
+
+        //====================================================================//
         // Add Image
-        return  self::images()->encode((string) $image->getType(), $imgFile, $imgDir, $imgUrl);
+        return ImagesHelper::encode($imgName, $imgFile, $imgDir, $imgUrl);
     }
 
     /**
@@ -172,7 +174,7 @@ class ProductImagesManager
      *
      * @throws Exception
      *
-     * @return bool
+     * @return bool True if Product Images were Modified
      */
     public function setImages(ProductVariantInterface $variant, array $fieldData): bool
     {
@@ -184,51 +186,39 @@ class ProductImagesManager
         }
         $this->currentImages = $product->getImages();
         //====================================================================//
-        // Init Images List Update
-        $productImage = $this->currentImages->first();
+        // Filter Received Images List
+        $inImages = array_values(array_filter($fieldData, static fn ($inImage) => !empty($inImage["image"])));
         //====================================================================//
-        // Given List Is Not Empty
-        foreach ($fieldData as $inImage) {
+        // Sylius 2.x: Images are Sortable => Reuse Existing Images by Md5
+        // Sylius 1.x: Images are Sorted by Id => Update Images Slot by Slot
+        $sortable = $this->isSortable();
+        /** @var ProductImageInterface[] $available */
+        $available = $this->currentImages->getValues();
+        $matched = $sortable ? $this->matchImages($available, $inImages) : array();
+        $updated = false;
+        //====================================================================//
+        // Walk on Received Images
+        foreach ($inImages as $index => $inImage) {
             //====================================================================//
-            // Safety Check: Image Array is here
-            if (empty($inImage["image"])) {
-                continue;
-            }
-
-            //====================================================================//
-            // No Image => Create A New One
+            // Use Matched Image, Next Available Slot or Create A New One
+            $productImage = $matched[$index] ?? array_shift($available);
             if (!($productImage instanceof ProductImageInterface)) {
                 $productImage = $this->addImage($variant, $inImage["image"]);
+                $updated = true;
             }
             //====================================================================//
-            // Safety Check: We Should Have An Image Now
-            if (!($productImage instanceof ProductImageInterface)) {
-                continue;
-            }
-            //====================================================================//
-            // Update Image File Contents
-            $this->updateImage($productImage, $inImage["image"]);
-            //====================================================================//
-            // Update Image Visibility for this Variant
-            $this->updateVisibility($productImage, $variant, $inImage);
-            //====================================================================//
-            // Load Next Image
-            $productImage = $this->currentImages->next();
+            // Update Image Contents, Name, Visibility & Position
+            $updated = $this->updateImageData($productImage, $variant, $inImage, $sortable ? $index : null)
+                || $updated;
         }
-
         //====================================================================//
-        // Remove on List Remaining Items
-        while ($productImage) {
-            /** @var ProductImageInterface $productImage */
-            //====================================================================//
-            // Remove Image
+        // Remove Remaining Images
+        foreach ($available as $productImage) {
             $this->removeImage($productImage);
-            //====================================================================//
-            // Load Next Image
-            $productImage = $this->currentImages->next();
+            $updated = true;
         }
 
-        return true;
+        return $updated;
     }
 
     //====================================================================//
@@ -252,7 +242,7 @@ class ProductImagesManager
         }
         //====================================================================//
         // DownLoad Image from Splash Server
-        $newImageFile = Splash::file()->getFile($inImage["file"], $inImage["md5"]);
+        $newImageFile = Splash::file()->getFile(self::getImageFile($inImage), $inImage["md5"]);
         //====================================================================//
         // File Not Imported => Exit
         if (false == $newImageFile) {
@@ -289,6 +279,38 @@ class ProductImagesManager
         Splash::log()->war("New Image Loaded => ".$imagePath);
 
         return true;
+    }
+
+    /**
+     * Update An Image with Received Image Item Data
+     *
+     * @param ProductImageInterface   $productImage
+     * @param ProductVariantInterface $variant
+     * @param array                   $inImage      Received Images List Item
+     * @param null|int                $position     Image Position (Sortable Images Only)
+     *
+     * @return bool True if Something Changed
+     */
+    private function updateImageData(
+        ProductImageInterface $productImage,
+        ProductVariantInterface $variant,
+        array $inImage,
+        ?int $position
+    ): bool {
+        //====================================================================//
+        // Update Image File Contents & Name
+        $updated = $this->updateImage($productImage, $inImage["image"]);
+        $updated = $this->updateImageName($productImage, $inImage["image"]) || $updated;
+        //====================================================================//
+        // Update Image Visibility for this Variant
+        $updated = $this->updateVisibility($productImage, $variant, $inImage) || $updated;
+        //====================================================================//
+        // Update Image Position
+        if (null !== $position) {
+            $updated = $this->updateImagePosition($productImage, $position) || $updated;
+        }
+
+        return $updated;
     }
 
     /**
@@ -356,6 +378,11 @@ class ProductImagesManager
         $productImage->setOwner($product);
         $productImage->setType($this->getImageName($variant, $product, $inImage));
         //====================================================================//
+        // Sylius 2.x: Init Image Position (Typed Property, Not Initialized)
+        if (method_exists($productImage, "setPosition")) {
+            $productImage->setPosition(null);
+        }
+        //====================================================================//
         // Add to Product Images
         $this->currentImages->add($productImage);
 
@@ -413,6 +440,84 @@ class ProductImagesManager
     }
 
     /**
+     * Check if Sylius Product Images are Sortable (Sylius 2.x)
+     *
+     * @return bool
+     */
+    private function isSortable(): bool
+    {
+        return method_exists(ProductImageInterface::class, "setPosition");
+    }
+
+    /**
+     * Match Received Images with Existing Images using Files Md5
+     *
+     * Matched Images are Removed from Available Images List.
+     *
+     * @param ProductImageInterface[] $available Existing Product Images
+     * @param array[]                 $inImages  Received Images
+     *
+     * @return array<int, ProductImageInterface> Matched Images, Indexed by Received Image Position
+     */
+    private function matchImages(array &$available, array $inImages): array
+    {
+        $matched = array();
+        foreach ($inImages as $index => $inImage) {
+            foreach ($available as $key => $productImage) {
+                if ($this->isSearchedImage($productImage, (string) ($inImage["image"]["md5"] ?? ""))) {
+                    $matched[$index] = $productImage;
+                    unset($available[$key]);
+
+                    break;
+                }
+            }
+        }
+        $available = array_values($available);
+
+        return $matched;
+    }
+
+    /**
+     * Update Image Name (Sylius Image Type) with Image Field Data
+     *
+     * @param ProductImageInterface $productImage
+     * @param array|ArrayObject     $inImage
+     *
+     * @return bool True if Name was Modified
+     */
+    private function updateImageName(ProductImageInterface $productImage, $inImage): bool
+    {
+        $name = (string) ($inImage["name"] ?? "");
+        if (empty($name) || ($name == $productImage->getType())) {
+            return false;
+        }
+        $productImage->setType($name);
+
+        return true;
+    }
+
+    /**
+     * Update Image Position (Sylius 2.x Sortable Images)
+     *
+     * @param ProductImageInterface $productImage
+     * @param int                   $position
+     *
+     * @return bool True if Position was Modified
+     */
+    private function updateImagePosition(ProductImageInterface $productImage, int $position): bool
+    {
+        if (!method_exists($productImage, "getPosition") || !method_exists($productImage, "setPosition")) {
+            return false;
+        }
+        if ($productImage->getPosition() === $position) {
+            return false;
+        }
+        $productImage->setPosition($position);
+
+        return true;
+    }
+
+    /**
      * Get New Image Image Name
      *
      * @param ProductVariantInterface $variant
@@ -447,7 +552,7 @@ class ProductImagesManager
         $basePath = $this->config["images_folder"];
         //====================================================================//
         // Get Image File Extension
-        $ext = pathinfo($inImage["file"], PATHINFO_EXTENSION);
+        $ext = pathinfo(self::getImageFile($inImage), PATHINFO_EXTENSION);
         if (empty($ext) && !empty(pathinfo($inImage["filename"], PATHINFO_EXTENSION))) {
             $ext = pathinfo($inImage["filename"], PATHINFO_EXTENSION);
         }
@@ -494,5 +599,19 @@ class ProductImagesManager
             substr($path, 2, 2),
             substr($path, 4)
         );
+    }
+
+    /**
+     * Get Splash Image File Identifier
+     *
+     * Splash Gen 3 encodes it as "path", Gen 2 servers also sent "file".
+     *
+     * @param array|ArrayObject $inImage
+     *
+     * @return string
+     */
+    private static function getImageFile($inImage): string
+    {
+        return (string) ($inImage["path"] ?? $inImage["file"] ?? "");
     }
 }
