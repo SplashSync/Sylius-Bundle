@@ -41,13 +41,8 @@ class SplashSyliusSplashExtension extends Extension implements PrependExtensionI
         $loader = new Loader\YamlFileLoader($container, new FileLocator(__DIR__.'/../Resources/config'));
         $loader->load('services.yml');
 
-        // Inject List of Symfony Locales in Bundle Config
-        $config["locale"] = $container->getParameter('locale');
-        // Inject Path for Sylius Images in Bundle Config
-        /** @var string $publicDir */
-        $publicDir = $container->getParameter('sylius_core.public_dir');
-        $config["images_folder"] = $publicDir."/media/image/";
-
+        //====================================================================//
+        // Expose Bundle Configuration, parsed by Configuration Manager
         $container->setParameter('splash_sylius', $config);
     }
 

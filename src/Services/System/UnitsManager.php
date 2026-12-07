@@ -13,10 +13,13 @@
  *  file that was distributed with this source code.
  */
 
-namespace Splash\SyliusSplashPlugin\Services;
+namespace Splash\SyliusSplashPlugin\Services\System;
 
 use Splash\Core\Components\UnitConverter;
 
+/**
+ * Convert Sylius Weights & Dimensions from/to Splash Standard Units
+ */
 class UnitsManager
 {
     /**
@@ -33,11 +36,13 @@ class UnitsManager
      */
     private string $dimensionsUnit;
 
-    public function __construct(
-        array $configuration
-    ) {
-        $this->weightsUnit = $configuration['units']['weights'] ?? "kg";
-        $this->dimensionsUnit = $configuration['units']['dimensions'] ?? "m";
+    /**
+     * Service Constructor
+     */
+    public function __construct(ConfigurationManager $configuration)
+    {
+        $this->weightsUnit = $configuration->getWeightsUnit();
+        $this->dimensionsUnit = $configuration->getDimensionsUnit();
     }
 
     /**

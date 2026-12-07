@@ -33,9 +33,11 @@ splash:
         phone:          Company Phone
         logo:           https://public.url.com/path/to/logo.png
 
-splash_sylius:
+splash_sylius_splash:
     # Select here you shop default channel
     default_channel:    FASHION_WEB
-    # Default Folder for Storage of new Images.
-    images_folder:      "%kernel.project_dir%/web/media/image"
+    # Sylius weights & dimensions units (defaults: kg & m)
+    units:
+        weights:        kg
+        dimensions:     m
 ```

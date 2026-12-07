@@ -311,7 +311,7 @@ trait ItemsTrait
         return PriceBuilder::toPrice(
             $unitPrice,
             (string) $this->object->getCurrencyCode(),
-            $this->taxManager->getOrderItemTaxRate($orderItem),
+            $this->locator->getTaxManager()->getOrderItemTaxRate($orderItem),
         );
     }
 
@@ -326,7 +326,7 @@ trait ItemsTrait
      */
     private function getOrderItemTaxName($orderItem): ?string
     {
-        $taxRate = $this->taxManager->getOrderItemTaxRate($orderItem);
+        $taxRate = $this->locator->getTaxManager()->getOrderItemTaxRate($orderItem);
         if ($taxRate) {
             return $taxRate->getCode();
         }

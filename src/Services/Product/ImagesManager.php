@@ -13,7 +13,7 @@
  *  file that was distributed with this source code.
  */
 
-namespace Splash\SyliusSplashPlugin\Services;
+namespace Splash\SyliusSplashPlugin\Services\Product;
 
 use ArrayObject;
 use Doctrine\Common\Collections\Collection;
@@ -22,11 +22,12 @@ use Exception;
 use Liip\ImagineBundle\Imagine\Cache\CacheManager;
 use Splash\Core\Client\Splash;
 use Splash\Core\Helpers\ImagesHelper;
+use Splash\SyliusSplashPlugin\Services\System\ConfigurationManager;
 use Sylius\Component\Core\Model\ImagesAwareInterface;
 use Sylius\Component\Core\Model\ProductImageInterface;
 use Sylius\Component\Core\Model\ProductVariantInterface;
 use Sylius\Component\Product\Model\ProductInterface;
-use Sylius\Component\Resource\Factory\Factory;
+use Sylius\Resource\Factory\FactoryInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Routing\RouterInterface as Router;
 
@@ -36,35 +37,8 @@ use Symfony\Component\Routing\RouterInterface as Router;
  *
  * @SuppressWarnings(CouplingBetweenObjects)
  */
-class ProductImagesManager
+class ImagesManager
 {
-    /**
-     * @var Router
-     */
-    protected Router $router;
-
-    /**
-     * Doctrine Entity Manager
-     *
-     * @var Manager
-     */
-    protected Manager $manager;
-
-    /**
-     * @var Factory
-     */
-    protected Factory $factory;
-
-    /**
-     * @var CacheManager
-     */
-    protected CacheManager $cache;
-
-    /**
-     * @var array
-     */
-    protected array $config;
-
     /**
      * Product Current Images Collection
      *
@@ -74,35 +48,14 @@ class ProductImagesManager
 
     /**
      * Service Constructor
-     *
-     * @param Router       $router
-     * @param Manager      $manager
-     * @param Factory      $factory
-     * @param CacheManager $cache
-     * @param array        $configuration
      */
     public function __construct(
-        Router $router,
-        Manager $manager,
-        Factory $factory,
-        CacheManager $cache,
-        array $configuration
+        private readonly Router $router,
+        private readonly Manager $productImageManager,
+        private readonly FactoryInterface $productImageFactory,
+        private readonly CacheManager $cache,
+        private readonly ConfigurationManager $configuration,
     ) {
-        //====================================================================//
-        // Symfony Router
-        $this->router = $router;
-        //====================================================================//
-        // Sylius Images Manager
-        $this->manager = $manager;
-        //====================================================================//
-        // Sylius Images Factory
-        $this->factory = $factory;
-        //====================================================================//
-        // Liip Images Cache Manager
-        $this->cache = $cache;
-        //====================================================================//
-        // Store Bundle Configuration
-        $this->config = $configuration;
     }
 
     //====================================================================//
@@ -141,7 +94,7 @@ class ProductImagesManager
     {
         //====================================================================//
         // Generate Images Base Path
-        $imgPath = $this->config["images_folder"];
+        $imgPath = $this->configuration->getImagesFolder();
         //====================================================================//
         // Safety Check => Image Exists
         $imgDir = $imgPath.dirname((string) $image->getPath())."/";
@@ -252,7 +205,7 @@ class ProductImagesManager
         }
         //====================================================================//
         // Get Images Base Path
-        $basePath = $this->config["images_folder"];
+        $basePath = $this->configuration->getImagesFolder();
         //====================================================================//
         // If Image Path is NOT Defined
         $imagePath = $productImage->getPath();
@@ -371,14 +324,15 @@ class ProductImagesManager
         //====================================================================//
         // Create a New Product Image
         /** @var ProductImageInterface $productImage */
-        $productImage = $this->factory->createNew();
-        $this->manager->persist($productImage);
+        $productImage = $this->productImageFactory->createNew();
+        $this->productImageManager->persist($productImage);
         //====================================================================//
         // Setup New Product Image
         $productImage->setOwner($product);
         $productImage->setType($this->getImageName($variant, $product, $inImage));
         //====================================================================//
         // Sylius 2.x: Init Image Position (Typed Property, Not Initialized)
+        // @phpstan-ignore function.alreadyNarrowedType (Sylius 1.14 images have no position)
         if (method_exists($productImage, "setPosition")) {
             $productImage->setPosition(null);
         }
@@ -400,7 +354,7 @@ class ProductImagesManager
     {
         //====================================================================//
         // Get Image File Path
-        $imgPath = $this->config["images_folder"].$productImage->getPath();
+        $imgPath = $this->configuration->getImagesFolder().$productImage->getPath();
         if (is_file($imgPath)) {
             //====================================================================//
             // Delete Product Image
@@ -411,7 +365,7 @@ class ProductImagesManager
         $this->currentImages->removeElement($productImage);
         //====================================================================//
         // DeleteProduct Image
-        $this->manager->remove($productImage);
+        $this->productImageManager->remove($productImage);
         Splash::log()->msg("Image Object Deleted => ".$imgPath);
     }
 
@@ -427,7 +381,7 @@ class ProductImagesManager
     {
         //====================================================================//
         // Build Image FullPath
-        $imagePath = $this->config["images_folder"].$productImage->getPath();
+        $imagePath = $this->configuration->getImagesFolder().$productImage->getPath();
         //====================================================================//
         // Safety Checks
         if (!is_file($imagePath)) {
@@ -446,6 +400,7 @@ class ProductImagesManager
      */
     private function isSortable(): bool
     {
+        // @phpstan-ignore function.alreadyNarrowedType (Sylius 1.14 images have no position)
         return method_exists(ProductImageInterface::class, "setPosition");
     }
 
@@ -506,6 +461,7 @@ class ProductImagesManager
      */
     private function updateImagePosition(ProductImageInterface $productImage, int $position): bool
     {
+        // @phpstan-ignore function.alreadyNarrowedType, function.alreadyNarrowedType (Sylius 1.14: no position)
         if (!method_exists($productImage, "getPosition") || !method_exists($productImage, "setPosition")) {
             return false;
         }
@@ -549,7 +505,7 @@ class ProductImagesManager
     {
         //====================================================================//
         // Get Images Base Path
-        $basePath = $this->config["images_folder"];
+        $basePath = $this->configuration->getImagesFolder();
         //====================================================================//
         // Get Image File Extension
         $ext = pathinfo(self::getImageFile($inImage), PATHINFO_EXTENSION);

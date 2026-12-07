@@ -67,7 +67,9 @@ trait CrudTrait
         }
         //====================================================================//
         // Create New Entity
-        $this->object = $this->factory->createNew();
+        /** @var AddressInterface $address */
+        $address = $this->factory->createNew();
+        $this->object = $address;
         //====================================================================//
         // Setup required Fields
         foreach (self::$requiredFields as $fieldName) {
@@ -87,8 +89,8 @@ trait CrudTrait
         }
         //====================================================================//
         // Persist New Entity
-        $this->repository->add($this->object);
+        $this->repository->add($address);
 
-        return $this->object;
+        return $address;
     }
 }

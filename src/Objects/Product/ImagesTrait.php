@@ -105,7 +105,7 @@ trait ImagesTrait
             // Prepare
             switch ($fieldId) {
                 case "image":
-                    $value = $this->images->getImageField($image);
+                    $value = $this->locator->getProductImagesManager()->getImageField($image);
 
                     break;
                 case "position":
@@ -113,7 +113,7 @@ trait ImagesTrait
 
                     break;
                 case "visible":
-                    $value = $this->images->isVisible($this->object, $image);
+                    $value = $this->locator->getProductImagesManager()->isVisible($this->object, $image);
 
                     break;
                 case "cover":
@@ -143,7 +143,7 @@ trait ImagesTrait
             // PRODUCT IMAGES
             //====================================================================//
             case 'images':
-                $updated = $this->images->setImages($this->object, $fieldData ?? array());
+                $updated = $this->locator->getProductImagesManager()->setImages($this->object, $fieldData ?? array());
                 $images = $this->product->getImages();
                 if ($updated || !($images instanceof PersistentCollection) || $images->isDirty()) {
                     $this->needUpdate("product");

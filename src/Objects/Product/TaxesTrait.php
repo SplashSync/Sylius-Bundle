@@ -82,12 +82,12 @@ trait TaxesTrait
 
                 break;
             case 'default_tax_rate':
-                $taxRate = $this->pricing->getDefaultRate($this->object);
+                $taxRate = $this->locator->getProductPricingManager()->getDefaultRate($this->object);
                 $this->out[$fieldName] = $taxRate ? $taxRate->getName() : null;
 
                 break;
             case 'default_tax_rate_included':
-                $taxRate = $this->pricing->getDefaultRate($this->object);
+                $taxRate = $this->locator->getProductPricingManager()->getDefaultRate($this->object);
                 $this->out[$fieldName] = $taxRate ? $taxRate->isIncludedInPrice() : false;
 
                 break;

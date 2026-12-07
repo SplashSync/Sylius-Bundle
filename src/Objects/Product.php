@@ -15,25 +15,21 @@
 
 namespace Splash\SyliusSplashPlugin\Objects;
 
+use Splash\Bundle\Attributes\AsStandaloneObject;
 use Splash\Bundle\Models\AbstractStandaloneObject;
 use Splash\Core\Interfaces\Object\PrimaryKeysAwareInterface;
 use Splash\Core\Models\Objects\GenericFieldsTrait;
 use Splash\Core\Models\Objects\IntelParserTrait;
 use Splash\Core\Models\Objects\SimpleFieldsTrait;
-use Splash\SyliusSplashPlugin\Services\ProductAttributesManager as Attributes;
-use Splash\SyliusSplashPlugin\Services\ProductCrudManager as Crud;
-use Splash\SyliusSplashPlugin\Services\ProductImagesManager as Images;
-use Splash\SyliusSplashPlugin\Services\ProductPricingManager as Pricing;
-use Splash\SyliusSplashPlugin\Services\ProductTranslationsManager as Translations;
-use Splash\SyliusSplashPlugin\Services\UnitsManager;
+use Splash\SyliusSplashPlugin\Services\SyliusSplashLocator;
 use Sylius\Bundle\CoreBundle\Doctrine\ORM\ProductVariantRepository as Variants;
 use Sylius\Component\Core\Model\ProductInterface;
 use Sylius\Component\Core\Model\ProductVariantInterface;
-use Sylius\Component\Product\Factory\ProductFactory as Factory;
 
 /**
  * Sylius Product Object
  */
+#[AsStandaloneObject("Product")]
 class Product extends AbstractStandaloneObject implements PrimaryKeysAwareInterface
 {
     // Splash Php Core Traits
@@ -97,39 +93,9 @@ class Product extends AbstractStandaloneObject implements PrimaryKeysAwareInterf
     protected $product;
 
     /**
-     * @var Crud
+     * Splash Sylius Services Locator
      */
-    protected Crud $crud;
-
-    /**
-     * @var Translations
-     */
-    protected Translations $translations;
-
-    /**
-     * @var Images
-     */
-    protected Images $images;
-
-    /**
-     * @var Pricing
-     */
-    protected Pricing $pricing;
-
-    /**
-     * @var Attributes
-     */
-    protected Attributes $attributes;
-
-    /**
-     * @var Factory
-     */
-    protected Factory $factory;
-
-    /**
-     * @var UnitsManager
-     */
-    protected UnitsManager $unitsManager;
+    protected SyliusSplashLocator $locator;
 
     //====================================================================//
     // Service Constructor
@@ -137,43 +103,14 @@ class Product extends AbstractStandaloneObject implements PrimaryKeysAwareInterf
 
     /**
      * Service Constructor
-     *
-     * @param Variants     $variants
-     * @param Crud         $crudService
-     * @param Translations $translations
-     * @param Images       $images
-     * @param Pricing      $pricing
-     * @param Attributes   $attributes
      */
-    public function __construct(
-        Variants $variants,
-        Crud $crudService,
-        Translations $translations,
-        Images $images,
-        Pricing $pricing,
-        Attributes $attributes,
-        UnitsManager $unitsManager
-    ) {
+    public function __construct(Variants $productVariantRepository, SyliusSplashLocator $locator)
+    {
         //====================================================================//
         // Link to Product Variants Repository
-        $this->repository = $variants;
+        $this->repository = $productVariantRepository;
         //====================================================================//
-        // Link to Splash Sylius Products Crud Manager
-        $this->crud = $crudService;
-        //====================================================================//
-        // Link to Splash Sylius Translations Manager
-        $this->translations = $translations;
-        //====================================================================//
-        // Link to Splash Sylius Images Manager
-        $this->images = $images;
-        //====================================================================//
-        // Link to Splash Sylius Channel Pricing Manager
-        $this->pricing = $pricing;
-        //====================================================================//
-        // Link to Splash Sylius Products Attributes Manager
-        $this->attributes = $attributes;
-        //====================================================================//
-        // Link to Splash Units Manager
-        $this->unitsManager = $unitsManager;
+        // Link to Splash Sylius Services Locator
+        $this->locator = $locator;
     }
 }

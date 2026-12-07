@@ -13,55 +13,25 @@
  *  file that was distributed with this source code.
  */
 
-namespace Splash\SyliusSplashPlugin\Services;
+namespace Splash\SyliusSplashPlugin\Services\Product;
 
 use Doctrine\ORM\EntityManagerInterface as Manager;
 use Exception;
-use Splash\SyliusSplashPlugin\Helpers\ChannelsAwareTrait;
 use Splash\SyliusSplashPlugin\Helpers\PriceBuilder;
-use Sylius\Bundle\ChannelBundle\Doctrine\ORM\ChannelRepository;
+use Splash\SyliusSplashPlugin\Services\System\TaxManager;
 use Sylius\Component\Core\Model\ChannelInterface as Channel;
 use Sylius\Component\Core\Model\ChannelPricingInterface as ChannelPricing;
 use Sylius\Component\Core\Model\ProductVariantInterface as Variant;
-use Sylius\Component\Resource\Factory\Factory;
 use Sylius\Component\Taxation\Model\TaxRateInterface;
 use Sylius\Component\Taxation\Resolver\TaxRateResolverInterface;
+use Sylius\Resource\Factory\FactoryInterface;
 
 /**
  * Product Pricing Manager
  * Manage Access to Products Variants Channels
  */
-class ProductPricingManager
+class PricingManager
 {
-    use ChannelsAwareTrait;
-
-    /**
-     * Doctrine Entity Manager
-     *
-     * @var Manager
-     */
-    protected Manager $entityManager;
-
-    /**
-     * @var Factory
-     */
-    protected Factory $factory;
-
-    /**
-     * @var array
-     */
-    protected array $config;
-
-    /**
-     * @var TaxRateResolverInterface
-     */
-    private TaxRateResolverInterface $rateResolver;
-
-    /**
-     * @var TaxManager
-     */
-    private TaxManager $taxManager;
-
     /**
      * Product was Updated
      */
@@ -71,31 +41,11 @@ class ProductPricingManager
      * Service Constructor
      */
     public function __construct(
-        ChannelRepository $channels,
-        Manager $manager,
-        Factory $factory,
-        array $configuration,
-        TaxRateResolverInterface $rateResolver,
-        TaxManager $taxManager
+        private readonly Manager $channelPricingManager,
+        private readonly FactoryInterface $channelPricingFactory,
+        private readonly TaxRateResolverInterface $rateResolver,
+        private readonly TaxManager $taxManager,
     ) {
-        //====================================================================//
-        // Sylius Channels Pricing manager
-        $this->entityManager = $manager;
-        //====================================================================//
-        // Sylius Channel Pricing Factory
-        $this->factory = $factory;
-        //====================================================================//
-        // Store Bundle Configuration
-        $this->config = $configuration;
-        //====================================================================//
-        // Setup Sylius Channels Repository
-        $this->setChannelsRepository($channels, $configuration);
-        //====================================================================//
-        // Store Sylius Rate Resolver
-        $this->rateResolver = $rateResolver;
-        //====================================================================//
-        // Link to Splash Tax Manager
-        $this->taxManager = $taxManager;
     }
 
     /**
@@ -194,13 +144,13 @@ class ProductPricingManager
         //====================================================================//
         // Create New Channel Pricing from Factory
         /** @var ChannelPricing $channelPrice */
-        $channelPrice = $this->factory->createNew();
+        $channelPrice = $this->channelPricingFactory->createNew();
         $channelPrice->setChannelCode($channel->getCode());
         $channelPrice->setProductVariant($variant);
         $channelPrice->setPrice(0);
         $channelPrice->setOriginalPrice(0);
         $variant->addChannelPricing($channelPrice);
-        $this->entityManager->persist($channelPrice);
+        $this->channelPricingManager->persist($channelPrice);
 
         return $channelPrice;
     }

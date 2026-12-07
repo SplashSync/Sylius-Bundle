@@ -13,13 +13,10 @@
  *  file that was distributed with this source code.
  */
 
-namespace Splash\SyliusSplashPlugin\Services;
+namespace Splash\SyliusSplashPlugin\Services\System;
 
-use Doctrine\ORM\EntityManagerInterface;
 use Exception;
 use Splash\Core\Client\Splash;
-use Splash\SyliusSplashPlugin\Helpers\ChannelsAwareTrait;
-use Sylius\Component\Channel\Repository\ChannelRepositoryInterface;
 use Sylius\Component\Core\Model\AdjustmentInterface;
 use Sylius\Component\Core\Model\OrderItemInterface;
 use Sylius\Component\Core\Model\ProductVariantInterface as Variant;
@@ -33,40 +30,14 @@ use Sylius\Component\Taxation\Resolver\TaxRateResolverInterface;
  */
 class TaxManager
 {
-    use ChannelsAwareTrait;
-
     /**
-     * Doctrine Entity Manager
-     *
-     * @var EntityManagerInterface
+     * Service Constructor
      */
-    protected EntityManagerInterface $entityManager;
-
-    /**
-     * @var RepositoryInterface
-     */
-    private RepositoryInterface $taxRateRepository;
-
-    /**
-     * @var TaxRateResolverInterface
-     */
-    private TaxRateResolverInterface $rateResolver;
-
     public function __construct(
-        array $configuration,
-        ChannelRepositoryInterface $channels,
-        RepositoryInterface $taxRateRepository,
-        EntityManagerInterface $entityManager,
-        TaxRateResolverInterface $rateResolver
+        private readonly RepositoryInterface $taxRateRepository,
+        private readonly TaxRateResolverInterface $rateResolver,
+        private readonly ChannelsManager $channels,
     ) {
-        //====================================================================//
-        // Doctrine Entity Manager
-        $this->entityManager = $entityManager;
-        //====================================================================//
-        // Setup Sylius Channels Repository
-        $this->setChannelsRepository($channels, $configuration);
-        $this->taxRateRepository = $taxRateRepository;
-        $this->rateResolver = $rateResolver;
     }
 
     /**
@@ -148,7 +119,7 @@ class TaxManager
     {
         //====================================================================//
         // Search for Tax Rate in Channel Default Zone
-        $zone = $this->getDefaultChannel()->getDefaultTaxZone();
+        $zone = $this->channels->getDefaultChannel()->getDefaultTaxZone();
         /** @var TaxRateInterface[] $taxRates */
         $taxRates = $zone
             ? $this->taxRateRepository->findBy(array("zone" => $zone))

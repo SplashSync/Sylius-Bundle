@@ -35,11 +35,13 @@ trait DescriptionsTrait
     public function buildDescriptionsFields(): void
     {
         $groupName = "Descriptions";
-        $this->fieldsFactory()->setDefaultLanguage($this->translations->getDefaultLocaleCode());
+        $this->fieldsFactory()->setDefaultLanguage(
+            $this->locator->getProductTranslationsManager()->getDefaultLocaleCode()
+        );
 
         //====================================================================//
         // Walk on All Available Languages
-        foreach ($this->translations->getLocales() as $locale) {
+        foreach ($this->locator->getProductTranslationsManager()->getLocales() as $locale) {
             //====================================================================//
             // Name without Options
             $this->fieldsFactory()->create(SplFields::VARCHAR)
@@ -111,10 +113,10 @@ trait DescriptionsTrait
     {
         //====================================================================//
         // Walk on All Available Languages
-        foreach ($this->translations->getLocales() as $locale) {
+        foreach ($this->locator->getProductTranslationsManager()->getLocales() as $locale) {
             //====================================================================//
             // Decode Multi-lang Field Name
-            $baseFieldName = $this->translations->fieldNameDecode($locale, $fieldName);
+            $baseFieldName = $this->locator->getProductTranslationsManager()->fieldNameDecode($locale, $fieldName);
             //====================================================================//
             // READ Fields
             switch ($baseFieldName) {
@@ -125,17 +127,17 @@ trait DescriptionsTrait
                 case 'description':
                 case 'shortDescription':
                 case 'metaDescription':
-                    $this->out[$fieldName] = $this->translations
+                    $this->out[$fieldName] = $this->locator->getProductTranslationsManager()
                         ->getTranslated($this->object, $locale, $baseFieldName);
                     unset($this->in[$key]);
 
                     break;
                 case 'fullName':
                     // Read Variant Name
-                    $this->out[$fieldName] = $this->translations
+                    $this->out[$fieldName] = $this->locator->getProductTranslationsManager()
                         ->getTranslated($this->object, $locale, 'name');
                     // Complet Variant Name with Options Values
-                    $this->out[$fieldName] .= $this->attributes
+                    $this->out[$fieldName] .= $this->locator->getProductAttributesManager()
                         ->getOptionsNameString($this->object, $locale);
 
                     unset($this->in[$key]);
@@ -155,10 +157,10 @@ trait DescriptionsTrait
     {
         //====================================================================//
         // Walk on All Available Languages
-        foreach ($this->translations->getLocales() as $locale) {
+        foreach ($this->locator->getProductTranslationsManager()->getLocales() as $locale) {
             //====================================================================//
             // Decode Multi-lang Field Name
-            $baseFieldName = $this->translations->fieldNameDecode($locale, $fieldName);
+            $baseFieldName = $this->locator->getProductTranslationsManager()->fieldNameDecode($locale, $fieldName);
             //====================================================================//
             // READ Fields
             switch ($baseFieldName) {
@@ -169,7 +171,7 @@ trait DescriptionsTrait
                 case 'description':
                 case 'shortDescription':
                 case 'metaDescription':
-                    $updated = $this->translations->setTranslated(
+                    $updated = $this->locator->getProductTranslationsManager()->setTranslated(
                         $this->object,
                         $locale,
                         $baseFieldName,

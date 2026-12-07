@@ -13,57 +13,24 @@
  *  file that was distributed with this source code.
  */
 
-namespace Splash\SyliusSplashPlugin\Services;
+namespace Splash\SyliusSplashPlugin\Services\Product;
 
 use ArrayObject;
 use Doctrine\ORM\EntityManagerInterface as Manager;
 use Splash\Core\Client\Splash;
-use Splash\SyliusSplashPlugin\Services\ProductTranslationsManager as Translations;
-use Sylius\Bundle\ProductBundle\Doctrine\ORM\ProductOptionRepository as Options;
 use Sylius\Component\Core\Model\ProductVariantInterface as Variant;
 use Sylius\Component\Locale\Model\LocaleInterface;
 use Sylius\Component\Product\Model\ProductOptionInterface;
 use Sylius\Component\Product\Model\ProductOptionValueInterface;
-use Sylius\Component\Resource\Factory\TranslatableFactory as Factory;
+use Sylius\Component\Product\Repository\ProductOptionRepositoryInterface as Options;
+use Sylius\Resource\Factory\FactoryInterface;
 
 /**
  * Product Attributes Manager
  * Manage Access to Products Attributes Configurations
  */
-class ProductAttributesManager
+class AttributesManager
 {
-    /**
-     * Doctrine Entity Manager
-     *
-     * @var Manager
-     */
-    protected Manager $manager;
-
-    /**
-     * @var Options
-     */
-    protected Options $options;
-
-    /**
-     * @var Factory
-     */
-    protected Factory $factory;
-
-    /**
-     * @var Factory
-     */
-    protected Factory $valuesFactory;
-
-    /**
-     * @var Translations
-     */
-    protected Translations $translations;
-
-    /**
-     * @var array
-     */
-    protected array $config;
-
     /**
      * List of Required Attributes Fields
      *
@@ -77,40 +44,14 @@ class ProductAttributesManager
 
     /**
      * Service Constructor
-     *
-     * @param Manager      $manager
-     * @param Options      $options
-     * @param Factory      $factory
-     * @param Factory      $values
-     * @param Translations $translations
-     * @param array        $configuration
      */
     public function __construct(
-        Manager $manager,
-        Options $options,
-        Factory $factory,
-        Factory $values,
-        Translations $translations,
-        array $configuration
+        private readonly Manager $productOptionManager,
+        private readonly Options $productOptionRepository,
+        private readonly FactoryInterface $productOptionFactory,
+        private readonly FactoryInterface $productOptionValueFactory,
+        private readonly TranslationsManager $translations,
     ) {
-        //====================================================================//
-        // Setup Products Options Repository
-        $this->options = $options;
-        //====================================================================//
-        // Sylius Products Options Manager
-        $this->manager = $manager;
-        //====================================================================//
-        // Sylius Products Options Factory
-        $this->factory = $factory;
-        //====================================================================//
-        // Sylius Products Options Factory
-        $this->valuesFactory = $values;
-        //====================================================================//
-        // Link to Splash Sylius Translations Manager
-        $this->translations = $translations;
-        //====================================================================//
-        // Store Bundle Configuration
-        $this->config = $configuration;
     }
 
     /**
@@ -175,20 +116,20 @@ class ProductAttributesManager
     {
         //====================================================================//
         // Load Product Option
-        $productOption = $this->options->findOneBy(array("code" => $attrItem["code"]));
+        $productOption = $this->productOptionRepository->findOneBy(array("code" => $attrItem["code"]));
         if ($productOption instanceof ProductOptionInterface) {
             return $productOption;
         }
         //====================================================================//
         // Create Product Option
         /** @var ProductOptionInterface $newOption */
-        $newOption = $this->factory->createNew();
+        $newOption = $this->productOptionFactory->createNew();
         //====================================================================//
         // Setup Option Code
         $newOption->setCode($attrItem["code"]);
         //====================================================================//
         // Persist Option
-        $this->manager->persist($newOption);
+        $this->productOptionManager->persist($newOption);
 
         return $newOption;
     }
@@ -239,14 +180,14 @@ class ProductAttributesManager
         //====================================================================//
         // Create Product Option Value
         /** @var ProductOptionValueInterface $newValue */
-        $newValue = $this->valuesFactory->createNew();
+        $newValue = $this->productOptionValueFactory->createNew();
         //====================================================================//
         // Setup Option Value Name
         $newValue->setCode(strtolower(str_replace(' ', '_', $attrItem["value"])));
         $newValue->setValue($attrItem["value"]);
         //====================================================================//
         // Persist Option Value
-        $this->manager->persist($newValue);
+        $this->productOptionManager->persist($newValue);
         //====================================================================//
         // Add Value to Option
         $option->addValue($newValue);

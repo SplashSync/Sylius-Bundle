@@ -35,10 +35,10 @@ trait PricingTrait
 
         //====================================================================//
         // Walk on All Available Channels
-        foreach ($this->pricing->getChannels() as $channel) {
+        foreach ($this->locator->getChannelsManager()->getChannels() as $channel) {
             //====================================================================//
             // Generate Identifier Suffix
-            $suffix = $this->pricing->getChannelSuffix($channel);
+            $suffix = $this->locator->getChannelsManager()->getChannelSuffix($channel);
             $currency = (string) $channel->getBaseCurrency()?->getCode();
 
             //====================================================================//
@@ -79,10 +79,10 @@ trait PricingTrait
         }
         //====================================================================//
         // Walk on All Available Channels
-        foreach ($this->pricing->getChannels() as $channel) {
+        foreach ($this->locator->getChannelsManager()->getChannels() as $channel) {
             //====================================================================//
             // Generate Identifier Suffix
-            $suffix = $this->pricing->getChannelSuffix($channel);
+            $suffix = $this->locator->getChannelsManager()->getChannelSuffix($channel);
             //====================================================================//
             // READ Fields
             $original = match ($fieldName) {
@@ -95,7 +95,9 @@ trait PricingTrait
             }
             //====================================================================//
             // Read Price or Wholesale Price
-            $this->out[$fieldName] = $this->pricing->getChannelPrice($this->object, $channel, $original);
+            $this->out[$fieldName] = $this->locator->getProductPricingManager()
+                ->getChannelPrice($this->object, $channel, $original)
+            ;
             unset($this->in[$key]);
         }
     }
@@ -115,10 +117,10 @@ trait PricingTrait
         }
         //====================================================================//
         // Walk on All Available Channels
-        foreach ($this->pricing->getChannels() as $channel) {
+        foreach ($this->locator->getChannelsManager()->getChannels() as $channel) {
             //====================================================================//
             // Generate Identifier Suffix
-            $suffix = $this->pricing->getChannelSuffix($channel);
+            $suffix = $this->locator->getChannelsManager()->getChannelSuffix($channel);
             //====================================================================//
             // READ Fields
             switch ($fieldName) {
@@ -129,7 +131,9 @@ trait PricingTrait
                 case 'price'.$suffix:
                     //====================================================================//
                     // Write Price
-                    $updated = $this->pricing->setChannelPrice($this->object, $channel, false, $fieldData);
+                    $updated = $this->locator->getProductPricingManager()
+                        ->setChannelPrice($this->object, $channel, false, $fieldData)
+                    ;
                     unset($this->in[$fieldName]);
                     if ($updated) {
                         $this->needUpdate('product');
@@ -139,7 +143,9 @@ trait PricingTrait
                 case 'originalPrice'.$suffix:
                     //====================================================================//
                     // Write Wholesale Price
-                    $updated = $this->pricing->setChannelPrice($this->object, $channel, true, $fieldData);
+                    $updated = $this->locator->getProductPricingManager()
+                        ->setChannelPrice($this->object, $channel, true, $fieldData)
+                    ;
                     unset($this->in[$fieldName]);
                     if ($updated) {
                         $this->needUpdate('product');

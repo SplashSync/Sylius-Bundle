@@ -15,6 +15,8 @@
 
 namespace Splash\SyliusSplashPlugin\EventListener;
 
+use Doctrine\Bundle\DoctrineBundle\Attribute\AsDoctrineListener;
+use Doctrine\ORM\Events;
 use Doctrine\Persistence\Event\LifecycleEventArgs;
 use Exception;
 use Splash\Bundle\Connectors\Standalone;
@@ -38,6 +40,9 @@ use Sylius\Component\Product\Model\ProductTranslationInterface;
  *
  * @SuppressWarnings(CouplingBetweenObjects)
  */
+#[AsDoctrineListener(event: Events::postPersist)]
+#[AsDoctrineListener(event: Events::postUpdate)]
+#[AsDoctrineListener(event: Events::preRemove)]
 class ObjectEventListener
 {
     /**

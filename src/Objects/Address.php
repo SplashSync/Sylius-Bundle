@@ -16,19 +16,20 @@
 namespace Splash\SyliusSplashPlugin\Objects;
 
 use Doctrine\ORM\EntityManagerInterface;
+use Splash\Bundle\Attributes\AsStandaloneObject;
 use Splash\Bundle\Models\AbstractStandaloneObject;
 use Splash\Core\Models\Objects\GenericFieldsTrait;
 use Splash\Core\Models\Objects\IntelParserTrait;
 use Splash\Core\Models\Objects\SimpleFieldsTrait;
 use Sylius\Bundle\CoreBundle\Doctrine\ORM\AddressRepository;
 use Sylius\Bundle\CoreBundle\Doctrine\ORM\CustomerRepository;
-use Sylius\Component\Core\Factory\AddressFactory as Factory;
 use Sylius\Component\Core\Model\AddressInterface;
-use Symfony\Contracts\Translation\TranslatorInterface;
+use Sylius\Resource\Factory\FactoryInterface;
 
 /**
  * Sylius Address Object
  */
+#[AsStandaloneObject("Address")]
 class Address extends AbstractStandaloneObject
 {
     // Splash Php Core Traits
@@ -75,19 +76,14 @@ class Address extends AbstractStandaloneObject
     protected object $object;
 
     /**
-     * @var TranslatorInterface
-     */
-    protected TranslatorInterface $translator;
-
-    /**
      * @var CustomerRepository
      */
     protected CustomerRepository $customers;
 
     /**
-     * @var Factory
+     * Sylius Addresses Factory
      */
-    protected Factory $factory;
+    protected FactoryInterface $factory;
 
     //====================================================================//
     // Service Constructor
@@ -95,34 +91,24 @@ class Address extends AbstractStandaloneObject
 
     /**
      * Service Constructor
-     *
-     * @param TranslatorInterface    $trans
-     * @param EntityManagerInterface $manager
-     * @param AddressRepository      $repo
-     * @param Factory                $factory
-     * @param CustomerRepository     $customers
      */
     public function __construct(
-        TranslatorInterface $trans,
-        EntityManagerInterface $manager,
-        AddressRepository $repo,
-        Factory $factory,
-        CustomerRepository $customers
+        EntityManagerInterface $addressManager,
+        AddressRepository $addressRepository,
+        FactoryInterface $addressFactory,
+        CustomerRepository $customerRepository
     ) {
         //====================================================================//
-        // Link to Symfony Translator
-        $this->translator = $trans;
-        //====================================================================//
         // Link to Doctrine Entity Manager Services
-        $this->entityManager = $manager;
+        $this->entityManager = $addressManager;
         //====================================================================//
         // Link to Address Repository
-        $this->repository = $repo;
+        $this->repository = $addressRepository;
         //====================================================================//
         // Link to Address Factory
-        $this->factory = $factory;
+        $this->factory = $addressFactory;
         //====================================================================//
         // Link to Customer Repository
-        $this->customers = $customers;
+        $this->customers = $customerRepository;
     }
 }

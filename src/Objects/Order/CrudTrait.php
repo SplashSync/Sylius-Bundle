@@ -36,7 +36,7 @@ trait CrudTrait
     {
         //====================================================================//
         // Load Default Channel
-        $dfChannel = $this->getDefaultChannel();
+        $dfChannel = $this->locator->getChannelsManager()->getDefaultChannel();
         //====================================================================//
         // Create a New Object
         /** @var OrderInterface $order */

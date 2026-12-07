@@ -13,102 +13,40 @@
  *  file that was distributed with this source code.
  */
 
-namespace Splash\SyliusSplashPlugin\Services;
+namespace Splash\SyliusSplashPlugin\Services\Product;
 
 use ArrayObject;
 use Doctrine\ORM\EntityManagerInterface as Manager;
+use Doctrine\ORM\EntityRepository;
 use Splash\Core\Client\Splash;
 use Splash\Core\Helpers\ObjectsHelper;
-use Splash\SyliusSplashPlugin\Helpers\ChannelsAwareTrait;
-use Sylius\Bundle\ChannelBundle\Doctrine\ORM\ChannelRepository as Channels;
-use Sylius\Bundle\CoreBundle\Doctrine\ORM\ProductRepository as Products;
+use Splash\SyliusSplashPlugin\Services\System\ChannelsManager;
 use Sylius\Bundle\CoreBundle\Doctrine\ORM\ProductVariantRepository as Variants;
 use Sylius\Component\Core\Model\ProductInterface as Product;
-use Sylius\Component\Product\Factory\ProductFactory;
-use Sylius\Component\Product\Factory\ProductVariantFactory;
+use Sylius\Component\Core\Model\ProductVariantInterface as CoreVariant;
+use Sylius\Component\Core\Repository\ProductRepositoryInterface as Products;
+use Sylius\Component\Product\Factory\ProductFactoryInterface;
+use Sylius\Component\Product\Factory\ProductVariantFactoryInterface;
 use Sylius\Component\Product\Model\ProductVariantInterface as Variant;
 
 /**
  * Product CRUD Manager
  * Manage Create / Load / Update / Delete for Products Variants
  */
-class ProductCrudManager
+class CrudManager
 {
-    use ChannelsAwareTrait;
-
-    /**
-     * Doctrine Entity Manager
-     *
-     * @var Manager
-     */
-    protected Manager $entityManager;
-
-    /**
-     * @var Products
-     */
-    protected Products $products;
-
-    /**
-     * @var Variants
-     */
-    protected Variants $variants;
-
-    /**
-     * @var ProductFactory
-     */
-    protected ProductFactory $productFactory;
-
-    /**
-     * @var ProductVariantFactory
-     */
-    protected ProductVariantFactory $variantFactory;
-
-    /**
-     * @var array
-     */
-    protected array $config;
-
     /**
      * Service Constructor
-     *
-     * @param Manager               $manager
-     * @param Products              $products
-     * @param Variants              $variants
-     * @param Channels              $channels
-     * @param ProductFactory        $pFactory
-     * @param ProductVariantFactory $vFactory
-     * @param array                 $configuration
      */
     public function __construct(
-        Manager $manager,
-        Products $products,
-        Variants $variants,
-        Channels $channels,
-        ProductFactory $pFactory,
-        ProductVariantFactory $vFactory,
-        array $configuration
+        private readonly Manager $productManager,
+        private readonly Products $productRepository,
+        private readonly Variants $productVariantRepository,
+        private readonly ProductFactoryInterface $productFactory,
+        private readonly ProductVariantFactoryInterface $productVariantFactory,
+        private readonly ChannelsManager $channels,
+        private readonly EntityRepository $channelPricingLogEntryRepository,
     ) {
-        //====================================================================//
-        // Sylius Product Manager
-        $this->entityManager = $manager;
-        //====================================================================//
-        // Sylius Products Repository
-        $this->products = $products;
-        //====================================================================//
-        // Sylius Products Variants Repository
-        $this->variants = $variants;
-        //====================================================================//
-        // Sylius Products Factory
-        $this->productFactory = $pFactory;
-        //====================================================================//
-        // Sylius Products Variant Factory
-        $this->variantFactory = $vFactory;
-        //====================================================================//
-        // Store Bundle Configuration
-        $this->config = $configuration;
-        //====================================================================//
-        // Setup Sylius Channels Repository
-        $this->setChannelsRepository($channels, $configuration);
     }
 
     /**
@@ -122,7 +60,7 @@ class ProductCrudManager
     {
         //====================================================================//
         // Search in Repository
-        $variant = $this->variants->find($objectId);
+        $variant = $this->productVariantRepository->find($objectId);
         //====================================================================//
         // Check Object Entity was Found
         if (!$variant instanceof Variant) {
@@ -158,11 +96,11 @@ class ProductCrudManager
             //====================================================================//
             // Create a Variant
             /** @var Variant $variant */
-            $variant = $this->variantFactory->createForProduct($baseProduct);
+            $variant = $this->productVariantFactory->createForProduct($baseProduct);
             $baseProduct->addVariant($variant);
             //====================================================================//
             // Persist New Variant
-            $this->entityManager->persist($variant);
+            $this->productManager->persist($variant);
 
             //====================================================================//
             // Return New Variant
@@ -174,10 +112,10 @@ class ProductCrudManager
         $newProduct = $this->productFactory->createWithVariant();
         //====================================================================//
         // Setup Product Channel
-        $newProduct->addChannel($this->getDefaultChannel());
+        $newProduct->addChannel($this->channels->getDefaultChannel());
         //====================================================================//
         // Persist New Product
-        $this->entityManager->persist($newProduct);
+        $this->productManager->persist($newProduct);
 
         //====================================================================//
         // Return a Product First Variant
@@ -195,7 +133,7 @@ class ProductCrudManager
         //====================================================================//
         // Save All Product Changes
         if ($needed || $neededProduct) {
-            $this->entityManager->flush();
+            $this->productManager->flush();
         }
     }
 
@@ -226,14 +164,18 @@ class ProductCrudManager
         // persist their channel pricing, a second flush would re-insert
         // the removed variant and its prices.
         if ($product->getVariants()->count() <= 1) {
-            $this->products->remove($product);
+            foreach ($product->getVariants() as $productVariant) {
+                $this->removePricingLogEntries($productVariant);
+            }
+            $this->productRepository->remove($product);
 
             return true;
         }
         //====================================================================//
         // Delete Product Variant from Product
+        $this->removePricingLogEntries($variant);
         $product->removeVariant($variant);
-        $this->variants->remove($variant);
+        $this->productVariantRepository->remove($variant);
 
         return true;
     }
@@ -320,7 +262,7 @@ class ProductCrudManager
         }
         //====================================================================//
         // Load Base Product
-        $baseVariant = $this->variants->find($baseVariantId);
+        $baseVariant = $this->productVariantRepository->find($baseVariantId);
         if (!($baseVariant instanceof Variant)) {
             return null;
         }
@@ -330,5 +272,26 @@ class ProductCrudManager
         }
 
         return $baseProduct;
+    }
+
+    /**
+     * Remove Price History Log Entries of a Product Variant
+     *
+     * Rows are deleted by the database with their channel pricing, but the
+     * entities would stay managed: their persist cascade would then re-insert
+     * the removed channel pricing, variant and product on the next flush.
+     * Removed in the same flush as the variant, before their channel pricing.
+     */
+    private function removePricingLogEntries(Variant $variant): void
+    {
+        if (!$variant instanceof CoreVariant || $variant->getChannelPricings()->isEmpty()) {
+            return;
+        }
+        $logEntries = $this->channelPricingLogEntryRepository->findBy(array(
+            "channelPricing" => $variant->getChannelPricings()->toArray(),
+        ));
+        foreach ($logEntries as $logEntry) {
+            $this->productManager->remove($logEntry);
+        }
     }
 }

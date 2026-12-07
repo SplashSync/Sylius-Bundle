@@ -15,12 +15,15 @@
 
 namespace Splash\SyliusSplashPlugin\Objects;
 
+use Splash\Bundle\Attributes\AsStandaloneObject;
+
 /**
  * Sylius Invoice Object
  *
  * @SuppressWarnings(CamelCasePropertyName)
  */
-class Invoice extends Order
+#[AsStandaloneObject("Invoice")]
+class Invoice extends AbstractOrder
 {
     //====================================================================//
     // Object Definition Parameters

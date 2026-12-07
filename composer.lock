@@ -6492,16 +6492,16 @@
         },
         {
             "name": "splash/php-bundle",
-            "version": "3.2.3",
+            "version": "3.2.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/SplashSync/Php-Bundle.git",
-                "reference": "a8b9fe602039e6d194bdc4c5cb52eb35f271cf23"
+                "reference": "c9a53aeeb70fd4c3d9e6d928430d2b4fc4486096"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/SplashSync/Php-Bundle/zipball/a8b9fe602039e6d194bdc4c5cb52eb35f271cf23",
-                "reference": "a8b9fe602039e6d194bdc4c5cb52eb35f271cf23",
+                "url": "https://api.github.com/repos/SplashSync/Php-Bundle/zipball/c9a53aeeb70fd4c3d9e6d928430d2b4fc4486096",
+                "reference": "c9a53aeeb70fd4c3d9e6d928430d2b4fc4486096",
                 "shasum": ""
             },
             "require": {
@@ -6565,9 +6565,9 @@
             "description": "Splash Core Bundle for Symfony Applications",
             "support": {
                 "issues": "https://github.com/SplashSync/Php-Bundle/issues",
-                "source": "https://github.com/SplashSync/Php-Bundle/tree/3.2.3"
+                "source": "https://github.com/SplashSync/Php-Bundle/tree/3.2.4"
             },
-            "time": "2026-11-30T15:22:28+00:00"
+            "time": "2026-12-04T12:18:43+00:00"
         },
         {
             "name": "splash/phpcore",

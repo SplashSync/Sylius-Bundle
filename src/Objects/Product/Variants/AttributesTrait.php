@@ -35,7 +35,9 @@ trait AttributesTrait
     protected function buildVariantsAttributesFields(): void
     {
         $groupName = "Attributes";
-        $this->fieldsFactory()->setDefaultLanguage($this->translations->getDefaultLocaleCode());
+        $this->fieldsFactory()->setDefaultLanguage(
+            $this->locator->getProductTranslationsManager()->getDefaultLocaleCode()
+        );
 
         //====================================================================//
         // PRODUCT VARIANTS ATTRIBUTES
@@ -56,7 +58,7 @@ trait AttributesTrait
 
         //====================================================================//
         // Walk on All Available Languages
-        foreach ($this->translations->getLocales() as $locale) {
+        foreach ($this->locator->getProductTranslationsManager()->getLocales() as $locale) {
             //====================================================================//
             // Product Variation Attribute Name
             $this->fieldsFactory()->create(SplFields::VARCHAR)
@@ -138,7 +140,7 @@ trait AttributesTrait
         foreach ($fieldData as $attrItem) {
             //====================================================================//
             // Check Product Attributes are Valid
-            if (!$this->attributes->isValidDefinition($attrItem)) {
+            if (!$this->locator->getProductAttributesManager()->isValidDefinition($attrItem)) {
                 continue;
             }
             //====================================================================//
@@ -146,27 +148,27 @@ trait AttributesTrait
             $optionsCodes[] = $attrItem["code"];
             //====================================================================//
             // Identify or Add Attribute
-            $option = $this->attributes->touchProductOption($attrItem);
+            $option = $this->locator->getProductAttributesManager()->touchProductOption($attrItem);
             //====================================================================//
             // Update Attribute Names in Extra Languages
-            $this->attributes->updateProductOption($option, $attrItem);
+            $this->locator->getProductAttributesManager()->updateProductOption($option, $attrItem);
             //====================================================================//
             // Identify or Add Attribute Id
-            $optionValue = $this->attributes->touchProductOptionValue($option, $attrItem);
+            $optionValue = $this->locator->getProductAttributesManager()->touchProductOptionValue($option, $attrItem);
             //====================================================================//
             // Update Attribute Value Names in Extra Languages
-            $this->attributes->updateProductOptionValue($optionValue, $attrItem);
+            $this->locator->getProductAttributesManager()->updateProductOptionValue($optionValue, $attrItem);
             //====================================================================//
             // Setup Product Variant Option Value
             if (!$this->object->hasOptionValue($optionValue)) {
-                $this->attributes->updateVariantOptionValue($this->object, $optionValue);
+                $this->locator->getProductAttributesManager()->updateVariantOptionValue($this->object, $optionValue);
                 $this->needUpdate();
                 $this->needUpdate("product");
             }
         }
         //====================================================================//
         // CleanUp Product Variant Attributes
-        $this->attributes->cleanVariantOptionValues($this->object, $optionsCodes);
+        $this->locator->getProductAttributesManager()->cleanVariantOptionValues($this->object, $optionsCodes);
 
         unset($this->in[$fieldName]);
     }
@@ -187,10 +189,10 @@ trait AttributesTrait
         }
         //====================================================================//
         // Walk on All Available Languages
-        foreach ($this->translations->getLocales() as $locale) {
+        foreach ($this->locator->getProductTranslationsManager()->getLocales() as $locale) {
             //====================================================================//
             // Decode Multilang Field Name
-            $baseFieldName = $this->translations->fieldNameDecode($locale, $fieldName);
+            $baseFieldName = $this->locator->getProductTranslationsManager()->fieldNameDecode($locale, $fieldName);
             //====================================================================//
             // Read Attribute Data
             switch ($baseFieldName) {

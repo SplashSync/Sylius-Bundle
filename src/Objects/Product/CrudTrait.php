@@ -44,7 +44,7 @@ trait CrudTrait
         Splash::log()->trace();
         //====================================================================//
         // Search in Repository
-        $variant = $this->crud->loadVariant($objectId);
+        $variant = $this->locator->getProductCrudManager()->loadVariant($objectId);
         //====================================================================//
         // Check Object Entity was Found
         if (null == $variant) {
@@ -69,7 +69,7 @@ trait CrudTrait
     {
         //====================================================================//
         // Create New Product Variant Entity
-        $variant = $this->crud->createVariant($this->in);
+        $variant = $this->locator->getProductCrudManager()->createVariant($this->in);
         if (!($variant instanceof Variant)) {
             return null;
         }
@@ -94,7 +94,7 @@ trait CrudTrait
     {
         //====================================================================//
         // Save
-        $this->crud->update($needed, $this->isToUpdate("product"));
+        $this->locator->getProductCrudManager()->update($needed, $this->isToUpdate("product"));
 
         //====================================================================//
         // Return Object Id
@@ -106,7 +106,7 @@ trait CrudTrait
      */
     public function delete(string $objectId): bool
     {
-        return $this->crud->delete($objectId);
+        return $this->locator->getProductCrudManager()->delete($objectId);
     }
 
     /**

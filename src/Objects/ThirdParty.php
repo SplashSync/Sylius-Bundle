@@ -16,6 +16,7 @@
 namespace Splash\SyliusSplashPlugin\Objects;
 
 use Doctrine\ORM\EntityManagerInterface;
+use Splash\Bundle\Attributes\AsStandaloneObject;
 use Splash\Bundle\Models\AbstractStandaloneObject;
 use Splash\Core\Interfaces\Object\PrimaryKeysAwareInterface;
 use Splash\Core\Models\Objects\GenericFieldsTrait;
@@ -23,7 +24,8 @@ use Splash\Core\Models\Objects\IntelParserTrait;
 use Splash\Core\Models\Objects\SimpleFieldsTrait;
 use Sylius\Bundle\CoreBundle\Doctrine\ORM\CustomerRepository;
 use Sylius\Component\Core\Model\CustomerInterface;
-use Sylius\Component\Resource\Factory\Factory;
+use Sylius\Component\Customer\Repository\CustomerGroupRepositoryInterface;
+use Sylius\Resource\Factory\FactoryInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
@@ -31,6 +33,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  *
  * @property CustomerRepository $repository
  */
+#[AsStandaloneObject("ThirdParty")]
 class ThirdParty extends AbstractStandaloneObject implements PrimaryKeysAwareInterface
 {
     // Splash Php Core Traits
@@ -44,6 +47,7 @@ class ThirdParty extends AbstractStandaloneObject implements PrimaryKeysAwareInt
     use ThirdParty\ObjectsListTrait;
     use ThirdParty\CoreTrait;
     use ThirdParty\MainTrait;
+    use ThirdParty\GroupTrait;
 
     //====================================================================//
     // Object Definition Parameters
@@ -84,9 +88,16 @@ class ThirdParty extends AbstractStandaloneObject implements PrimaryKeysAwareInt
     protected TranslatorInterface $translator;
 
     /**
-     * @var Factory
+     * Sylius Customers Factory
      */
-    protected Factory $factory;
+    protected FactoryInterface $factory;
+
+    /**
+     * Sylius Customer Groups Repository
+     *
+     * @var CustomerGroupRepositoryInterface
+     */
+    protected CustomerGroupRepositoryInterface $groups;
 
     //====================================================================//
     // Service Constructor
@@ -94,29 +105,28 @@ class ThirdParty extends AbstractStandaloneObject implements PrimaryKeysAwareInt
 
     /**
      * Service Constructor
-     *
-     * @param TranslatorInterface    $translator
-     * @param EntityManagerInterface $entityManager
-     * @param CustomerRepository     $repository
-     * @param Factory                $factory
      */
     public function __construct(
         TranslatorInterface $translator,
-        EntityManagerInterface $entityManager,
-        CustomerRepository $repository,
-        Factory $factory
+        EntityManagerInterface $customerManager,
+        CustomerRepository $customerRepository,
+        FactoryInterface $customerFactory,
+        CustomerGroupRepositoryInterface $customerGroupRepository
     ) {
         //====================================================================//
         // Link to Symfony Translator
         $this->translator = $translator;
         //====================================================================//
         // Link to Doctrine Entity Manager Services
-        $this->entityManager = $entityManager;
+        $this->entityManager = $customerManager;
         //====================================================================//
         // Link to Customers Repository
-        $this->repository = $repository;
+        $this->repository = $customerRepository;
         //====================================================================//
         // Link to Customers Factory
-        $this->factory = $factory;
+        $this->factory = $customerFactory;
+        //====================================================================//
+        // Link to Customer Groups Repository
+        $this->groups = $customerGroupRepository;
     }
 }

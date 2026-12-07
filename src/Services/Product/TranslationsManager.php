@@ -13,9 +13,9 @@
  *  file that was distributed with this source code.
  */
 
-namespace Splash\SyliusSplashPlugin\Services;
+namespace Splash\SyliusSplashPlugin\Services\Product;
 
-use Sylius\Bundle\ResourceBundle\Doctrine\ORM\EntityRepository;
+use Splash\SyliusSplashPlugin\Services\System\ConfigurationManager;
 use Sylius\Component\Locale\Model\LocaleInterface;
 use Sylius\Component\Product\Model\ProductOptionInterface;
 use Sylius\Component\Product\Model\ProductOptionTranslationInterface;
@@ -23,70 +23,25 @@ use Sylius\Component\Product\Model\ProductOptionValueInterface;
 use Sylius\Component\Product\Model\ProductOptionValueTranslationInterface;
 use Sylius\Component\Product\Model\ProductTranslationInterface;
 use Sylius\Component\Product\Model\ProductVariantInterface;
-use Sylius\Component\Resource\Factory\Factory;
+use Sylius\Resource\Doctrine\Persistence\RepositoryInterface;
+use Sylius\Resource\Factory\FactoryInterface;
 
 /**
  * Product Translations Manager
  * Manage Access to Products Translations
  */
-class ProductTranslationsManager
+class TranslationsManager
 {
     /**
-     * @var Factory
-     */
-    protected Factory $factory;
-
-    /**
-     * @var Factory
-     */
-    protected Factory $options;
-
-    /**
-     * @var Factory
-     */
-    protected Factory $values;
-
-    /**
-     * @var array
-     */
-    protected array $config;
-
-    /**
-     * @var EntityRepository
-     */
-    private EntityRepository $localesRepository;
-
-    /**
      * Service Constructor
-     *
-     * @param Factory          $factory           Product Translations Factory
-     * @param Factory          $options           Product Options Translations Factory
-     * @param Factory          $values            Product Options Values Translations Factory
-     * @param EntityRepository $localesRepository Sylius Locales Repository
-     * @param array            $configuration     Splash Sylius Bundle Configuration
      */
     public function __construct(
-        Factory $factory,
-        Factory $options,
-        Factory $values,
-        EntityRepository $localesRepository,
-        array $configuration
+        private readonly FactoryInterface $productTranslationFactory,
+        private readonly FactoryInterface $productOptionTranslationFactory,
+        private readonly FactoryInterface $productOptionValueTranslationFactory,
+        private readonly RepositoryInterface $localeRepository,
+        private readonly ConfigurationManager $configuration,
     ) {
-        //====================================================================//
-        // Sylius Translations Factory
-        $this->factory = $factory;
-        //====================================================================//
-        // Sylius Options Translations Factory
-        $this->options = $options;
-        //====================================================================//
-        // Sylius Values Translations Factory
-        $this->values = $values;
-        //====================================================================//
-        // Store List of Locales
-        $this->localesRepository = $localesRepository;
-        //====================================================================//
-        // Store Bundle Configuration
-        $this->config = $configuration;
     }
 
     /**
@@ -98,7 +53,7 @@ class ProductTranslationsManager
     {
         static $locales;
 
-        $locales = $locales ?? $this->localesRepository->findAll();
+        $locales = $locales ?? $this->localeRepository->findAll();
 
         return $locales;
     }
@@ -112,7 +67,7 @@ class ProductTranslationsManager
      */
     public function isDefaultLocale(LocaleInterface $locale): bool
     {
-        return ($locale->getCode() == $this->config["locale"]);
+        return ($locale->getCode() == $this->configuration->getLocale());
     }
 
     /**
@@ -122,7 +77,7 @@ class ProductTranslationsManager
      */
     public function getDefaultLocaleCode(): string
     {
-        return $this->config["locale"];
+        return $this->configuration->getLocale();
     }
 
     /**
@@ -318,7 +273,7 @@ class ProductTranslationsManager
         //====================================================================//
         // Create New Translation
         /** @var ProductTranslationInterface $translation */
-        $translation = $this->factory->createNew();
+        $translation = $this->productTranslationFactory->createNew();
         $translation->setLocale($locale->getCode());
         $translation->setTranslatable($variant->getProduct());
         $translation->setName($variant->getCode());
@@ -342,7 +297,7 @@ class ProductTranslationsManager
         //====================================================================//
         // Create New Option Translation
         /** @var ProductOptionTranslationInterface $translation */
-        $translation = $this->options->createNew();
+        $translation = $this->productOptionTranslationFactory->createNew();
         $translation->setLocale($locale->getCode());
         $translation->setTranslatable($option);
 
@@ -364,7 +319,7 @@ class ProductTranslationsManager
         //====================================================================//
         // Create New Option Value Translation
         /** @var ProductOptionValueTranslationInterface $translation */
-        $translation = $this->values->createNew();
+        $translation = $this->productOptionValueTranslationFactory->createNew();
         $translation->setLocale($locale->getCode());
         $translation->setTranslatable($optionValue);
 

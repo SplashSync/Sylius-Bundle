@@ -94,7 +94,7 @@ trait CoverImageTrait
 
             //====================================================================//
             // Prepare
-            return $this->images->getImageField($image) ?: null;
+            return $this->locator->getProductImagesManager()->getImageField($image) ?: null;
         }
 
         return null;
