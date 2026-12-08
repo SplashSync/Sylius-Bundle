@@ -27,6 +27,7 @@ use Sylius\Component\Core\Model\ProductVariantInterface as CoreVariant;
 use Sylius\Component\Core\Repository\ProductRepositoryInterface as Products;
 use Sylius\Component\Product\Factory\ProductFactoryInterface;
 use Sylius\Component\Product\Factory\ProductVariantFactoryInterface;
+use Sylius\Component\Product\Model\ProductInterface as BaseProduct;
 use Sylius\Component\Product\Model\ProductVariantInterface as Variant;
 
 /**
@@ -159,23 +160,23 @@ class CrudManager
             return false;
         }
         //====================================================================//
-        // Last Variant => Delete the Product, Variants & Prices are Cascaded.
-        // Done in a single flush: Sylius price history log entries cascade
-        // persist their channel pricing, a second flush would re-insert
-        // the removed variant and its prices.
-        if ($product->getVariants()->count() <= 1) {
-            foreach ($product->getVariants() as $productVariant) {
-                $this->removePricingLogEntries($productVariant);
-            }
-            $this->productRepository->remove($product);
-
-            return true;
+        // Last Variant => Product Images are Removed with the Variant
+        $isLastVariant = ($product->getVariants()->count() <= 1);
+        if ($isLastVariant) {
+            $this->removeProductImages($product);
         }
         //====================================================================//
-        // Delete Product Variant from Product
+        // Delete Product Variant from Product (with its price history)
         $this->removePricingLogEntries($variant);
         $product->removeVariant($variant);
         $this->productVariantRepository->remove($variant);
+        //====================================================================//
+        // Last Variant => Delete the Product, in a second flush: variants &
+        // images are sortable by product (Gedmo), their positions are updated
+        // after removal, while the product still has its identifier.
+        if ($isLastVariant) {
+            $this->productRepository->remove($product);
+        }
 
         return true;
     }
@@ -272,6 +273,20 @@ class CrudManager
         }
 
         return $baseProduct;
+    }
+
+    /**
+     * Remove All Images of a Product (Flushed with the Last Variant Removal)
+     */
+    private function removeProductImages(BaseProduct $product): void
+    {
+        if (!$product instanceof Product) {
+            return;
+        }
+        foreach ($product->getImages()->toArray() as $image) {
+            $product->removeImage($image);
+            $this->productManager->remove($image);
+        }
     }
 
     /**

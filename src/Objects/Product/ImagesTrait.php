@@ -18,7 +18,6 @@ namespace Splash\SyliusSplashPlugin\Objects\Product;
 use Doctrine\ORM\PersistentCollection;
 use Splash\Core\Dictionary\SplFields;
 use Splash\Core\Helpers\ListsHelper;
-use Sylius\Component\Core\Model\ProductImageInterface;
 
 /**
  * Sylius Product Images Fields
@@ -95,12 +94,7 @@ trait ImagesTrait
         //====================================================================//
         // For All Available Product Images
         $isFirst = true;
-        foreach ($this->product->getImages() as $index => $image) {
-            //====================================================================//
-            // Safety Check for PhpStan
-            if (!($image instanceof ProductImageInterface)) {
-                continue;
-            }
+        foreach ($this->locator->getProductImagesManager()->getImages($this->product) as $index => $image) {
             //====================================================================//
             // Prepare
             switch ($fieldId) {

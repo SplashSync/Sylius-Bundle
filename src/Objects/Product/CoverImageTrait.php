@@ -17,7 +17,6 @@ namespace Splash\SyliusSplashPlugin\Objects\Product;
 
 use Image;
 use Splash\Core\Dictionary\SplFields;
-use Sylius\Component\Core\Model\ProductImageInterface;
 
 /**
  * Access to Product Cover Image Fields
@@ -85,15 +84,7 @@ trait CoverImageTrait
     {
         //====================================================================//
         // For All Available Product Images
-        foreach ($this->product->getImages() as $image) {
-            //====================================================================//
-            // Safety Check for PhpStan
-            if (!($image instanceof ProductImageInterface)) {
-                continue;
-            }
-
-            //====================================================================//
-            // Prepare
+        foreach ($this->locator->getProductImagesManager()->getImages($this->product) as $image) {
             return $this->locator->getProductImagesManager()->getImageField($image) ?: null;
         }
 

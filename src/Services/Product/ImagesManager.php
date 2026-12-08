@@ -63,6 +63,33 @@ class ImagesManager
     //====================================================================//
 
     /**
+     * Get Product Images, in Display Order
+     *
+     * Sylius 2.x images are sortable, but the Doctrine collection is ordered
+     * by id: images are sorted by position (images without position last).
+     * Sylius 1.x images have no position: collection order (by id) is kept.
+     *
+     * @return ProductImageInterface[]
+     */
+    public function getImages(ImagesAwareInterface $product): array
+    {
+        $images = array_values(array_filter(
+            $product->getImages()->toArray(),
+            static fn ($image): bool => $image instanceof ProductImageInterface
+        ));
+        if (!$this->isSortable()) {
+            return $images;
+        }
+        //====================================================================//
+        // Stable Sort by Position (PHP 8): same positions keep collection order
+        usort($images, static fn (ProductImageInterface $first, ProductImageInterface $second): int => (
+            self::getImagePosition($first) <=> self::getImagePosition($second)
+        ));
+
+        return $images;
+    }
+
+    /**
      * Check if Image is Visible for this Product Variant
      *
      * @param ProductVariantInterface $variant
@@ -146,7 +173,7 @@ class ImagesManager
         // Sylius 1.x: Images are Sorted by Id => Update Images Slot by Slot
         $sortable = $this->isSortable();
         /** @var ProductImageInterface[] $available */
-        $available = $this->currentImages->getValues();
+        $available = $this->getImages($product);
         $matched = $sortable ? $this->matchImages($available, $inImages) : array();
         $updated = false;
         //====================================================================//
@@ -449,6 +476,19 @@ class ImagesManager
         $productImage->setType($name);
 
         return true;
+    }
+
+    /**
+     * Get Image Position for Sorting (Images without Position are Last)
+     */
+    private static function getImagePosition(ProductImageInterface $productImage): int
+    {
+        // @phpstan-ignore function.alreadyNarrowedType (Sylius 1.14 images have no position)
+        if (!method_exists($productImage, "getPosition")) {
+            return PHP_INT_MAX;
+        }
+
+        return $productImage->getPosition() ?? PHP_INT_MAX;
     }
 
     /**
