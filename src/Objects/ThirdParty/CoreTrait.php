@@ -15,7 +15,8 @@
 
 namespace Splash\SyliusSplashPlugin\Objects\ThirdParty;
 
-use Splash\Core\Dictionary\SplFields;
+use Splash\Templates\ThirdPartyFields;
+use Sylius\Component\Core\Model\CustomerInterface;
 
 /**
  * Sylius Customers Core Fields
@@ -29,37 +30,30 @@ trait CoreTrait
     {
         //====================================================================//
         // Company
-        $this->fieldsFactory()->create(SplFields::VARCHAR)
-            ->identifier("user_id")
-            ->name("User Id")
-            ->description("User Id")
-            ->microData("http://schema.org/Organization", "legalName")
+        $this->fieldsFactory()
+            ->createFromTemplate("user_id", ThirdPartyFields::NAME)
+            ->description("Customer full name, tagged with its id: names are not unique")
+            ->isRequired(false)
             ->isReadOnly()
         ;
         //====================================================================//
         // Firstname
-        $this->fieldsFactory()->create(SplFields::VARCHAR)
-            ->identifier("firstname")
-            ->name("First Name")
-            ->microData("http://schema.org/Person", "familyName")
+        $this->fieldsFactory()
+            ->createFromTemplate("firstname", ThirdPartyFields::FIRSTNAME)
             ->isListed()
             ->isLogged()
         ;
         //====================================================================//
         // Lastname
-        $this->fieldsFactory()->create(SplFields::VARCHAR)
-            ->identifier("lastname")
-            ->name("Last Name")
-            ->microData("http://schema.org/Person", "givenName")
+        $this->fieldsFactory()
+            ->createFromTemplate("lastname", ThirdPartyFields::LASTNAME)
             ->isListed()
             ->isLogged()
         ;
         //====================================================================//
         // Email
-        $this->fieldsFactory()->create(SplFields::EMAIL)
-            ->identifier("email")
-            ->name("Email")
-            ->microData("http://schema.org/ContactPoint", "email")
+        $this->fieldsFactory()
+            ->createFromTemplate("email", ThirdPartyFields::EMAIL)
             ->isRequired()
             ->isPrimary()
             ->isLogged()
@@ -77,7 +71,7 @@ trait CoreTrait
     {
         switch ($fieldName) {
             case 'user_id':
-                $this->out[$fieldName] = "Sylius".$this->object->getId();
+                $this->out[$fieldName] = $this->getLegalName($this->object);
 
                 break;
             case 'firstname':
@@ -115,5 +109,18 @@ trait CoreTrait
                 return;
         }
         unset($this->in[$fieldName]);
+    }
+
+    /**
+     * Build Customer Legal Name: "Firstname Lastname [Id]"
+     *
+     * Names are not unique, the customer id is always appended.
+     * Customer email is used when names are empty.
+     */
+    protected function getLegalName(CustomerInterface $customer): string
+    {
+        $fullName = trim(sprintf("%s %s", $customer->getFirstName(), $customer->getLastName()));
+
+        return sprintf("%s [%s]", $fullName ?: (string) $customer->getEmail(), $customer->getId());
     }
 }

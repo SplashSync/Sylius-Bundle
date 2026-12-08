@@ -35,6 +35,7 @@ trait ObjectsListTrait
     {
         return array(
             'id' => $customer->getId(),
+            'user_id' => $this->getLegalName($customer),
             'firstname' => $customer->getFirstName(),
             'lastname' => $customer->getLastName(),
             'email' => $customer->getEmail(),

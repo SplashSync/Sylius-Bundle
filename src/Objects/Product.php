@@ -37,6 +37,9 @@ class Product extends AbstractStandaloneObject implements PrimaryKeysAwareInterf
     use SimpleFieldsTrait;
     use GenericFieldsTrait;
 
+    // Common Traits
+    use Common\TimestampTrait;
+
     // Product Traits
     use Product\CrudTrait;
     use Product\PrimaryTrait;

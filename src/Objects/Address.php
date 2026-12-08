@@ -37,6 +37,9 @@ class Address extends AbstractStandaloneObject
     use SimpleFieldsTrait;
     use GenericFieldsTrait;
 
+    // Common Traits
+    use Common\TimestampTrait;
+
     // Sylius Address Traits
     use Address\CrudTrait;
     use Address\ObjectsListTrait;

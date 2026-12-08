@@ -15,8 +15,11 @@
 
 namespace Splash\SyliusSplashPlugin\Objects\Common;
 
-use Splash\Core\Dictionary\SplFields;
+use Splash\Templates\Common\CommonFields;
 
+/**
+ * Objects Creation & Last Change Dates (Sylius Timestampable Resources)
+ */
 trait TimestampTrait
 {
     /**
@@ -26,20 +29,14 @@ trait TimestampTrait
     {
         //====================================================================//
         // Creation Date
-        $this->fieldsFactory()->create(SplFields::DATETIME)
-            ->identifier("createdAt")
-            ->name("Created")
-            ->group("Meta")
-            ->microData("http://schema.org/DataFeedItem", "dateCreated")
+        $this->fieldsFactory()
+            ->createFromTemplate("createdAt", CommonFields::DATE_CREATED)
             ->isReadOnly()
         ;
         //====================================================================//
         // Last Change Date
-        $this->fieldsFactory()->create(SplFields::DATETIME)
-            ->identifier("updatedAt")
-            ->name("Updated")
-            ->group("Meta")
-            ->microData("http://schema.org/DataFeedItem", "dateModified")
+        $this->fieldsFactory()
+            ->createFromTemplate("updatedAt", CommonFields::DATE_MODIFIED)
             ->isReadOnly()
         ;
     }

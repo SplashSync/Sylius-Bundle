@@ -15,9 +15,8 @@
 
 namespace Splash\SyliusSplashPlugin\Objects\ThirdParty;
 
-use Splash\Core\Client\Splash;
 use Splash\Core\Dictionary\SplFields;
-use Sylius\Component\Customer\Model\CustomerInterface;
+use Splash\Templates\ThirdPartyFields;
 
 /**
  * Sylius Customers Main Fields
@@ -31,31 +30,11 @@ trait MainTrait
     {
         //====================================================================//
         // Phone
-        $this->fieldsFactory()->create(SplFields::PHONE)
-            ->identifier("phoneNumber")
-            ->name("Phone")
-            ->microData("http://schema.org/Person", "telephone")
+        $this->fieldsFactory()
+            ->createFromTemplate("phoneNumber", ThirdPartyFields::MOBILE)
             ->isIndexed()
             ->isListed()
             ->isLogged()
-        ;
-        //====================================================================//
-        // Gender Name
-        $this->fieldsFactory()->create(SplFields::VARCHAR)
-            ->identifier("gender")
-            ->name("Social Title")
-            ->microData("http://schema.org/Person", "honorificPrefix")
-            ->isReadOnly()
-        ;
-        //====================================================================//
-        // Gender Type
-        $this->fieldsFactory()->create(SplFields::INT)
-            ->identifier("gender_type")
-            ->name("Social Title (ID)")
-            ->microData("http://schema.org/Person", "gender")
-            ->description("Social Title : 0 => Male // 1 => Female // 2 => Neutral")
-            ->addChoices(array("0" => "Male", "1" => "Female", "2" => "Unknown"))
-            ->isNotTested()
         ;
         //====================================================================//
         // Birth Date
@@ -66,10 +45,8 @@ trait MainTrait
         ;
         //====================================================================//
         // Newsletter
-        $this->fieldsFactory()->create(SplFields::BOOL)
-            ->identifier("SubscribedToNewsletter")
-            ->name("Newsletter")
-            ->microData("http://schema.org/Organization", "newsletter")
+        $this->fieldsFactory()
+            ->createFromTemplate("SubscribedToNewsletter", ThirdPartyFields::NEWSLETTER)
         ;
     }
 
@@ -86,14 +63,6 @@ trait MainTrait
             // Direct Readings
             case 'phoneNumber':
                 $this->getGeneric($fieldName);
-
-                break;
-            case 'gender':
-                $this->out[$fieldName] = $this->getGender();
-
-                break;
-            case 'gender_type':
-                $this->out[$fieldName] = $this->getGenderType();
 
                 break;
             case 'birthday':
@@ -123,10 +92,6 @@ trait MainTrait
                 $this->setGeneric($fieldName, $fieldData);
 
                 break;
-            case 'gender_type':
-                $this->setGenderType($fieldData);
-
-                break;
             case 'birthday':
                 $this->setGenericDate($fieldName, $fieldData);
 
@@ -139,61 +104,5 @@ trait MainTrait
                 return;
         }
         unset($this->in[$fieldName]);
-    }
-
-    /**
-     * Override Sylius Getter for Translations
-     */
-    private function getGender(): string
-    {
-        return $this->locator->getCustomerGendersManager()->getName($this->object->getGender());
-    }
-
-    /**
-     * Convert Sylius Customer Gender Type to Splash Standard Gender Type
-     *
-     * @return int
-     */
-    private function getGenderType(): int
-    {
-        switch ($this->object->getGender()) {
-            case CustomerInterface::MALE_GENDER:
-                return 0;
-            case CustomerInterface::FEMALE_GENDER:
-                return 1;
-            default:
-            case CustomerInterface::UNKNOWN_GENDER:
-                return 2;
-        }
-    }
-
-    /**
-     * Convert Splash Standard Gender Type to Sylius Customer Gender Type
-     *
-     * @param mixed $gender
-     */
-    private function setGenderType($gender): void
-    {
-        if ($gender == $this->getGenderType()) {
-            return;
-        }
-
-        switch ($gender) {
-            case 0:
-                $this->object->setGender(CustomerInterface::MALE_GENDER);
-
-                break;
-            case 1:
-                $this->object->setGender(CustomerInterface::FEMALE_GENDER);
-
-                break;
-            default:
-            case 2:
-                $this->object->setGender(CustomerInterface::UNKNOWN_GENDER);
-
-                break;
-        }
-
-        $this->needUpdate();
     }
 }

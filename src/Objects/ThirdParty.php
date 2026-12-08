@@ -36,12 +36,16 @@ class ThirdParty extends AbstractStandaloneObject implements PrimaryKeysAwareInt
     use SimpleFieldsTrait;
     use GenericFieldsTrait;
 
+    // Common Traits
+    use Common\TimestampTrait;
+
     // ThirdParty Traits
     use ThirdParty\CrudTrait;
     use ThirdParty\PrimaryTrait;
     use ThirdParty\ObjectsListTrait;
     use ThirdParty\CoreTrait;
     use ThirdParty\MainTrait;
+    use ThirdParty\CivilityTrait;
     use ThirdParty\GroupTrait;
 
     //====================================================================//
