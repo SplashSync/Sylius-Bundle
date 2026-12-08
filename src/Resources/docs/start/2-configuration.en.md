@@ -30,8 +30,9 @@ splash:
         logo:           https://public.url.com/path/to/logo.png
 
 splash_sylius_splash:
-    # Select here you shop default channel
-    default_channel:    FASHION_WEB
+    # Default channel code: new products & prices without suffix
+    # "default" (default value) = first Sylius channel
+    default_channel:    default
     # Sylius weights & dimensions units (defaults: kg & m)
     units:
         weights:        kg

@@ -15,8 +15,8 @@
 
 namespace Splash\SyliusSplashPlugin\Objects\Product\Variants;
 
-use Splash\Core\Dictionary\SplFields;
 use Splash\Core\Helpers\ListsHelper;
+use Splash\Templates\ProductFields;
 use Sylius\Component\Core\Model\ProductInterface as Product;
 use Sylius\Component\Product\Model\ProductOptionValueInterface as Option;
 
@@ -34,53 +34,34 @@ trait AttributesTrait
      */
     protected function buildVariantsAttributesFields(): void
     {
-        $groupName = "Attributes";
         $this->fieldsFactory()->setDefaultLanguage(
             $this->locator->getProductTranslationsManager()->getDefaultLocaleCode()
         );
-
-        //====================================================================//
-        // PRODUCT VARIANTS ATTRIBUTES
-        //====================================================================//
-
         //====================================================================//
         // Product Variation Attribute Code (Default Language Only)
-        $this->fieldsFactory()->create(SplFields::VARCHAR)
-            ->identifier("code")
-            ->name("Code")
-            ->description("Attribute Code")
+        $this->fieldsFactory()
+            ->createFromTemplate("code", ProductFields::ATTRIBUTE_CODE)
             ->inList("attributes")
-            ->group($groupName)
             ->addOption("isLowerCase", true)
-            ->microData("http://schema.org/Product", "VariantAttributeCode")
             ->isNotTested()
         ;
-
         //====================================================================//
         // Walk on All Available Languages
         foreach ($this->locator->getProductTranslationsManager()->getLocales() as $locale) {
             //====================================================================//
             // Product Variation Attribute Name
-            $this->fieldsFactory()->create(SplFields::VARCHAR)
-                ->identifier("name")
-                ->name("Name")
-                ->description("Attribute Name")
-                ->microData("http://schema.org/Product", "VariantAttributeName")
+            $this->fieldsFactory()
+                ->createFromTemplate("name", ProductFields::ATTRIBUTE_NAME)
                 ->setMultilang($locale->getCode())
                 ->inList("attributes")
-                ->group($groupName)
                 ->isNotTested()
             ;
             //====================================================================//
             // Product Variation Attribute Value
-            $this->fieldsFactory()->create(SplFields::VARCHAR)
-                ->identifier("value")
-                ->name("Value")
-                ->description("Attribute Value")
-                ->microData("http://schema.org/Product", "VariantAttributeValue")
+            $this->fieldsFactory()
+                ->createFromTemplate("value", ProductFields::ATTRIBUTE_VALUE)
                 ->setMultilang($locale->getCode())
                 ->inList("attributes")
-                ->group($groupName)
                 ->isNotTested()
             ;
         }

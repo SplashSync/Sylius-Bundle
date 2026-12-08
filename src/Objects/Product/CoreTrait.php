@@ -15,7 +15,7 @@
 
 namespace Splash\SyliusSplashPlugin\Objects\Product;
 
-use Splash\Core\Dictionary\SplFields;
+use Splash\Templates\ProductFields;
 
 /**
  * Sylius Product Core Fields
@@ -28,31 +28,22 @@ trait CoreTrait
     public function buildCoreFields(): void
     {
         //====================================================================//
-        // Company
-        $this->fieldsFactory()->create(SplFields::VARCHAR)
-            ->identifier("code")
-            ->name("Reference")
-            ->description("Product reference")
-            ->microData("http://schema.org/Product", "model")
-            ->isRequired()
+        // Reference
+        $this->fieldsFactory()
+            ->createFromTemplate("code", ProductFields::SKU)
             ->isPrimary()
-            ->isListed()
             ->isLogged()
         ;
         //====================================================================//
-        // Enable Flag
-        $this->fieldsFactory()->create(SplFields::BOOL)
-            ->identifier("enabled")
-            ->name("Active")
-            ->microData("http://schema.org/Product", "offered")
+        // Available for Sale
+        $this->fieldsFactory()
+            ->createFromTemplate("enabled", ProductFields::OFFERED)
             ->isListed()
         ;
         //====================================================================//
-        // Product Variation Parent Link
-        $this->fieldsFactory()->create(SplFields::VARCHAR)
-            ->identifier("parent_id")
-            ->name("Parent")
-            ->microData("http://schema.org/Product", "isVariationOf")
+        // Parent Product Id
+        $this->fieldsFactory()
+            ->createFromTemplate("parent_id", ProductFields::PARENT_PRODUCT)
             ->isReadOnly()
         ;
     }

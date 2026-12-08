@@ -16,7 +16,7 @@
 namespace Splash\SyliusSplashPlugin\Objects\Product;
 
 use Image;
-use Splash\Core\Dictionary\SplFields;
+use Splash\Templates\Product\ProductImagesFields;
 
 /**
  * Access to Product Cover Image Fields
@@ -30,20 +30,8 @@ trait CoverImageTrait
      */
     protected function buildCoverImageFields(): void
     {
-        //====================================================================//
-        // Cover Image
-        $this->fieldsFactory()->create(SplFields::IMG, "cover_image")
-            ->name("Cover Image")
-            ->microData("http://schema.org/Product", "coverImage")
-            ->isReadOnly()
-        ;
-        //====================================================================//
-        // Cover Image Url
-        $this->fieldsFactory()->create(SplFields::URL, "cover_image_url")
-            ->name("Cover Image Url")
-            ->microData("http://schema.org/Product", "coverImageUrl")
-            ->isReadOnly()
-        ;
+        $this->fieldsFactory()->createFromTemplate("cover_image", ProductImagesFields::COVER_IMAGE);
+        $this->fieldsFactory()->createFromTemplate("cover_image_url", ProductImagesFields::COVER_IMAGE_URL);
     }
 
     /**

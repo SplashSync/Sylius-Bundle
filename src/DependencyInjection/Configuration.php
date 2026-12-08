@@ -15,6 +15,7 @@
 
 namespace Splash\SyliusSplashPlugin\DependencyInjection;
 
+use Splash\SyliusSplashPlugin\Services\System\ConfigurationManager;
 use Symfony\Component\Config\Definition\Builder\ArrayNodeDefinition;
 use Symfony\Component\Config\Definition\Builder\TreeBuilder;
 use Symfony\Component\Config\Definition\ConfigurationInterface;
@@ -37,9 +38,9 @@ class Configuration implements ConfigurationInterface
         //====================================================================//
         // Default Channel for New Products
         $children->scalarNode('default_channel')
-            ->defaultValue("default")
+            ->defaultValue(ConfigurationManager::AUTO_CHANNEL)
             ->cannotBeEmpty()
-            ->info('Default Channel for association with new Products.')
+            ->info('Default Channel Code: new Products & default Prices. "default" = first Sylius channel.')
         ;
         //====================================================================//
         // Weights & Dimensions Units

@@ -33,6 +33,11 @@ use Webmozart\Assert\Assert;
 class ConfigurationManager
 {
     /**
+     * Default Channel Code: use the First Sylius Channel
+     */
+    public const AUTO_CHANNEL = "default";
+
+    /**
      * Relative Path of Sylius Images Storage, from Public Directory
      */
     public const IMAGES_PATH = "/media/image/";
@@ -71,7 +76,7 @@ class ConfigurationManager
      */
     public function __construct(array $configuration, string $locale, string $publicDir)
     {
-        $this->defaultChannel = (string) ($configuration["default_channel"] ?? "default");
+        $this->defaultChannel = (string) ($configuration["default_channel"] ?? self::AUTO_CHANNEL);
         $this->weightsUnit = (string) ($configuration["units"]["weights"] ?? "kg");
         $this->dimensionsUnit = (string) ($configuration["units"]["dimensions"] ?? "m");
         $this->locale = $locale;

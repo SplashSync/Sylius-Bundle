@@ -16,8 +16,8 @@
 namespace Splash\SyliusSplashPlugin\Objects\Product;
 
 use Doctrine\ORM\PersistentCollection;
-use Splash\Core\Dictionary\SplFields;
 use Splash\Core\Helpers\ListsHelper;
+use Splash\Templates\Product\ProductGalleryFields;
 
 /**
  * Sylius Product Images Fields
@@ -29,50 +29,32 @@ trait ImagesTrait
      */
     private function buildImagesFields(): void
     {
-        $groupName = "Images";
-
         //====================================================================//
-        // PRODUCT IMAGES
-        //====================================================================//
-
-        //====================================================================//
-        // Product Images List
-        $this->fieldsFactory()->create(SplFields::IMG)
-            ->identifier("image")
+        // Image
+        $this->fieldsFactory()
+            ->createFromTemplate("image", ProductGalleryFields::IMAGE)
             ->inList("images")
-            ->name("Image")
-            ->group($groupName)
-            ->microData("http://schema.org/Product", "image")
         ;
         //====================================================================//
-        // Product Images => Position
-        $this->fieldsFactory()->create(SplFields::INT)
-            ->identifier("position")
+        // Position
+        $this->fieldsFactory()
+            ->createFromTemplate("position", ProductGalleryFields::POSITION)
             ->inList("images")
-            ->name("Position")
-            ->microData("http://schema.org/Product", "positionImage")
-            ->group($groupName)
             ->isReadOnly()
             ->isNotTested()
         ;
         //====================================================================//
-        // Product Images => Is Cover
-        $this->fieldsFactory()->create(SplFields::BOOL)
-            ->identifier("cover")
+        // Is Cover
+        $this->fieldsFactory()
+            ->createFromTemplate("cover", ProductGalleryFields::IS_COVER)
             ->inList("images")
-            ->name("Cover")
-            ->microData("http://schema.org/Product", "isCover")
-            ->group($groupName)
             ->isNotTested()
         ;
         //====================================================================//
-        // Product Images => Is Visible Image
-        $this->fieldsFactory()->create(SplFields::BOOL)
-            ->identifier("visible")
+        // Is Visible for this Variant
+        $this->fieldsFactory()
+            ->createFromTemplate("visible", ProductGalleryFields::IS_VISIBLE)
             ->inList("images")
-            ->name("Visible")
-            ->microData("http://schema.org/Product", "isVisibleImage")
-            ->group($groupName)
             ->isNotTested()
         ;
     }

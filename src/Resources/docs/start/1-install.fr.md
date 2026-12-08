@@ -52,7 +52,7 @@ splash:
     key:                ThisIsSyliusWsEncryptionKey     # Your Server Secret Encryption Key
 
 splash_sylius_splash:
-    default_channel:    FASHION_WEB                     # Select here your shop default channel
+    default_channel:    default                         # Optional: default channel code ("default" = first channel)
 ```
 
 ### Configurer les routes Splash

@@ -15,7 +15,7 @@
 
 namespace Splash\SyliusSplashPlugin\Objects\Product;
 
-use Splash\Core\Dictionary\SplFields;
+use Splash\Templates\ProductFields;
 
 /**
  * Sylius Product Shipping Fields
@@ -27,40 +27,12 @@ trait ShippingTrait
      */
     public function buildShippingFields(): void
     {
-        $groupName = "Shipping";
-
         //====================================================================//
-        // Weight
-        $this->fieldsFactory()->create(SplFields::DOUBLE)
-            ->identifier("weight")
-            ->name("Weight")
-            ->group($groupName)
-            ->microData("http://schema.org/Product", "weight")
-        ;
-        //====================================================================//
-        // Height
-        $this->fieldsFactory()->create(SplFields::DOUBLE)
-            ->identifier("height")
-            ->name("Height")
-            ->group($groupName)
-            ->microData("http://schema.org/Product", "height")
-        ;
-        //====================================================================//
-        // Depth
-        $this->fieldsFactory()->create(SplFields::DOUBLE)
-            ->identifier("depth")
-            ->name("Depth")
-            ->group($groupName)
-            ->microData("http://schema.org/Product", "depth")
-        ;
-        //====================================================================//
-        // Width
-        $this->fieldsFactory()->create(SplFields::DOUBLE)
-            ->identifier("width")
-            ->name("Width")
-            ->group($groupName)
-            ->microData("http://schema.org/Product", "width")
-        ;
+        // Weight & Dimensions (Sylius Units, Converted by Units Manager)
+        $this->fieldsFactory()->createFromTemplate("weight", ProductFields::WEIGHT);
+        $this->fieldsFactory()->createFromTemplate("height", ProductFields::HEIGHT);
+        $this->fieldsFactory()->createFromTemplate("depth", ProductFields::LENGTH);
+        $this->fieldsFactory()->createFromTemplate("width", ProductFields::WIDTH);
     }
 
     /**

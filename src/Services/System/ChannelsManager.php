@@ -17,18 +17,25 @@ namespace Splash\SyliusSplashPlugin\Services\System;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Exception;
+use Splash\Core\Client\Splash;
 use Sylius\Component\Channel\Repository\ChannelRepositoryInterface;
 use Sylius\Component\Core\Model\ChannelInterface;
 
 /**
  * Access to Sylius Channels for Splash
+ *
+ * Channels are loaded once (findAll) and kept by code. Sylius has no
+ * "default channel" setting: unless a channel code is configured, the first
+ * channel is the default one.
  */
 class ChannelsManager
 {
     /**
-     * Sylius Default Channel for Splash, loaded on first access
+     * Sylius Channels, Indexed by Code (Loaded on First Access)
+     *
+     * @var null|array<string, ChannelInterface>
      */
-    private ?ChannelInterface $defaultChannel = null;
+    private ?array $channels = null;
 
     /**
      * Service Constructor
@@ -43,27 +50,41 @@ class ChannelsManager
     /**
      * Get Sylius Default Channel for Splash
      *
+     * Configured channel code, or first channel when none is configured
+     * (or when the configured channel does not exist).
+     *
      * @throws Exception
      */
     public function getDefaultChannel(): ChannelInterface
     {
-        if (!isset($this->defaultChannel)) {
-            //====================================================================//
-            // Detect Default Channel for Splash
-            $channel = $this->channelRepository->findOneByCode($this->configuration->getDefaultChannelCode());
-            if (!($channel instanceof ChannelInterface)) {
-                throw new Exception("Splash Bundle: Unable to Identify Default Sylius Channel");
-            }
-            //====================================================================//
-            // Reload Channel from Entity Manager
-            $defaultChannel = $this->entityManager->find(get_class($channel), $channel->getId());
-            if (!($defaultChannel instanceof ChannelInterface)) {
-                throw new Exception("Splash Bundle: Unable to Identify Default Sylius Channel");
-            }
-            $this->defaultChannel = $defaultChannel;
+        $channels = $this->getChannelsByCode();
+        $code = $this->configuration->getDefaultChannelCode();
+        //====================================================================//
+        // Configured Channel
+        if (isset($channels[$code])) {
+            return $channels[$code];
+        }
+        if (ConfigurationManager::AUTO_CHANNEL !== $code) {
+            Splash::log()->war(sprintf("Splash Bundle: Channel %s not found, first channel used", $code));
+        }
+        //====================================================================//
+        // First Available Channel
+        $channel = reset($channels);
+        if (!$channel) {
+            throw new Exception("Splash Bundle: No Sylius Channel Available");
         }
 
-        return $this->defaultChannel;
+        return $channel;
+    }
+
+    /**
+     * Check if a Channel is the Default Channel for Splash
+     *
+     * @throws Exception
+     */
+    public function isDefaultChannel(ChannelInterface $channel): bool
+    {
+        return $channel->getCode() === $this->getDefaultChannel()->getCode();
     }
 
     /**
@@ -73,20 +94,41 @@ class ChannelsManager
      */
     public function getChannels(): array
     {
-        return array_values(array_filter(
-            $this->channelRepository->findAll(),
-            static fn ($channel): bool => $channel instanceof ChannelInterface
-        ));
+        return array_values($this->getChannelsByCode());
     }
 
     /**
      * Get Channel Suffix for Splash Fields Identifiers
      *
-     * Every channel is suffixed, the default one included: this is the
-     * published fields contract (i.e. "price_fashion_web"), keep it stable.
+     * Default channel fields have no suffix (i.e. "price"), other channels
+     * fields are suffixed by the channel code (i.e. "price_fashion_web").
+     *
+     * @throws Exception
      */
     public function getChannelSuffix(ChannelInterface $channel): string
     {
-        return "_".strtolower((string) $channel->getCode());
+        return $this->isDefaultChannel($channel) ? "" : "_".strtolower((string) $channel->getCode());
+    }
+
+    /**
+     * Get Sylius Channels Indexed by Code
+     *
+     * Reloaded if the entity manager was cleared (channels no more managed).
+     *
+     * @return array<string, ChannelInterface>
+     */
+    private function getChannelsByCode(): array
+    {
+        $first = $this->channels ? reset($this->channels) : null;
+        if (null === $this->channels || ($first && !$this->entityManager->contains($first))) {
+            $this->channels = array();
+            foreach ($this->channelRepository->findAll() as $channel) {
+                if ($channel instanceof ChannelInterface && $channel->getCode()) {
+                    $this->channels[(string) $channel->getCode()] = $channel;
+                }
+            }
+        }
+
+        return $this->channels;
     }
 }

@@ -16,9 +16,9 @@
 namespace Splash\SyliusSplashPlugin\Objects\Product\Variants;
 
 use Splash\Core\Client\Splash;
-use Splash\Core\Dictionary\SplFields;
 use Splash\Core\Helpers\ListsHelper;
 use Splash\Core\Helpers\ObjectsHelper;
+use Splash\Templates\ProductFields;
 use Sylius\Component\Core\Model\ProductInterface as Product;
 use Sylius\Component\Core\Model\ProductVariantInterface as Variant;
 
@@ -46,22 +46,17 @@ trait CoreTrait
     protected function buildVariantsCoreFields(): void
     {
         //====================================================================//
-        // Product Variation List - Product Link
-        $this->fieldsFactory()->Create((string) ObjectsHelper::encode("Product", SplFields::ID))
-            ->identifier("id")
-            ->name("Variants")
+        // Variant Product Id
+        $this->fieldsFactory()
+            ->createFromTemplate("id", ProductFields::VARIANT_LIST)
             ->inList("variants")
-            ->microData("http://schema.org/Product", "Variants")
             ->isNotTested()
         ;
-
         //====================================================================//
-        // Product Variation List - Product SKU
-        $this->fieldsFactory()->Create(SplFields::VARCHAR)
-            ->identifier("code")
-            ->name("SKU")
+        // Variant SKU
+        $this->fieldsFactory()
+            ->createFromTemplate("code", ProductFields::VARIANT_SKU)
             ->inList("variants")
-            ->microData("http://schema.org/Product", "VariationName")
             ->isReadOnly()
         ;
     }

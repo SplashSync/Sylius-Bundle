@@ -13,6 +13,3 @@ splash:
             host:           http://toolkit.sylius.local/ws/soap
     test:
         VAT:                0.0
-
-splash_sylius_splash:
-    default_channel:    FASHION_WEB
