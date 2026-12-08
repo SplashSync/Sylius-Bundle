@@ -16,6 +16,7 @@
 namespace Splash\SyliusSplashPlugin\Objects\ThirdParty;
 
 use Splash\Core\Client\Splash;
+use Sylius\Bundle\CoreBundle\Doctrine\ORM\CustomerRepository;
 use Sylius\Component\Core\Model\CustomerInterface;
 
 /**
@@ -23,32 +24,75 @@ use Sylius\Component\Core\Model\CustomerInterface;
  */
 trait CrudTrait
 {
-    use \Splash\SyliusSplashPlugin\Helpers\Doctrine\CrudTrait;
+    /**
+     * Sylius Customers Repository (objects list & primary keys)
+     *
+     * @var CustomerRepository
+     */
+    protected CustomerRepository $repository;
+
+    /**
+     * Load Request Object
+     *
+     * @param string $objectId Object id
+     */
+    public function load(string $objectId): ?CustomerInterface
+    {
+        //====================================================================//
+        // Stack Trace
+        Splash::log()->trace();
+
+        return $this->locator->getCustomerCrudManager()->load($objectId);
+    }
 
     /**
      * Create Request Object
-     *
-     * @return null|CustomerInterface
      */
     public function create(): ?CustomerInterface
     {
         //====================================================================//
         // Stack Trace
         Splash::log()->trace();
-
         //====================================================================//
         // Check Customer Email is given
         if (empty($this->in["email"]) || !is_string($this->in["email"])) {
             return Splash::log()->errNull("ErrLocalFieldMissing", __CLASS__, __FUNCTION__, "email");
         }
 
-        //====================================================================//
-        // Create New Entity
-        /** @var CustomerInterface $customer */
-        $customer = $this->factory->createNew();
-        $customer->setEmail($this->in["email"]);
-        $this->repository->add($customer);
+        return $this->locator->getCustomerCrudManager()->create($this->in["email"]);
+    }
 
-        return $customer;
+    /**
+     * Update Request Object
+     *
+     * @param bool $needed Is This Update Needed
+     *
+     * @return null|string Object ID
+     */
+    public function update(bool $needed): ?string
+    {
+        $this->locator->getCustomerCrudManager()->update($needed);
+
+        return $this->getObjectIdentifier();
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function delete(string $objectId): bool
+    {
+        return $this->locator->getCustomerCrudManager()->delete($objectId);
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function getObjectIdentifier(): ?string
+    {
+        if (empty($this->object)) {
+            return null;
+        }
+
+        return (string) $this->object->getId();
     }
 }

@@ -1,0 +1,77 @@
+################################################################################
+#
+#  This file is part of SplashSync Project.
+#
+#  Copyright (C) Splash Sync <www.splashsync.com>
+#
+#  This program is distributed in the hope that it will be useful,
+#  but WITHOUT ANY WARRANTY; without even the implied warranty of
+#  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+#
+#  For the full copyright and license information, please view the LICENSE
+#  file that was distributed with this source code.
+#
+#  @author Bernard Paquier <contact@splashsync.com>
+#
+################################################################################
+
+
+################################################################################
+# Code Quality: GrumPHP test suites of the BadPixxel PHP SDK
+#   - latest: PHP 8.4, latest dependencies (no Sylius constraint forced)
+#   - one job per supported Sylius version, Sylius forced in composer.json
+#   - outdated Sylius versions are wanted: security advisories do not block
+################################################################################
+
+.quality:
+    stage:          Quality
+    image:          "registry.gitlab.com/badpixxel-projects/php-sdk:php-$PHP_VERSION"
+    tags:           [ "Dedicated" ]
+    before_script:
+        - composer config audit.block-insecure false
+        - if [ -n "$SYLIUS_VERSION" ]; then composer require "sylius/sylius:~$SYLIUS_VERSION.0" --no-update --no-interaction; fi
+        - composer update -W --no-interaction --no-progress
+        - composer show sylius/sylius | grep ^versions
+    script:
+        - php vendor/bin/grumphp run --testsuite=travis --no-interaction
+        - php vendor/bin/grumphp run --testsuite=csfixer --no-interaction
+        - php vendor/bin/grumphp run --testsuite=phpstan --no-interaction
+
+################################################################################
+# Latest Sylius — PHP 8.4
+quality:latest:
+    extends:        .quality
+    variables:
+        PHP_VERSION:        "8.4"
+
+################################################################################
+# Sylius 2.2 — PHP 8.3
+quality:sylius-2.2:
+    extends:        .quality
+    variables:
+        PHP_VERSION:        "8.3"
+        SYLIUS_VERSION:     "2.2"
+
+################################################################################
+# Sylius 2.1 — PHP 8.3
+quality:sylius-2.1:
+    extends:        .quality
+    variables:
+        PHP_VERSION:        "8.3"
+        SYLIUS_VERSION:     "2.1"
+
+################################################################################
+# Sylius 2.0 — PHP 8.2
+quality:sylius-2.0:
+    extends:        .quality
+    variables:
+        PHP_VERSION:        "8.2"
+        SYLIUS_VERSION:     "2.0"
+
+################################################################################
+# Sylius 1.14 — PHP 8.2 (LTS, bridge with Gen 2)
+quality:sylius-1.14:
+    extends:        .quality
+    variables:
+        PHP_VERSION:        "8.2"
+        SYLIUS_VERSION:     "1.14"

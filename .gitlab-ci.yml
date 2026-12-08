@@ -15,169 +15,28 @@
 #
 ################################################################################
 
-################################################################
-# Set any variables we need
-variables:
-    # Configure mysql environment variables (https://hub.docker.com/r/_/mysql/)
-    MYSQL_DATABASE:         sylius
-    MYSQL_ROOT_PASSWORD:    admin
-    COMPOSER_MEMORY_LIMIT:  -1
-    SYMFONY_DEPRECATIONS_HELPER:  disabled
-    DATABASE_URL:           mysql://root:admin@mysql/sylius
 
-################################################################
-# Defined Pipeline Stages
+################################################################################
+# CI/CD — Splash Sync Plugin for Sylius
+#
+# Sylius runs from all-in-one images (docker/sylius/Dockerfile), the same as
+# in local dev: Sylius installed, SQLite database with fixtures, admin assets.
+# Images are built once and pushed to the registry of the project
+# ($CI_REGISTRY_IMAGE:sylius-X.Y). Every other pipeline pulls them: the plugin
+# of the commit is installed in the container (make module), then tested.
+################################################################################
+
 stages:
-  - quality
-  - tests
-  - Builds
+    - Build
+    - Quality
+    - Functional
 
-################################################################
-# Code Quality Tests
-################################################################
-.quality:     &quality
-  stage:      quality
-  tags:
-      - Dedicated
-  services:
-      - mysql:8.0
-  ################################################################################
-  # Install & Configure Environnement
-  before_script:
-      ################################################################################
-      # Run Composer
-      - composer require sylius/sylius $SYLIUS_VERSION --no-update --no-interaction
-      - composer update --no-interaction --prefer-dist --no-scripts --no-plugins
-  ################################################################################
-  # Run Test Script
-  script:
-      # Execute Grumphp Testsuite
-      - curl -s https://raw.githubusercontent.com/BadPixxel/Php-Sdk/main/ci/grumphp.sh  | sh
-  ################################################################################
-  # Run After Script
-  after_script:
-    - curl -s https://raw.githubusercontent.com/BadPixxel/Php-Sdk/main/ci/after.sh | sh
+variables:
+    COMPOSER_MEMORY_LIMIT:          -1
+    SYMFONY_DEPRECATIONS_HELPER:    disabled
+    IMAGES:                         "$CI_REGISTRY_IMAGE"
 
-################################################################
-# Tests on Sylius V1.14
-quality:v1.14-php-8.2:
-    image: registry.gitlab.com/badpixxel-projects/php-sdk:php-8.2
-    variables:
-        SYLIUS_VERSION:   "~1.14.0"
-    <<: *quality
-
-################################################################
-# Tests on Sylius V1.13
-quality:v1.13-php-8.1:
-    image: registry.gitlab.com/badpixxel-projects/php-sdk:php-8.1
-    variables:
-        SYLIUS_VERSION:   "~1.13.0"
-    <<: *quality
-
-################################################################
-# Tests on Sylius V1.12
-quality:v1.12-php-8.1:
-    image: registry.gitlab.com/badpixxel-projects/php-sdk:php-8.1
-    variables:
-        SYLIUS_VERSION:   "~1.12.6"
-    <<: *quality
-
-################################################################
-# Tests on Sylius V1.11
-quality:v1.11-php-8.0:
-    image: registry.gitlab.com/badpixxel-projects/php-sdk:php-8.0
-    variables:
-        SYLIUS_VERSION:   "~1.11.15"
-    <<: *quality
-
-################################################################
-# Tests on Sylius V1.10
-quality:v1.10-php-7.4:
-    image: registry.gitlab.com/badpixxel-projects/php-sdk:php-7.4
-    variables:
-        SYLIUS_VERSION:   "~1.10.14"
-    <<: *quality
-
-################################################################
-# Tests on Sylius V1.09
-quality:v1.08-php-7.4:
-    image: registry.gitlab.com/badpixxel-projects/php-sdk:php-7.4
-    variables:
-        SYLIUS_VERSION:   "~1.09.10"
-    <<: *quality
-
-################################################################
-# Functional Tests
-################################################################
-
-.core_tests:    &core_tests
-    stage:      tests
-    tags:
-        - Dedicated
-    services:
-        - name: mysql:8.0
-    artifacts:
-        when: always
-        reports:
-            junit: "$CI_PROJECT_DIR/*-report.xml"
-    ################################################################################
-    # Install & Configure Environnement
-    before_script:
-      ################################################################################
-      # Check if Sylius Core is Installed
-      - sh /builds/SplashSync/Sylius-Bundle/docker/scripts/install-sylius-core.sh
-      ################################################################################
-      # Check if Sylius Database is Installed
-      - sh /builds/SplashSync/Sylius-Bundle/docker/scripts/install-sylius-db.sh
-      ################################################################################
-      # Check if Splash Dev Module is Installed
-      - sh /builds/SplashSync/Sylius-Bundle/docker/scripts/install-dev-module.sh
-    ################################################################################
-    # Run Test Script
-    script:
-      # Execute PhpUnit Tests
-      - cd /var/www/html
-      - php vendor/bin/phpunit --version
-      - php vendor/bin/phpunit --log-junit $CI_PROJECT_DIR/main-report.xml
-
-################################################################
-# Tests on Sylius V1.14
-tests:v1.14-php-8.2:
-    image:          registry.gitlab.com/badpixxel-projects/php-sdk:php-8.2
-    variables:
-        SYLIUS_VERSION:   "~1.14.0"
-    <<: *core_tests
-
-################################################################
-# Tests on Sylius V1.13
-tests:v1.13-php-8.1:
-    image:          registry.gitlab.com/badpixxel-projects/php-sdk:php-8.1
-    variables:
-        SYLIUS_VERSION:   "~1.13.0"
-    <<: *core_tests
-
-################################################################
-# Tests on Sylius V1.12
-tests:v1.12-php-8.1:
-    image:          registry.gitlab.com/badpixxel-projects/php-sdk:php-8.1
-    variables:
-        SYLIUS_VERSION:   "~1.12.4"
-    <<: *core_tests
-
-################################################################
-# Tests on Sylius V1.11
-tests:v1.11-php-8.0:
-    image:          registry.gitlab.com/badpixxel-projects/php-sdk:php-8.0
-    allow_failure:  true
-    variables:
-        SYLIUS_VERSION:   "~1.11.4"
-    <<: *core_tests
-
-################################################################
-# Tests on Sylius V1.10
-tests:v1.10-php-7.4:
-    image:          registry.gitlab.com/badpixxel-projects/php-sdk:php-7.4
-    allow_failure:  true
-    variables:
-        SYLIUS_VERSION:   "~1.10.2"
-    <<: *core_tests
+include:
+    - local:    "ci/Build.yml"          # build & push the Sylius images (docker/ changed, schedule, manual)
+    - local:    "ci/Quality.yml"        # GrumPHP: latest + one job per Sylius version
+    - local:    "ci/Functional.yml"     # Splash test suite, one job per Sylius version

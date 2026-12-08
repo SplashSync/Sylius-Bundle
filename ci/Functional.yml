@@ -1,0 +1,71 @@
+################################################################################
+#
+#  This file is part of SplashSync Project.
+#
+#  Copyright (C) Splash Sync <www.splashsync.com>
+#
+#  This program is distributed in the hope that it will be useful,
+#  but WITHOUT ANY WARRANTY; without even the implied warranty of
+#  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+#
+#  For the full copyright and license information, please view the LICENSE
+#  file that was distributed with this source code.
+#
+#  @author Bernard Paquier <contact@splashsync.com>
+#
+################################################################################
+
+
+################################################################################
+# Functional Tests: Splash test suite, one job per Sylius version
+#   - the image of the version, pulled from the registry of the project
+#   - the plugin of the commit installed in the container (make module)
+#   - the in-container Makefile of the commit is used, not the one of the image
+#
+# Retry: random failures until SplashTools/Validator#5 is fixed (write tests do
+# not target the current object, O09 deletes random fixture objects).
+################################################################################
+
+.functional:
+    stage:          Functional
+    image:          "$IMAGES:sylius-$SYLIUS_VERSION"
+    tags:           [ "Dedicated" ]
+    retry:          1
+    variables:
+        SPLASH_MODULE:  "$CI_PROJECT_DIR"
+    script:
+        - cd /var/www/html
+        - make -f "$CI_PROJECT_DIR/docker/sylius/Makefile" module
+        - make -f "$CI_PROJECT_DIR/docker/sylius/Makefile" test ARGS="--log-junit $CI_PROJECT_DIR/sylius-$SYLIUS_VERSION-report.xml"
+    artifacts:
+        when:       always
+        reports:
+            junit:  "$CI_PROJECT_DIR/*-report.xml"
+
+################################################################################
+# Sylius 1.14 — PHP 8.3 (LTS, bridge with Gen 2)
+functional:sylius-1.14:
+    extends:        .functional
+    variables:
+        SYLIUS_VERSION:     "1.14"
+
+################################################################################
+# Sylius 2.0 — PHP 8.3
+functional:sylius-2.0:
+    extends:        .functional
+    variables:
+        SYLIUS_VERSION:     "2.0"
+
+################################################################################
+# Sylius 2.2 — PHP 8.4
+functional:sylius-2.2:
+    extends:        .functional
+    variables:
+        SYLIUS_VERSION:     "2.2"
+
+################################################################################
+# Sylius 2.3 — PHP 8.4 (latest)
+functional:sylius-2.3:
+    extends:        .functional
+    variables:
+        SYLIUS_VERSION:     "2.3"

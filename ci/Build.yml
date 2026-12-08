@@ -1,0 +1,39 @@
+################################################################################
+#
+#  This file is part of SplashSync Project.
+#
+#  Copyright (C) Splash Sync <www.splashsync.com>
+#
+#  This program is distributed in the hope that it will be useful,
+#  but WITHOUT ANY WARRANTY; without even the implied warranty of
+#  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+#
+#  For the full copyright and license information, please view the LICENSE
+#  file that was distributed with this source code.
+#
+#  @author Bernard Paquier <contact@splashsync.com>
+#
+################################################################################
+
+
+################################################################################
+# Build & push the Sylius images: only on version branches (i.e. 3.0), when the
+# images definition changes, on schedules, or on a manual pipeline
+# (Run pipeline, BUILD_IMAGES=1). Same command as in local dev: make docker.
+################################################################################
+
+images:
+    stage:          Build
+    image:          docker:latest
+    tags:           [ "Dedicated-Docker" ]
+    services:       [ "docker:dind" ]
+    rules:
+        - if:       '$CI_COMMIT_BRANCH !~ /^\d+\.\d+$/'
+          when:     never
+        - if:       '$CI_PIPELINE_SOURCE == "schedule" || $BUILD_IMAGES'
+        - changes:  [ "docker/sylius/**/*", "docker/sylius-*.yml" ]
+    before_script:
+        - apk add --no-cache bash make ncurses > /dev/null
+        - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+    script:
+        - make docker

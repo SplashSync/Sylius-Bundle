@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "79d65bf07d961cadeb956d8e7280cfe3",
+    "content-hash": "f8d97efb9c64860aff7e0e265ab54115",
     "packages": [
         {
             "name": "alcohol/iso4217",
@@ -6575,12 +6575,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/SplashSync/Php-Core.git",
-                "reference": "e4f69ba56c0877b9b43990ced604d76777b84031"
+                "reference": "e55d666421f349f97d4825a7be9aa215a2c4160b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/SplashSync/Php-Core/zipball/e4f69ba56c0877b9b43990ced604d76777b84031",
-                "reference": "e4f69ba56c0877b9b43990ced604d76777b84031",
+                "url": "https://api.github.com/repos/SplashSync/Php-Core/zipball/e55d666421f349f97d4825a7be9aa215a2c4160b",
+                "reference": "e55d666421f349f97d4825a7be9aa215a2c4160b",
                 "shasum": ""
             },
             "require": {
@@ -6626,7 +6626,90 @@
                 "issues": "https://github.com/SplashSync/Php-Core/issues",
                 "source": "https://github.com/SplashSync/Php-Core/tree/3.0"
             },
-            "time": "2026-11-30T14:35:54+00:00"
+            "time": "2026-12-07T13:20:57+00:00"
+        },
+        {
+            "name": "splash/scopes",
+            "version": "1.0.x-dev",
+            "source": {
+                "type": "git",
+                "url": "https://gitlab.com/SplashTools/scopes.git",
+                "reference": "5543cada985bcab77b52bddb9259b43c0238a95a"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://gitlab.com/api/v4/projects/SplashTools%2Fscopes/repository/archive.zip?sha=5543cada985bcab77b52bddb9259b43c0238a95a",
+                "reference": "5543cada985bcab77b52bddb9259b43c0238a95a",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^7.4|^8.0",
+                "splash/phpcore": "^3.0"
+            },
+            "require-dev": {
+                "badpixxel/php-sdk": "^3.0",
+                "doctrine/doctrine-bundle": "^2.0",
+                "doctrine/orm": "^2.4",
+                "ext-pdo_sqlite": "*",
+                "justinrainbow/json-schema": "^5.2|^6.0",
+                "splash/console": "^3.0",
+                "splash/metadata": "^3.0",
+                "splash/php-bundle": "^3.2",
+                "splash/validator": "^1.0",
+                "symfony/browser-kit": "^5.4|^6.4|^7.0",
+                "symfony/flex": "^1.0|^2.0|^7.0",
+                "symfony/form": "^5.4|^6.4|^7.0",
+                "symfony/http-kernel": "^5.4|^6.4|^7.0",
+                "symfony/intl": "^5.4|^6.4|^7.0",
+                "symfony/monolog-bundle": "*",
+                "symfony/phpunit-bridge": "*",
+                "symfony/routing": "^5.4|^6.4|^7.0",
+                "symfony/runtime": "^5.4|^6.4|^7.0",
+                "symfony/security-bundle": "^5.4|^6.4|^7.0",
+                "symfony/security-core": "^5.4|^6.4|^7.0",
+                "symfony/translation": "^5.4|^6.4|^7.0",
+                "symfony/twig-bundle": "^5.4|^6.4|^7.0",
+                "symfony/yaml": "^5.4|^6.4|^7.0"
+            },
+            "suggest": {
+                "justinrainbow/json-schema": "Validate the catalog files against their JSON Schemas",
+                "symfony/framework-bundle": "Register SplashCatalogBundle to build, check & serve the templates & scopes catalog"
+            },
+            "default-branch": true,
+            "type": "package",
+            "extra": {
+                "config-dir": "var/config",
+                "public-dir": "tests/public"
+            },
+            "autoload": {
+                "psr-4": {
+                    "Splash\\Scopes\\": "src/scopes/",
+                    "Splash\\Catalog\\": "src/catalog/",
+                    "Splash\\Templates\\": "src/templates/",
+                    "Splash\\Capabilities\\": "src/capabilities/",
+                    "Splash\\Scopes\\Validators\\": "src/validators/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Splash Sync",
+                    "email": "contact@splashsync.com"
+                },
+                {
+                    "name": "Bernard Paquier",
+                    "email": "eshop.bpaquier@gmail.com"
+                }
+            ],
+            "description": "Connectors Features Scopes Definitions",
+            "support": {
+                "issues": "https://gitlab.com/SplashTools/scopes/-/issues",
+                "source": "https://gitlab.com/SplashTools/scopes/-/tree/1.0"
+            },
+            "time": "2026-12-08T13:24:49+00:00"
         },
         {
             "name": "stof/doctrine-extensions-bundle",
@@ -10572,16 +10655,16 @@
         },
         {
             "name": "symfony/polyfill-deepclone",
-            "version": "v1.43.2",
+            "version": "v1.44.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/polyfill-deepclone.git",
-                "reference": "82274308b59f6e96f53a3fb37fc40877d843e5a5"
+                "reference": "cd7a13b7105f67b3a4c72fc1ba7809053804353a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/polyfill-deepclone/zipball/82274308b59f6e96f53a3fb37fc40877d843e5a5",
-                "reference": "82274308b59f6e96f53a3fb37fc40877d843e5a5",
+                "url": "https://api.github.com/repos/symfony/polyfill-deepclone/zipball/cd7a13b7105f67b3a4c72fc1ba7809053804353a",
+                "reference": "cd7a13b7105f67b3a4c72fc1ba7809053804353a",
                 "shasum": ""
             },
             "require": {
@@ -10635,7 +10718,7 @@
                 "shim"
             ],
             "support": {
-                "source": "https://github.com/symfony/polyfill-deepclone/tree/v1.43.2"
+                "source": "https://github.com/symfony/polyfill-deepclone/tree/v1.44.1"
             },
             "funding": [
                 {
@@ -10655,7 +10738,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-14T07:17:09+00:00"
+            "time": "2026-12-05T08:29:24+00:00"
         },
         {
             "name": "symfony/polyfill-iconv",

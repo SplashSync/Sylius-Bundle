@@ -143,20 +143,10 @@ trait MainTrait
 
     /**
      * Override Sylius Getter for Translations
-     *
-     * @return string
      */
     private function getGender(): string
     {
-        switch ($this->object->getGender()) {
-            case CustomerInterface::MALE_GENDER:
-                return $this->translator->trans("sylius.gender.male", array(), "messages");
-            case CustomerInterface::FEMALE_GENDER:
-                return $this->translator->trans("sylius.gender.female", array(), "messages");
-            default:
-            case CustomerInterface::UNKNOWN_GENDER:
-                return $this->translator->trans("sylius.gender.unknown", array(), "messages");
-        }
+        return $this->locator->getCustomerGendersManager()->getName($this->object->getGender());
     }
 
     /**

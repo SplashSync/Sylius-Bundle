@@ -15,23 +15,18 @@
 
 namespace Splash\SyliusSplashPlugin\Objects;
 
-use Doctrine\ORM\EntityManagerInterface;
 use Splash\Bundle\Attributes\AsStandaloneObject;
 use Splash\Bundle\Models\AbstractStandaloneObject;
 use Splash\Core\Interfaces\Object\PrimaryKeysAwareInterface;
 use Splash\Core\Models\Objects\GenericFieldsTrait;
 use Splash\Core\Models\Objects\IntelParserTrait;
 use Splash\Core\Models\Objects\SimpleFieldsTrait;
+use Splash\SyliusSplashPlugin\Services\SyliusSplashLocator;
 use Sylius\Bundle\CoreBundle\Doctrine\ORM\CustomerRepository;
 use Sylius\Component\Core\Model\CustomerInterface;
-use Sylius\Component\Customer\Repository\CustomerGroupRepositoryInterface;
-use Sylius\Resource\Factory\FactoryInterface;
-use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Sylius Customer Object
- *
- * @property CustomerRepository $repository
  */
 #[AsStandaloneObject("ThirdParty")]
 class ThirdParty extends AbstractStandaloneObject implements PrimaryKeysAwareInterface
@@ -83,21 +78,9 @@ class ThirdParty extends AbstractStandaloneObject implements PrimaryKeysAwareInt
     protected object $object;
 
     /**
-     * @var TranslatorInterface
+     * Splash Sylius Services Locator
      */
-    protected TranslatorInterface $translator;
-
-    /**
-     * Sylius Customers Factory
-     */
-    protected FactoryInterface $factory;
-
-    /**
-     * Sylius Customer Groups Repository
-     *
-     * @var CustomerGroupRepositoryInterface
-     */
-    protected CustomerGroupRepositoryInterface $groups;
+    protected SyliusSplashLocator $locator;
 
     //====================================================================//
     // Service Constructor
@@ -106,27 +89,13 @@ class ThirdParty extends AbstractStandaloneObject implements PrimaryKeysAwareInt
     /**
      * Service Constructor
      */
-    public function __construct(
-        TranslatorInterface $translator,
-        EntityManagerInterface $customerManager,
-        CustomerRepository $customerRepository,
-        FactoryInterface $customerFactory,
-        CustomerGroupRepositoryInterface $customerGroupRepository
-    ) {
-        //====================================================================//
-        // Link to Symfony Translator
-        $this->translator = $translator;
-        //====================================================================//
-        // Link to Doctrine Entity Manager Services
-        $this->entityManager = $customerManager;
+    public function __construct(CustomerRepository $customerRepository, SyliusSplashLocator $locator)
+    {
         //====================================================================//
         // Link to Customers Repository
         $this->repository = $customerRepository;
         //====================================================================//
-        // Link to Customers Factory
-        $this->factory = $customerFactory;
-        //====================================================================//
-        // Link to Customer Groups Repository
-        $this->groups = $customerGroupRepository;
+        // Link to Splash Sylius Services Locator
+        $this->locator = $locator;
     }
 }

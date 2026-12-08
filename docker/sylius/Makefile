@@ -95,7 +95,9 @@ module: 	## Install the Splash module from SPLASH_MODULE + test config files
 		-e "s#http://toolkit.sylius.local/ws/soap#$${SPLASH_WS_HOST:-http://toolkit.sylius.local/ws/soap}#" \
 		config/packages/splash.yaml
 	rm -rf var/cache/*
-	$(CONSOLE) cache:warmup
+	@# Optional warmers skipped: on Sylius 2.3 with APP_DEBUG=0 (CI), Doctrine
+	@# metadata is already loaded by the console, its warmer refuses to run
+	$(CONSOLE) cache:warmup --no-optional-warmers
 	@composer show | grep splash
 
 .PHONY: test

@@ -28,6 +28,7 @@
     "require": {
         "php":                                          "^8.1",
         "splash/php-bundle":                            "^3.2",
+        "splash/scopes":                                "^1.0",
         "sylius/sylius":                                "^1.14|^2.0"
     },
 
