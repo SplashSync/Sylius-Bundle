@@ -165,6 +165,11 @@ class TranslationsManager
         }
         $translations = $product->getTranslations();
         //====================================================================//
+        // No Translation & Empty Value => Nothing to Do, Sylius Falls Back
+        if (!isset($translations[$isoCode]) && ("" === $fieldData)) {
+            return false;
+        }
+        //====================================================================//
         // Add Translation if No Exists
         if (!isset($translations[$isoCode])) {
             $translations[$isoCode] = $this->createTranslation($variant, $locale);
@@ -276,8 +281,14 @@ class TranslationsManager
         $translation = $this->productTranslationFactory->createNew();
         $translation->setLocale($locale->getCode());
         $translation->setTranslatable($variant->getProduct());
-        $translation->setName($variant->getCode());
-        $translation->setSlug(uniqid((string) $variant->getCode()));
+        //====================================================================//
+        // Name & Slug are Required: Copied from Default Language
+        $default = $variant->getProduct()?->getTranslations()[$this->getDefaultLocaleCode()] ?? null;
+        if (!$default instanceof ProductTranslationInterface) {
+            $default = null;
+        }
+        $translation->setName($default?->getName() ?: $variant->getCode());
+        $translation->setSlug($default?->getSlug() ?: uniqid((string) $variant->getCode()));
 
         return $translation;
     }

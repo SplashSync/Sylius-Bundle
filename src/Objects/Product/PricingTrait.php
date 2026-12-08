@@ -16,6 +16,7 @@
 namespace Splash\SyliusSplashPlugin\Objects\Product;
 
 use Splash\Core\Dictionary\SplFields;
+use Splash\Templates\ProductFields;
 
 /**
  * Sylius Product Prices Fields
@@ -27,38 +28,38 @@ trait PricingTrait
      */
     protected function buildPricesFields(): void
     {
-        $groupName = "Pricing";
-
-        //====================================================================//
-        // PRICES INFORMATIONS
-        //====================================================================//
-
+        $channels = $this->locator->getChannelsManager();
         //====================================================================//
         // Walk on All Available Channels
-        foreach ($this->locator->getChannelsManager()->getChannels() as $channel) {
+        foreach ($channels->getChannels() as $channel) {
             //====================================================================//
-            // Generate Identifier Suffix
-            $suffix = $this->locator->getChannelsManager()->getChannelSuffix($channel);
+            // Generate Identifier Suffix (None for Default Channel)
+            $suffix = $channels->getChannelSuffix($channel);
             $currency = (string) $channel->getBaseCurrency()?->getCode();
-
             //====================================================================//
-            // Product Selling Price
-            $this->fieldsFactory()->create(SplFields::PRICE)
-                ->identifier("price".$suffix)
-                ->name("Price (".$channel->getCode().")")
-                ->description("Selling Price Tax excl.(".$channel->getName().")")
-                ->microData("http://schema.org/Product", "price".$suffix)
-                ->group($groupName)
-                ->addOption("Currency", $currency)
-            ;
+            // Product Selling Price: Standard Template on Default Channel
+            if (empty($suffix)) {
+                $this->fieldsFactory()
+                    ->createFromTemplate("price", ProductFields::PRICE)
+                    ->isListed(false)
+                ;
+            } else {
+                $this->fieldsFactory()->create(SplFields::PRICE)
+                    ->identifier("price".$suffix)
+                    ->name("Price (".$channel->getCode().")")
+                    ->description("Selling Price (".$channel->getName().")")
+                    ->microData("http://schema.org/Product", "price".$suffix)
+                    ->group("Pricing")
+                ;
+            }
+            $this->fieldsFactory()->addOption("Currency", $currency);
             //====================================================================//
-            // WholeSale Price
+            // Original Price: Sylius Strikethrough Price, No Standard Template
             $this->fieldsFactory()->create(SplFields::PRICE)
                 ->identifier("originalPrice".$suffix)
-                ->name("Wholesale Price (".$channel->getCode().")")
-                ->description("Wholesale Price Tax excl.(".$channel->getName().")")
-                ->group($groupName)
-                ->microData("http://schema.org/Product", "wholesalePrice".$suffix)
+                ->name("Original Price (".$channel->getCode().")")
+                ->description("Original Price, before Catalog Promotions (".$channel->getName().")")
+                ->group("Pricing")
                 ->addOption("Currency", $currency)
             ;
         }
@@ -94,7 +95,7 @@ trait PricingTrait
                 continue;
             }
             //====================================================================//
-            // Read Price or Wholesale Price
+            // Read Price or Original Price
             $this->out[$fieldName] = $this->locator->getProductPricingManager()
                 ->getChannelPrice($this->object, $channel, $original)
             ;
@@ -142,7 +143,7 @@ trait PricingTrait
                     break;
                 case 'originalPrice'.$suffix:
                     //====================================================================//
-                    // Write Wholesale Price
+                    // Write Original Price
                     $updated = $this->locator->getProductPricingManager()
                         ->setChannelPrice($this->object, $channel, true, $fieldData)
                     ;

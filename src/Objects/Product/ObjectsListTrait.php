@@ -39,8 +39,6 @@ trait ObjectsListTrait
             'id' => $variant->getId(),
             'code' => $variant->getCode(),
             'enabled' => $product ? $product->isEnabled() : false,
-            'email' => $variant->getName(),
-            'phoneNumber' => $variant->getName(),
             'onHand' => $variant->getOnHand(),
         );
     }

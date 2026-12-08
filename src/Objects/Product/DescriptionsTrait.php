@@ -15,7 +15,7 @@
 
 namespace Splash\SyliusSplashPlugin\Objects\Product;
 
-use Splash\Core\Dictionary\SplFields;
+use Splash\Templates\ProductFields;
 
 /**
  * Sylius Product Descriptions Fields
@@ -34,70 +34,51 @@ trait DescriptionsTrait
      */
     public function buildDescriptionsFields(): void
     {
-        $groupName = "Descriptions";
         $this->fieldsFactory()->setDefaultLanguage(
             $this->locator->getProductTranslationsManager()->getDefaultLocaleCode()
         );
 
-        //====================================================================//
-        // Walk on All Available Languages
         foreach ($this->locator->getProductTranslationsManager()->getLocales() as $locale) {
             //====================================================================//
-            // Name without Options
-            $this->fieldsFactory()->create(SplFields::VARCHAR)
-                ->identifier("name")
-                ->name("Product Name without Options")
-                ->group($groupName)
-                ->microData("http://schema.org/Product", "alternateName")
+            // Product Name without Options: Required in Default Language Only
+            $this->fieldsFactory()
+                ->createFromTemplate("name", ProductFields::ALTERNATE_NAME)
                 ->setMultilang($locale->getCode())
-                ->isRequired()
+                ->isRequired($this->locator->getProductTranslationsManager()->isDefaultLocale($locale))
             ;
             //====================================================================//
-            // Name with Options
-            $this->fieldsFactory()->create(SplFields::VARCHAR)
-                ->identifier("fullName")
-                ->name("Product Name with Options")
-                ->group($groupName)
-                ->microData("http://schema.org/Product", "name")
+            // Product Name with Options
+            $this->fieldsFactory()
+                ->createFromTemplate("fullName", ProductFields::NAME)
                 ->setMultilang($locale->getCode())
+                ->isRequired(false)
+                ->isListed(false)
                 ->isReadOnly()
             ;
             //====================================================================//
-            // Slug
-            $this->fieldsFactory()->create(SplFields::VARCHAR)
-                ->identifier("slug")
-                ->name("Slug (Url)")
-                ->group($groupName)
-                ->microData("http://schema.org/Product", "urlRewrite")
+            // Slug (Url)
+            $this->fieldsFactory()
+                ->createFromTemplate("slug", ProductFields::URL_REWRITE)
                 ->setMultilang($locale->getCode())
                 ->association("name")
                 ->isIndexed()
             ;
             //====================================================================//
             // Long Description
-            $this->fieldsFactory()->create(SplFields::TEXT)
-                ->identifier("description")
-                ->name("Description")
-                ->group($groupName)
-                ->microData("http://schema.org/Article", "articleBody")
+            $this->fieldsFactory()
+                ->createFromTemplate("description", ProductFields::LONG_DESCRIPTION)
                 ->setMultilang($locale->getCode())
             ;
             //====================================================================//
             // Short Description
-            $this->fieldsFactory()->create(SplFields::VARCHAR)
-                ->identifier("shortDescription")
-                ->name("Short Description")
-                ->group($groupName)
-                ->microData("http://schema.org/Product", "description")
+            $this->fieldsFactory()
+                ->createFromTemplate("shortDescription", ProductFields::SHORT_DESCRIPTION)
                 ->setMultilang($locale->getCode())
             ;
             //====================================================================//
             // Meta Description
-            $this->fieldsFactory()->create(SplFields::VARCHAR)
-                ->identifier("metaDescription")
-                ->name("Meta Description")
-                ->group($groupName)
-                ->microData("http://schema.org/Article", "headline")
+            $this->fieldsFactory()
+                ->createFromTemplate("metaDescription", ProductFields::META_DESCRIPTION)
                 ->setMultilang($locale->getCode())
             ;
         }
