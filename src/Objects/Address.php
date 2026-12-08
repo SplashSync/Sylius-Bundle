@@ -21,6 +21,7 @@ use Splash\Bundle\Models\AbstractStandaloneObject;
 use Splash\Core\Models\Objects\GenericFieldsTrait;
 use Splash\Core\Models\Objects\IntelParserTrait;
 use Splash\Core\Models\Objects\SimpleFieldsTrait;
+use Splash\SyliusSplashPlugin\Services\SyliusSplashLocator;
 use Sylius\Bundle\CoreBundle\Doctrine\ORM\AddressRepository;
 use Sylius\Bundle\CoreBundle\Doctrine\ORM\CustomerRepository;
 use Sylius\Component\Core\Model\AddressInterface;
@@ -44,6 +45,7 @@ class Address extends AbstractStandaloneObject
     use Address\CrudTrait;
     use Address\ObjectsListTrait;
     use Address\CoreTrait;
+    use Address\PostalTrait;
 
     //====================================================================//
     // Object Definition Parameters
@@ -88,6 +90,11 @@ class Address extends AbstractStandaloneObject
      */
     protected FactoryInterface $factory;
 
+    /**
+     * Splash Sylius Services Locator
+     */
+    protected SyliusSplashLocator $locator;
+
     //====================================================================//
     // Service Constructor
     //====================================================================//
@@ -99,7 +106,8 @@ class Address extends AbstractStandaloneObject
         EntityManagerInterface $addressManager,
         AddressRepository $addressRepository,
         FactoryInterface $addressFactory,
-        CustomerRepository $customerRepository
+        CustomerRepository $customerRepository,
+        SyliusSplashLocator $locator
     ) {
         //====================================================================//
         // Link to Doctrine Entity Manager Services
@@ -113,5 +121,8 @@ class Address extends AbstractStandaloneObject
         //====================================================================//
         // Link to Customer Repository
         $this->customers = $customerRepository;
+        //====================================================================//
+        // Link to Splash Sylius Services Locator
+        $this->locator = $locator;
     }
 }
