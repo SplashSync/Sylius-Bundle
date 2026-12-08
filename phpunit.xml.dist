@@ -17,8 +17,12 @@
 
     <testsuites>
         <testsuite name="All">
+            <directory>vendor/splash/sylius-splash-plugin/tests</directory>
             <directory>vendor/splash/validator/phpunit</directory>
             <directory>vendor/splash/php-bundle/phpunit/*</directory>
+        </testsuite>
+        <testsuite name="Local">
+            <directory>vendor/splash/sylius-splash-plugin/tests</directory>
         </testsuite>
         <testsuite name="Validator">
             <directory>vendor/splash/validator/phpunit</directory>

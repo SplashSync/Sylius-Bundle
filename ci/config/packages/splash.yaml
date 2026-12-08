@@ -12,4 +12,4 @@ splash:
             key:            ThisIsSyliusWsEncryptionKey
             host:           http://toolkit.sylius.local/ws/soap
     test:
-        VAT:                0.0
+        VAT:                20.0

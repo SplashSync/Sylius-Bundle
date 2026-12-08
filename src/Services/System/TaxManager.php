@@ -18,6 +18,7 @@ namespace Splash\SyliusSplashPlugin\Services\System;
 use Exception;
 use Splash\Core\Client\Splash;
 use Sylius\Component\Core\Model\AdjustmentInterface;
+use Sylius\Component\Core\Model\ChannelInterface;
 use Sylius\Component\Core\Model\OrderItemInterface;
 use Sylius\Component\Core\Model\ProductVariantInterface as Variant;
 use Sylius\Component\Resource\Repository\RepositoryInterface;
@@ -65,6 +66,23 @@ class TaxManager
     }
 
     /**
+     * Get Variant Tax Rate for a Channel
+     *
+     * Resolved in the channel default tax zone (default channel if none given).
+     *
+     * @throws Exception
+     */
+    public function getChannelTaxRate(Variant $variant, ?ChannelInterface $channel = null): ?TaxRateInterface
+    {
+        $zone = ($channel ?? $this->channels->getDefaultChannel())->getDefaultTaxZone();
+
+        return $zone
+            ? $this->rateResolver->resolve($variant, array("zone" => $zone))
+            : $this->rateResolver->resolve($variant)
+        ;
+    }
+
+    /**
      * Get Product Closest Tax Rate for Default Channel
      *
      * @throws Exception
@@ -73,7 +91,7 @@ class TaxManager
     {
         //====================================================================//
         // Get Current Tax Rate
-        $current = $this->rateResolver->resolve($variant);
+        $current = $this->getChannelTaxRate($variant);
         //====================================================================//
         // Current Tax Rate is Similar
         if ($current && (abs($newRate - $current->getAmountAsPercentage()) < 1E-3)) {

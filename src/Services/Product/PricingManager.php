@@ -17,13 +17,14 @@ namespace Splash\SyliusSplashPlugin\Services\Product;
 
 use Doctrine\ORM\EntityManagerInterface as Manager;
 use Exception;
+use Splash\Core\Client\Splash;
 use Splash\SyliusSplashPlugin\Helpers\PriceBuilder;
+use Splash\SyliusSplashPlugin\Services\System\ChannelsManager;
 use Splash\SyliusSplashPlugin\Services\System\TaxManager;
 use Sylius\Component\Core\Model\ChannelInterface as Channel;
 use Sylius\Component\Core\Model\ChannelPricingInterface as ChannelPricing;
 use Sylius\Component\Core\Model\ProductVariantInterface as Variant;
 use Sylius\Component\Taxation\Model\TaxRateInterface;
-use Sylius\Component\Taxation\Resolver\TaxRateResolverInterface;
 use Sylius\Resource\Factory\FactoryInterface;
 
 /**
@@ -43,21 +44,25 @@ class PricingManager
     public function __construct(
         private readonly Manager $channelPricingManager,
         private readonly FactoryInterface $channelPricingFactory,
-        private readonly TaxRateResolverInterface $rateResolver,
         private readonly TaxManager $taxManager,
+        private readonly ChannelsManager $channels,
     ) {
     }
 
     /**
-     * Get Product Default Tax Rate for Channel
+     * Get Product Tax Rate for Default Channel
+     *
+     * @throws Exception
      */
     public function getDefaultRate(Variant $variant): ?TaxRateInterface
     {
-        return $this->rateResolver->resolve($variant);
+        return $this->taxManager->getChannelTaxRate($variant);
     }
 
     /**
      * Get Product Price on a Channel
+     *
+     * @throws Exception
      *
      * @return null|array<string, null|scalar>
      */
@@ -79,12 +84,18 @@ class PricingManager
         return PriceBuilder::toPrice(
             (int) $price,
             $currency ? (string) $currency->getCode() : "",
-            $this->getDefaultRate($variant),
+            $this->taxManager->getChannelTaxRate($variant, $channel),
         );
     }
 
     /**
      * Update Variant Channel Price
+     *
+     * Only the default channel selling price updates the variant tax category.
+     * Other channels prices & original prices are stored with the rate
+     * resolved in their channel tax zone (tax included or excluded).
+     * In CI/CD mode, every price updates the tax category (validator tests
+     * write each price field alone, VAT included).
      *
      * @throws Exception
      *
@@ -110,8 +121,11 @@ class PricingManager
             $this->updated = true;
         }
         //====================================================================//
-        // Update Tax Category
-        $taxRate = $this->updateTaxCategory($variant, $fieldData);
+        // Tax Rate: Tax Category only Updated by Default Channel Price
+        $taxRate = $this->isTaxCategoryWriter($channel, $original)
+            ? $this->updateTaxCategory($variant, $fieldData)
+            : $this->taxManager->getChannelTaxRate($variant, $channel)
+        ;
         //====================================================================//
         // Init Channel Price
         $newPrice = ($taxRate && $taxRate->isIncludedInPrice())
@@ -134,6 +148,20 @@ class PricingManager
         ;
 
         return true;
+    }
+
+    /**
+     * Check if a Price Field Updates the Variant Tax Category
+     *
+     * @throws Exception
+     */
+    private function isTaxCategoryWriter(Channel $channel, bool $original): bool
+    {
+        if (Splash::isCiCdMode()) {
+            return true;
+        }
+
+        return !$original && $this->channels->isDefaultChannel($channel);
     }
 
     /**
