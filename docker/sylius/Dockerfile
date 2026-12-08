@@ -71,6 +71,10 @@ RUN composer config --global --no-plugins allow-plugins.symfony/flex true \
 # Sylius Standard: skeleton + core pinned on the SAME minor version
 #   - without the pin, sylius-standard 2.2 resolves sylius/sylius 2.3 (broken)
 #   - sylius-standard 2.2 still declares FOSRestBundle, not installed anymore
+#   - Sylius 2.3: the console instantiates sylius:fixtures:list at startup,
+#     which loads Doctrine metadata, so with APP_DEBUG=0 the optional
+#     DoctrineMetadataCacheWarmer refuses to run (cache:clear fails).
+#     Composer scripts run in debug, test caches skip optional warmers.
 WORKDIR /
 RUN rm -rf /var/www/html \
  && composer create-project sylius/sylius-standard /var/www/html "~${SYLIUS_VERSION}.0" \
@@ -82,7 +86,8 @@ RUN rm -rf /var/www/html \
         sed -i '/FOSRestBundle/d' config/bundles.php && rm -f config/packages/fos_rest.yaml; \
     fi \
  && mkdir -p var/db \
- && composer run-script post-install-cmd --no-interaction \
+ && APP_DEBUG=1 composer run-script post-install-cmd --no-interaction \
+ && rm -rf var/cache/* \
  && composer clear-cache
 WORKDIR /var/www/html
 
@@ -117,7 +122,7 @@ RUN if [ "${WITH_ASSETS}" = "1" ]; then \
 
 ################################################################################
 # Warm up caches & permissions
-RUN bin/console cache:warmup --env=test \
+RUN bin/console cache:warmup --env=test --no-optional-warmers \
  && APP_DEBUG=1 bin/console cache:warmup --env=dev \
  && mkdir -p public/media \
  && chmod -R 777 var public/media

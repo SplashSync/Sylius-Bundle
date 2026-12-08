@@ -1,0 +1,42 @@
+################################################################################
+#
+#  This file is part of SplashSync Project.
+#
+#  Copyright (C) Splash Sync <www.splashsync.com>
+#
+#  This program is distributed in the hope that it will be useful,
+#  but WITHOUT ANY WARRANTY; without even the implied warranty of
+#  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+#
+#  For the full copyright and license information, please view the LICENSE
+#  file that was distributed with this source code.
+#
+#  @author Bernard Paquier <contact@splashsync.com>
+#
+################################################################################
+
+################################################################################
+# Sylius Latest (currently 2.3) — PHP 8.4
+#
+# Stable url for daily work: latest.sylius.local.
+# When a new Sylius minor is out, bump SYLIUS_VERSION & image tag.
+################################################################################
+
+services:
+
+    sylius-latest:
+        extends:
+            file:               sylius/service.yml
+            service:            sylius
+        image:                  registry.gitlab.com/splashsync/sylius-bundle:sylius-2.3
+        build:
+            args:
+                SYLIUS_VERSION: "2.3"
+                PHP_VERSION:    "8.4"
+        container_name:         latest.sylius.local
+        environment:
+            SPLASH_WS_ID:       ThisIsSyliusLatestKey
+        networks:
+            default:
+                ipv4_address:   172.122.0.99
+                aliases:        [ latest.sylius.local ]

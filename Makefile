@@ -24,8 +24,8 @@ COMMAND ?= make help
 COLOR_CYAN := $(shell tput setaf 6)
 COLOR_RESET := $(shell tput sgr0)
 
-# Sylius All-In-One services (2.x ones need: docker compose --profile sylius2)
-SYLIUS_SERVICES := sylius-1.14 sylius-2.0 sylius-2.2
+# Sylius All-In-One services (all started by: docker compose up -d)
+SYLIUS_SERVICES := sylius-1.14 sylius-2.0 sylius-2.2 sylius-latest
 
 # Register Sylius containers as Symfony Containers
 SF_CONTAINERS += $(SYLIUS_SERVICES)
@@ -40,18 +40,18 @@ SF_CONTAINERS += $(SYLIUS_SERVICES)
 .PHONY: docker
 docker: 	## Build all Sylius images and push them to the GitLab registry
 	@echo "$(COLOR_CYAN) >> Needs a prior: docker login registry.gitlab.com $(COLOR_RESET)"
-	docker compose --profile sylius2 build $(SYLIUS_SERVICES)
-	docker compose --profile sylius2 push $(SYLIUS_SERVICES)
+	docker compose build $(SYLIUS_SERVICES)
+	docker compose push $(SYLIUS_SERVICES)
 
 .PHONY: docker-build
 docker-build: 	## Build all Sylius images locally (in parallel)
-	docker compose --profile sylius2 build $(SYLIUS_SERVICES)
+	docker compose build $(SYLIUS_SERVICES)
 
 ### ——————————————————————————————————————————————————————————————————
 ### —— Run a command in all running Sylius containers
 ### ——————————————————————————————————————————————————————————————————
 
-RUNNING_SYLIUS = $(filter $(SYLIUS_SERVICES),$(shell docker compose --profile sylius2 ps --services --status running))
+RUNNING_SYLIUS = $(filter $(SYLIUS_SERVICES),$(shell docker compose ps --services --status running))
 
 .PHONY: all
 all: 		## Execute COMMAND in all running Sylius containers, one by one
@@ -79,7 +79,7 @@ test: 		## Run the Splash test suite in all running Sylius containers, in parall
 ### ——————————————————————————————————————————————————————————————————
 
 # Toolkit connection used as reference (docker/toolkit/splash.yaml)
-#   Sylius 2.2 by default, needs: docker compose --profile sylius2 up -d
+#   Sylius 2.2 by default, needs: docker compose up -d
 #   Other version: make manifest MANIFEST_WS=ThisIsSylius114Key
 MANIFEST_WS ?= ThisIsSylius22Key
 MANIFEST_FILES := splash.yml splash.json swagger.json

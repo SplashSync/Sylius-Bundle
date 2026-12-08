@@ -23,13 +23,16 @@
 # (docker/sylius/Dockerfile): Sylius installed, SQLite database with fixtures
 # copied in RAM on each start, admin assets compiled. Same images in CI/CD.
 #
-#   - Sylius 1.14        : always started (LTS, bridge with Gen 2)
-#   - Sylius 2.0 & 2.2   : profile "sylius2" (docker compose --profile sylius2 up -d)
+# All supported Sylius versions are started together (docker compose up -d):
+#   - Sylius 1.14        : LTS, bridge with Gen 2
+#   - Sylius 2.0 & 2.2   : Gen 3 supported versions
+#   - Sylius Latest      : currently 2.3, stable url for daily work
 #
 # Inside a container: `make` lists the available commands (db, module, test...).
 #
 # Hosts to add to /etc/hosts (make docker-ips):
 #
+#   172.122.0.99    latest.sylius.local
 #   172.122.0.114   v1-14.sylius.local
 #   172.122.0.200   v2-0.sylius.local
 #   172.122.0.202   v2-2.sylius.local
@@ -43,6 +46,7 @@ include:
     - ./docker/sylius-1.14.yml
     - ./docker/sylius-2.0.yml
     - ./docker/sylius-2.2.yml
+    - ./docker/sylius-latest.yml
     - ./docker/toolkit.yml
 
 ################################################################################

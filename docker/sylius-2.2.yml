@@ -31,7 +31,6 @@ services:
                 SYLIUS_VERSION: "2.2"
                 PHP_VERSION:    "8.4"
         container_name:         v2-2.sylius.local
-        profiles:               [ "sylius2" ]
         environment:
             SPLASH_WS_ID:       ThisIsSylius22Key
         networks:

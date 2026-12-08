@@ -69,3 +69,18 @@ splash:
                 WsEncryptionKey:    ThisTokenIsNotSoSecretChangeIt
                 WsHost:             http://v2-2.sylius.local
                 WsPath:             /ws/splash
+
+        ########################################################################
+        # Sylius Latest (currently 2.3) — local dev
+        sylius-latest:
+            id:                 ThisIsSyliusLatestKey
+            key:                ThisTokenIsNotSoSecretChangeIt
+            name:               Sylius Latest
+            host:               false
+            connector:          soap
+            config:
+                Extended:           true
+                WsIdentifier:       ThisIsSyliusLatestKey
+                WsEncryptionKey:    ThisTokenIsNotSoSecretChangeIt
+                WsHost:             http://latest.sylius.local
+                WsPath:             /ws/splash
