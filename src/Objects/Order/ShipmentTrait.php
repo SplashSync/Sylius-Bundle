@@ -16,6 +16,7 @@
 namespace Splash\SyliusSplashPlugin\Objects\Order;
 
 use Splash\Core\Dictionary\SplFields;
+use Splash\Templates\Accounting\AccountingTrackingFields;
 use Sylius\Component\Core\Model\ShipmentInterface;
 
 /**
@@ -37,19 +38,15 @@ trait ShipmentTrait
         }
         //====================================================================//
         // First Shipment - Tracking Number
-        $this->fieldsFactory()->create(SplFields::VARCHAR)
-            ->identifier("tracking_number")
-            ->name("Tracking Number")
+        $this->fieldsFactory()
+            ->createFromTemplate("tracking_number", AccountingTrackingFields::TRACKING_NUMBER)
             ->description("[First Shipment] Tracking Number")
-            ->microData("http://schema.org/ParcelDelivery", "trackingNumber")
         ;
         //====================================================================//
         // First Shipment - Carrier Code
-        $this->fieldsFactory()->create(SplFields::VARCHAR)
-            ->identifier("carrier_code")
-            ->name("Code")
-            ->description("[Shipment] Code")
-            ->microData("http://schema.org/ParcelDelivery", "identifier")
+        $this->fieldsFactory()
+            ->createFromTemplate("carrier_code", AccountingTrackingFields::SHIPPING_METHOD)
+            ->description("[First Shipment] Shipping Method Code")
             ->isReadOnly()
         ;
         //====================================================================//

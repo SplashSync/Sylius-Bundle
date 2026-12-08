@@ -45,8 +45,9 @@ trait ObjectsListTrait
         $orx = $queryBuilder->expr()->orX();
         $orx->add($queryBuilder->expr()->like('c.createdAt', ":textFilter"));
         $orx->add($queryBuilder->expr()->like('c.checkoutCompletedAt', ":textFilter"));
-        $orx->add($queryBuilder->expr()->eq('c.number', $filter));
+        $orx->add($queryBuilder->expr()->eq('c.number', ":rawFilter"));
         $queryBuilder->andWhere($orx);
+        $queryBuilder->setParameter('rawFilter', $filter);
         $queryBuilder->setParameter('textFilter', "%".$filter."%");
     }
 
@@ -66,6 +67,8 @@ trait ObjectsListTrait
             'id' => $order->getId(),
             'number' => $order->getNumber(),
             'checkoutCompletedAt' => $orderDateStr,
+            'email' => $order->getCustomer()?->getEmail(),
+            'company' => $order->getShippingAddress()?->getCompany(),
         );
     }
 }

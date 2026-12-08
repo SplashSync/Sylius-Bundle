@@ -16,6 +16,7 @@
 namespace Splash\SyliusSplashPlugin\Services\Address;
 
 use Doctrine\ORM\EntityRepository;
+use Sylius\Component\Addressing\Model\AddressInterface;
 use Sylius\Component\Addressing\Model\ProvinceInterface;
 
 /**
@@ -60,5 +61,29 @@ class ProvincesManager
         }
 
         return $this->names[$provinceCode];
+    }
+
+    /**
+     * Get Address Region Name
+     *
+     * Free province name, or name of the selected Sylius province.
+     */
+    public function getAddressRegionName(AddressInterface $address): ?string
+    {
+        return $address->getProvinceName() ?: $this->getName($address->getProvinceCode());
+    }
+
+    /**
+     * Get Address Region Code: Sylius Code without Country Prefix (US-CA => CA)
+     */
+    public function getAddressRegionCode(AddressInterface $address): string
+    {
+        $provinceCode = (string) $address->getProvinceCode();
+        $prefix = $address->getCountryCode() ? $address->getCountryCode()."-" : "";
+        if ($prefix && str_starts_with($provinceCode, $prefix)) {
+            return substr($provinceCode, strlen($prefix));
+        }
+
+        return $provinceCode;
     }
 }

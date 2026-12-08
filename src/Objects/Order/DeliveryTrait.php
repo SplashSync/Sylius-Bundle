@@ -16,6 +16,7 @@
 namespace Splash\SyliusSplashPlugin\Objects\Order;
 
 use Splash\Core\Dictionary\SplFields;
+use Splash\Templates\Accounting\AccountingAddressFields;
 use Sylius\Component\Core\Model\AddressInterface;
 
 /**
@@ -29,84 +30,53 @@ trait DeliveryTrait
     private ?AddressInterface $shippingAddress;
 
     /**
-     * Build Fields using FieldFactory
+     * Order Delivery Address Fields Templates (Read Only)
      *
-     * @return void
+     * Splash Order Shop scope: the order address is the delivery address,
+     * same microdata as Gen 2 (PostalAddress / Organization / Person).
+     *
+     * @var array<string, class-string>
+     */
+    private static array $deliveryTemplates = array(
+        "company" => AccountingAddressFields::ADDRESS_COMPANY,
+        "firstname" => AccountingAddressFields::ADDRESS_FIRSTNAME,
+        "lastname" => AccountingAddressFields::ADDRESS_LASTNAME,
+        "phoneNumber" => AccountingAddressFields::ADDRESS_PHONE,
+        "street" => AccountingAddressFields::ADDRESS_STREET,
+        "postcode" => AccountingAddressFields::ADDRESS_POSTAL_CODE,
+        "city" => AccountingAddressFields::ADDRESS_CITY,
+        "provinceName" => AccountingAddressFields::ADDRESS_REGION_NAME,
+        "provinceCode" => AccountingAddressFields::ADDRESS_REGION,
+        "countrycode" => AccountingAddressFields::ADDRESS_COUNTRY,
+        "shipping_note" => AccountingAddressFields::ADDRESS_DESCRIPTION,
+    );
+
+    /**
+     * Build Fields using FieldFactory
      */
     protected function buildDeliveryAddressFields(): void
     {
-        $groupName = "Delivery";
-
         //====================================================================//
-        // Company
-        $this->fieldsFactory()->create(SplFields::VARCHAR)
-            ->identifier("company")
-            ->name("[D] Company")
-            ->microData("http://schema.org/Organization", "legalName")
-            ->group($groupName)
-            ->isReadOnly()
-        ;
+        // Delivery Address Fields from Templates
+        foreach (self::$deliveryTemplates as $fieldId => $template) {
+            $this->fieldsFactory()
+                ->createFromTemplate($fieldId, $template)
+                ->group("Delivery")
+                ->isReadOnly()
+            ;
+            //====================================================================//
+            // Delivery Company is Optional (Template is Required)
+            if ("company" === $fieldId) {
+                $this->fieldsFactory()->isRequired(false);
+            }
+        }
         //====================================================================//
-        // Contact Full Name
+        // Contact Full Name (No Template with Gen 2 Microdata)
         $this->fieldsFactory()->create(SplFields::VARCHAR)
             ->identifier("fullName")
             ->name("[D] Contact Name")
             ->microData("http://schema.org/PostalAddress", "alternateName")
-            ->group($groupName)
-            ->isReadOnly()
-        ;
-        //====================================================================//
-        // Address
-        $this->fieldsFactory()->create(SplFields::VARCHAR)
-            ->identifier("street")
-            ->name("[D] Street Address")
-            ->microData("http://schema.org/PostalAddress", "streetAddress")
-            ->group($groupName)
-            ->isReadOnly()
-        ;
-        //====================================================================//
-        // Zip Code
-        $this->fieldsFactory()->create(SplFields::VARCHAR)
-            ->identifier("postcode")
-            ->name("[D] Postal Code")
-            ->microData("http://schema.org/PostalAddress", "postalCode")
-            ->group($groupName)
-            ->isReadOnly()
-        ;
-        //====================================================================//
-        // City Name
-        $this->fieldsFactory()->create(SplFields::VARCHAR)
-            ->identifier("city")
-            ->name("[D] City")
-            ->microData("http://schema.org/PostalAddress", "addressLocality")
-            ->group($groupName)
-            ->isReadOnly()
-        ;
-        //====================================================================//
-        // State Name
-        $this->fieldsFactory()->create(SplFields::VARCHAR)
-            ->identifier("provinceName")
-            ->name("[D] State")
-            ->group($groupName)
-            ->isReadOnly()
-        ;
-        //====================================================================//
-        // Country ISO Code
-        $this->fieldsFactory()->create(SplFields::COUNTRY)
-            ->identifier("countrycode")
-            ->name("[D] Country")
-            ->microData("http://schema.org/PostalAddress", "addressCountry")
-            ->group($groupName)
-            ->isReadOnly()
-        ;
-        //====================================================================//
-        // Other
-        $this->fieldsFactory()->create(SplFields::VARCHAR)
-            ->identifier("shipping_note")
-            ->name("[D] Other")
-            ->description("Other: Remarks, Relay Point Code, more...")
-            ->microData("http://schema.org/PostalAddress", "description")
-            ->group($groupName)
+            ->group("Delivery")
             ->isReadOnly()
         ;
     }
@@ -123,7 +93,24 @@ trait DeliveryTrait
     {
         //====================================================================//
         // Custom Customer Address Fields
+        $provinces = $this->locator->getAddressProvincesManager();
         switch ($fieldName) {
+            case 'provinceName':
+                $this->shippingAddress = $this->object->getShippingAddress();
+                $this->out[$fieldName] = $this->shippingAddress
+                    ? $provinces->getAddressRegionName($this->shippingAddress)
+                    : null
+                ;
+
+                break;
+            case 'provinceCode':
+                $this->shippingAddress = $this->object->getShippingAddress();
+                $this->out[$fieldName] = $this->shippingAddress
+                    ? $provinces->getAddressRegionCode($this->shippingAddress)
+                    : null
+                ;
+
+                break;
             case 'fullName':
                 $this->shippingAddress = $this->object->getShippingAddress();
                 if ($this->shippingAddress) {
@@ -189,10 +176,12 @@ trait DeliveryTrait
         // Generic Customer Address Fields
         switch ($fieldName) {
             case 'company':
+            case 'firstname':
+            case 'lastname':
+            case 'phoneNumber':
             case 'street':
             case 'postcode':
             case 'city':
-            case 'provinceName':
             case 'countrycode':
                 $this->shippingAddress = $this->object->getShippingAddress();
                 if ($this->shippingAddress) {

@@ -20,6 +20,7 @@ use Splash\Core\Dictionary\SplFields;
 use Splash\Core\Helpers\ListsHelper;
 use Splash\Core\Helpers\ObjectsHelper;
 use Splash\SyliusSplashPlugin\Helpers\PriceBuilder;
+use Splash\Templates\Accounting\AccountingItemsFields;
 use Sylius\Component\Core\Model\AdjustmentInterface;
 use Sylius\Component\Core\Model\OrderInterface;
 use Sylius\Component\Core\Model\OrderItemInterface;
@@ -33,89 +34,43 @@ use Sylius\Component\Product\Model\ProductTranslationInterface;
 trait ItemsTrait
 {
     /**
+     * Order Items Fields Templates
+     *
+     * @var array<string, class-string>
+     */
+    private static array $itemsTemplates = array(
+        "sku" => AccountingItemsFields::ITEM_PRODUCT_SKU,
+        "name" => AccountingItemsFields::ITEM_DESCRIPTION,
+        "productId" => AccountingItemsFields::ITEM_PRODUCT_ID,
+        "qty" => AccountingItemsFields::ITEM_QUANTITY,
+        "price" => AccountingItemsFields::ITEM_UNIT_PRICE,
+        "taxName" => AccountingItemsFields::ITEM_VAT_CODE,
+        "discount" => AccountingItemsFields::ITEM_DISCOUNT,
+    );
+
+    /**
      * Build Fields using FieldFactory
      */
     protected function buildItemsFields(): void
     {
         //====================================================================//
-        // Order Line Product SKU
-        $this->fieldsFactory()->create(SplFields::VARCHAR)
-            ->identifier("sku")
-            ->InList("items")
-            ->name("All Items Sku")
-            ->description("Sku of all items, including adjustments")
-            ->microData("http://schema.org/Product", "sku")
-            ->group("Products")
-            ->isReadOnly()
-        ;
+        // Order Items from Templates
+        foreach (self::$itemsTemplates as $fieldId => $template) {
+            $this->fieldsFactory()
+                ->createFromTemplate($fieldId, $template)
+                ->inList("items")
+                ->group("Products")
+                ->isReadOnly()
+            ;
+        }
         //====================================================================//
-        // Order Line Product SKU
+        // Product Sku, without Adjustments (No Template)
         $this->fieldsFactory()->create(SplFields::VARCHAR)
             ->identifier("alternateSku")
             ->InList("items")
             ->name("Product Sku")
             ->description("Sku of all products, without adjustments")
             ->microData("http://schema.org/Product", "alternateName")
-            ->group("Products")
-            ->isReadOnly()
-        ;
-        //====================================================================//
-        // Order Line Description
-        $this->fieldsFactory()->create(SplFields::VARCHAR)
-            ->identifier("name")
-            ->inList("items")
-            ->name("Description")
-            ->microData("http://schema.org/partOfInvoice", "description")
-            ->group("Products")
-            ->isReadOnly()
-        ;
-        //====================================================================//
-        // Order Line Product Identifier
-        $this->fieldsFactory()->create((string) ObjectsHelper::encode("Product", SplFields::ID))
-            ->identifier("productId")
-            ->inList("items")
-            ->name("Product ID")
-            ->microData("http://schema.org/Product", "productID")
-            ->group("Products")
-            ->isReadOnly()
-        ;
-        //====================================================================//
-        // Order Line Quantity
-        $this->fieldsFactory()->create(SplFields::INT)
-            ->identifier("qty")
-            ->inList("items")
-            ->name("Quantity")
-            ->microData("http://schema.org/QuantitativeValue", "value")
-            ->group("Products")
-            ->isReadOnly()
-        ;
-        //====================================================================//
-        // Order Line Unit Price
-        $this->fieldsFactory()->create(SplFields::PRICE)
-            ->identifier("price")
-            ->inList("items")
-            ->name("Unit Price")
-            ->microData("http://schema.org/PriceSpecification", "price")
-            ->group("Products")
-            ->isReadOnly()
-        ;
-        //====================================================================//
-        // Order Line Tax Name
-        $this->fieldsFactory()->create(SplFields::VARCHAR)
-            ->identifier("taxName")
-            ->inList("items")
-            ->name("Tax Name")
-            ->microData("http://schema.org/PriceSpecification", "valueAddedTaxName")
-            ->group("Products")
-            ->isReadOnly()
-        ;
-        //====================================================================//
-        // Order Line Discount
-        $this->fieldsFactory()->create(SplFields::DOUBLE)
-            ->identifier("discount")
-            ->inList("items")
-            ->name("Discount (%)")
-            ->microData("http://schema.org/Order", "discount")
             ->group("Products")
             ->isReadOnly()
         ;

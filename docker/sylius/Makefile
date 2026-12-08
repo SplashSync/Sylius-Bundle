@@ -98,6 +98,8 @@ module: 	## Install the Splash module from SPLASH_MODULE + test config files
 	@# Optional warmers skipped: on Sylius 2.3 with APP_DEBUG=0 (CI), Doctrine
 	@# metadata is already loaded by the console, its warmer refuses to run
 	$(CONSOLE) cache:warmup --no-optional-warmers
+	@# Bundles public assets (Splash module logo shown by the toolkit)
+	$(CONSOLE) assets:install public
 	@composer show | grep splash
 
 .PHONY: test

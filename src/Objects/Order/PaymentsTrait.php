@@ -18,6 +18,7 @@ namespace Splash\SyliusSplashPlugin\Objects\Order;
 use Splash\Core\Dictionary\SplFields;
 use Splash\Core\Helpers\DatesHelper;
 use Splash\Core\Helpers\ListsHelper;
+use Splash\Templates\Accounting\AccountingPaymentsFields;
 use Sylius\Component\Payment\Model\PaymentInterface;
 
 /**
@@ -61,57 +62,37 @@ trait PaymentsTrait
     );
 
     /**
+     * Order Payments Fields Templates
+     *
+     * @var array<string, class-string>
+     */
+    private static array $paymentsTemplates = array(
+        "createdAt" => AccountingPaymentsFields::PAYMENT_DATE,
+        "id" => AccountingPaymentsFields::PAYMENT_NUMBER,
+        "method" => AccountingPaymentsFields::PAYMENT_MODE,
+        "amount" => AccountingPaymentsFields::PAYMENT_AMOUNT,
+    );
+
+    /**
      * Build Fields using FieldFactory
      */
     protected function buildPaymentsFields(): void
     {
         //====================================================================//
-        // Payment Line Date
-        $this->fieldsFactory()->create(SplFields::DATE)
-            ->identifier("createdAt")
-            ->inList("payments")
-            ->name("Date")
-            ->description("Payment Date")
-            ->microData("http://schema.org/PaymentChargeSpecification", "validFrom")
-            ->group("Payments")
-            ->isReadOnly()
-        ;
+        // Order Payments from Templates
+        foreach (self::$paymentsTemplates as $fieldId => $template) {
+            $this->fieldsFactory()
+                ->createFromTemplate($fieldId, $template)
+                ->inList("payments")
+                ->group("Payments")
+                ->isReadOnly()
+            ;
+            if ("method" == $fieldId) {
+                $this->fieldsFactory()->addChoices(array_flip(self::$knownMethods));
+            }
+        }
         //====================================================================//
-        // Payment Line Payment Identifier
-        $this->fieldsFactory()->create(SplFields::VARCHAR)
-            ->identifier("id")
-            ->inList("payments")
-            ->name("Number")
-            ->description("Payment Number")
-            ->microData("http://schema.org/Invoice", "paymentMethodId")
-            ->group("Payments")
-            ->isReadOnly()
-        ;
-        //====================================================================//
-        // Payment Line Payment Method
-        $this->fieldsFactory()->create(SplFields::VARCHAR)
-            ->identifier("method")
-            ->inList("payments")
-            ->name("Method")
-            ->description("Payment Method")
-            ->microData("http://schema.org/Invoice", "PaymentMethod")
-            ->group("Payments")
-            ->addChoices(array_flip(self::$knownMethods))
-            ->isReadOnly()
-        ;
-        //====================================================================//
-        // Payment Line Amount
-        $this->fieldsFactory()->create(SplFields::DOUBLE)
-            ->identifier("amount")
-            ->inList("payments")
-            ->name("Amount")
-            ->description("Payment Amount")
-            ->microData("http://schema.org/PaymentChargeSpecification", "price")
-            ->group("Payments")
-            ->isReadOnly()
-        ;
-        //====================================================================//
-        // Payment Line Currency
+        // Payment Currency (No Template)
         $this->fieldsFactory()->create(SplFields::CURRENCY)
             ->identifier("currencyCode")
             ->inList("payments")

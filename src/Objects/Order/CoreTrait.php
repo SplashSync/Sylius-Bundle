@@ -17,8 +17,10 @@ namespace Splash\SyliusSplashPlugin\Objects\Order;
 
 use Exception;
 use Splash\Core\Client\Splash;
-use Splash\Core\Dictionary\SplFields;
-use Splash\Core\Helpers\ObjectsHelper;
+use Splash\Templates\Accounting\AccountingAddressFields;
+use Splash\Templates\Accounting\AccountingCoreFields;
+use Splash\Templates\Common\CommonNotesFields;
+use Splash\Templates\Order\OrderCoreFields;
 
 /**
  * Sylius Order Core Fields
@@ -33,69 +35,48 @@ trait CoreTrait
         //====================================================================//
         // Customer
         $this->fieldsFactory()
-            ->create((string) ObjectsHelper::encode("ThirdParty", SplFields::ID))
-            ->identifier("customer")
-            ->name("Customer")
-            ->microData("http://schema.org/Organization", "ID")
+            ->createFromTemplate("customer", AccountingCoreFields::THIRD_PARTY)
             ->isRequired()
-            ->isReadOnly(!Splash::isTravisMode())
+            ->isReadOnly(!Splash::isCiCdMode())
         ;
         //====================================================================//
         // Customer Email
-        $this->fieldsFactory()->create(SplFields::EMAIL)
-            ->identifier("email")
+        $this->fieldsFactory()
+            ->createFromTemplate("email", AccountingAddressFields::ADDRESS_EMAIL)
             ->name("Customer Email")
-            ->microData("http://schema.org/ContactPoint", "email")
             ->isReadOnly()
-            ->isIndexed()
         ;
         //====================================================================//
-        // Order Number
-        $this->fieldsFactory()->create(SplFields::VARCHAR)
-            ->identifier("number")
-            ->name("Order Reference")
-            ->microData("http://schema.org/Order", "orderNumber")
+        // Order Reference (Customer Reference)
+        $this->fieldsFactory()
+            ->createFromTemplate("number", OrderCoreFields::REF_CUSTOMER)
             ->isPrimary()
-            ->isRequired()
-            ->isListed()
-            ->isReadOnly(!Splash::isTravisMode())
+            ->isReadOnly(!Splash::isCiCdMode())
         ;
         //====================================================================//
-        // Order Date
-        $this->fieldsFactory()->create(SplFields::DATE)
-            ->identifier("checkoutCompletedAt")
-            ->name("Order Date")
-            ->microData("http://schema.org/Order", "orderDate")
+        // Order Date: Not Required, Empty until Checkout is Completed
+        $this->fieldsFactory()
+            ->createFromTemplate("checkoutCompletedAt", OrderCoreFields::DATE)
+            ->isRequired(false)
             ->isReadOnly()
-            ->isListed()
         ;
         //====================================================================//
-        // Customer Billing Address
+        // Billing Address
         $this->fieldsFactory()
-            ->create((string) ObjectsHelper::encode("Address", SplFields::ID))
-            ->identifier("billingAddress")
-            ->name("Billing Address")
-            ->microData("http://schema.org/Order", "billingAddress")
+            ->createFromTemplate("billingAddress", AccountingCoreFields::BILLING_ADDRESS)
             ->setPreferRead()
             ->isNotTested()
         ;
         //====================================================================//
-        // Customer Shipping Address
+        // Shipping Address
         $this->fieldsFactory()
-            ->create((string) ObjectsHelper::encode("Address", SplFields::ID))
-            ->identifier("shippingAddress")
-            ->name("Shipping Address")
-            ->microData("http://schema.org/Order", "orderDelivery")
+            ->createFromTemplate("shippingAddress", AccountingCoreFields::SHIPPING_ADDRESS)
             ->setPreferRead()
             ->isNotTested()
         ;
         //====================================================================//
-        // Order Note
-        $this->fieldsFactory()->create(SplFields::TEXT)
-            ->identifier("notes")
-            ->name("Order Note")
-            ->microData("http://schema.org/Order", "description")
-        ;
+        // Order Note: Customer Public Note
+        $this->fieldsFactory()->createFromTemplate("notes", CommonNotesFields::PUBLIC_NOTE);
     }
 
     /**

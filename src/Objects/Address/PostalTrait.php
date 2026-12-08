@@ -85,13 +85,15 @@ trait PostalTrait
 
                 break;
             case 'provinceName':
-                $this->out[$fieldName] = $this->object->getProvinceName()
-                    ?: $this->locator->getAddressProvincesManager()->getName($this->object->getProvinceCode())
+                $this->out[$fieldName] = $this->locator->getAddressProvincesManager()
+                    ->getAddressRegionName($this->object)
                 ;
 
                 break;
             case 'provinceCode':
-                $this->out[$fieldName] = $this->getProvinceCode();
+                $this->out[$fieldName] = $this->locator->getAddressProvincesManager()
+                    ->getAddressRegionCode($this->object)
+                ;
 
                 break;
             default:
@@ -120,20 +122,5 @@ trait PostalTrait
                 return;
         }
         unset($this->in[$fieldName]);
-    }
-
-    /**
-     * Format Address Province Code: Sylius Code without Country Prefix (US-CA => CA)
-     */
-    private function getProvinceCode(): string
-    {
-        if (null === $this->object->getCountryCode()) {
-            return (string) $this->object->getProvinceCode();
-        }
-
-        return substr(
-            (string) $this->object->getProvinceCode(),
-            strlen($this->object->getCountryCode()) + 1
-        );
     }
 }

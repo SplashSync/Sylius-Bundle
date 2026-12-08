@@ -15,8 +15,9 @@
 
 namespace Splash\SyliusSplashPlugin\Objects\Order;
 
-use Splash\Core\Dictionary\SplFields;
 use Splash\Core\Helpers\PricesHelper;
+use Splash\Templates\Accounting\AccountingCoreFields;
+use Splash\Templates\Accounting\AccountingTotalsFields;
 
 /**
  * Sylius Customer Order Totals Field
@@ -28,41 +29,19 @@ trait TotalsTrait
      */
     public function buildTotalsFields(): void
     {
-        //====================================================================//
-        // Order Total Price
-        $this->fieldsFactory()->create(SplFields::PRICE)
-            ->identifier("price_total")
-            ->name("Order Total")
-            ->microData("http://schema.org/Invoice", "total")
-            ->group("Totals")
-            ->isReadOnly()
-        ;
-        //====================================================================//
-        // Order Total Shipping
-        $this->fieldsFactory()->create(SplFields::PRICE)
-            ->identifier("price_shipping")
-            ->name("Order Shipping")
-            ->microData("http://schema.org/Invoice", "totalShipping")
-            ->group("Totals")
-            ->isReadOnly()
-        ;
-        //====================================================================//
-        // Order Total Shipping
-        $this->fieldsFactory()->create(SplFields::PRICE)
-            ->identifier("price_discount")
-            ->name("Order Discounts")
-            ->microData("http://schema.org/Invoice", "totalDiscount")
-            ->group("Totals")
-            ->isReadOnly()
-        ;
-
-        //====================================================================//
-        // Order Currency Code
-        $this->fieldsFactory()->create(SplFields::CURRENCY)
-            ->identifier("currencyCode")
-            ->name("Currency")
-            ->isReadOnly()
-        ;
+        $totals = array(
+            "price_total" => AccountingTotalsFields::TOTAL,
+            "price_shipping" => AccountingTotalsFields::TOTAL_SHIPPING,
+            "price_discount" => AccountingTotalsFields::TOTAL_DISCOUNT,
+            "currencyCode" => AccountingCoreFields::CURRENCY,
+        );
+        foreach ($totals as $fieldId => $template) {
+            $this->fieldsFactory()
+                ->createFromTemplate($fieldId, $template)
+                ->group("Totals")
+                ->isReadOnly()
+            ;
+        }
     }
 
     /**

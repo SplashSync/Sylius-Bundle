@@ -16,6 +16,12 @@ $ php composer.phar require splash/sylius-splash-plugin
 
 Composer will install the bundle to `vendor/splash` directory.
 
+Then install the bundles public assets (Splash module logo):
+
+```bash
+$ php bin/console assets:install public
+```
+
 ### Adding bundle to your application kernel
 
 ```php

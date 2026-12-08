@@ -17,6 +17,7 @@ namespace Splash\SyliusSplashPlugin\Objects\Order;
 
 use Splash\Core\Dictionary\SplFields;
 use Splash\Core\Helpers\ListsHelper;
+use Splash\Templates\Accounting\AccountingShipmentsFields;
 use Sylius\Component\Core\Model\ShipmentInterface;
 
 /**
@@ -37,7 +38,7 @@ trait ShipmentsTrait
     public function buildShipmentsFields(): void
     {
         //====================================================================//
-        // Shipment - Item ID
+        // Shipment ID (No Template)
         $this->fieldsFactory()->create(SplFields::INT)
             ->identifier("id")
             ->inList(self::$shipmentsList)
@@ -47,45 +48,21 @@ trait ShipmentsTrait
             ->isReadOnly()
         ;
         //====================================================================//
-        // Shipment - Code (Shipping Method Code)
-        $this->fieldsFactory()->create(SplFields::VARCHAR)
-            ->identifier("code")
-            ->inList(self::$shipmentsList)
-            ->name("Code")
-            ->description("[Shipments] Code")
-            ->group("Shipments")
-            ->isReadOnly()
-        ;
-        //====================================================================//
-        // Shipment - Name
-        $this->fieldsFactory()->create(SplFields::VARCHAR)
-            ->identifier("name")
-            ->inList(self::$shipmentsList)
-            ->name("Name")
-            ->description("[Shipments] Name")
-            ->group("Shipments")
-            ->isReadOnly()
-        ;
-        //====================================================================//
-        // Shipment - Status
-        $this->fieldsFactory()->create(SplFields::VARCHAR)
-            ->identifier("state")
-            ->inList(self::$shipmentsList)
-            ->name("Status")
-            ->description("[Shipments] Status")
-            ->group("Shipments")
-            ->isReadOnly()
-        ;
-        //====================================================================//
-        // Shipment - Tracking Number
-        $this->fieldsFactory()->create(SplFields::VARCHAR)
-            ->identifier("tracking")
-            ->inList(self::$shipmentsList)
-            ->name("Tracking")
-            ->description("[Shipments] Tracking")
-            ->group("Shipments")
-            ->isReadOnly()
-        ;
+        // Shipments from Templates
+        $templates = array(
+            "code" => AccountingShipmentsFields::SHIPMENT_SHIPPING_METHOD,
+            "name" => AccountingShipmentsFields::SHIPMENT_SHIPPING_METHOD_NAME,
+            "state" => AccountingShipmentsFields::SHIPMENT_STATUS,
+            "tracking" => AccountingShipmentsFields::SHIPMENT_TRACKING_NUMBER,
+        );
+        foreach ($templates as $fieldId => $template) {
+            $this->fieldsFactory()
+                ->createFromTemplate($fieldId, $template)
+                ->inList(self::$shipmentsList)
+                ->group("Shipments")
+                ->isReadOnly()
+            ;
+        }
     }
 
     /**
