@@ -123,7 +123,7 @@ RUN if [ "${WITH_ASSETS}" = "1" ]; then \
 ################################################################################
 # Warm up caches & permissions
 RUN bin/console cache:warmup --env=test --no-optional-warmers \
- && APP_DEBUG=1 bin/console cache:warmup --env=dev \
+ && APP_DEBUG=0 bin/console cache:warmup --env=dev --no-debug --no-optional-warmers \
  && mkdir -p public/media \
  && chmod -R 777 var public/media
 

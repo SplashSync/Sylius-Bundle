@@ -28,8 +28,10 @@ services:
             context:            ${PWD}/docker/sylius
         tty:                    true
         environment:
+            # Dev env without debug: profiler & toolbar kept, ~8x faster requests.
+            # Config or services changes need a cache rebuild: make module (or make cc)
             APP_ENV:            dev
-            APP_DEBUG:          1
+            APP_DEBUG:          0
             SPLASH_WS_KEY:      ThisTokenIsNotSoSecretChangeIt
             SPLASH_WS_HOST:     http://toolkit.sylius.local/ws/soap
         volumes:
