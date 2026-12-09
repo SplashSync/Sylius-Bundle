@@ -33,7 +33,6 @@ trait CoreTrait
         $this->fieldsFactory()
             ->createFromTemplate("user_id", ThirdPartyFields::NAME)
             ->description("Customer full name, tagged with its id: names are not unique")
-            ->isRequired(false)
             ->isReadOnly()
         ;
         //====================================================================//
