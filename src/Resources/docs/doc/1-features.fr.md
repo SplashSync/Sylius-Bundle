@@ -3,7 +3,7 @@ lang: fr
 permalink: doc/features
 title: Synchronisez vos applications avec Sylius
 description: Partagez les clients, produits, stocks, commandes et factures Sylius avec toutes vos applications.
-updated: 2026-09-28
+updated: 2026-12-09
 translation:
     from:        en
     source_hash: ff5cf235
@@ -28,6 +28,18 @@ En utilisant Splash pour exporter et synchroniser toutes vos informations de ven
 #### Synchroniser les stocks de produits Sylius
 
 Les stocks de produits sont critiques pour votre entreprise ! Évitez les erreurs en synchronisant facilement vos stocks sur toutes vos applications.
+
+#### Partagez les attributs de vos produits
+
+Chaque attribut produit Sylius est un champ de l'objet Product, en lecture et en écriture : texte, zone de texte, case à cocher,
+entier, décimal, pourcentage, date, date et heure, et liste de choix. Les attributs traduisibles ont un champ par langue.
+
+- L'identifiant du champ est le code de l'attribut préfixé par `attribute_`, par exemple `attribute_t_shirt_brand`.
+- La microdata est le nom de l'attribut dans la langue par défaut (`http://schema.org/Product`, par exemple `T-shirt brand`) :
+  les attributs se mappent automatiquement avec les attributs de même nom de vos autres applications, par exemple un PIM comme Akeneo.
+- Les listes de choix échangent les libellés de leurs choix, dans la langue du champ. Les listes à choix multiples sont des listes en ligne (inline).
+- Les pourcentages sont transmis tels que Sylius les stocke, en ratio : `0.1` vaut 10 %.
+- Les attributs appartiennent au produit : toutes ses variantes partagent les mêmes valeurs.
 
 #### Fusionnez toutes les données de vos clients
 

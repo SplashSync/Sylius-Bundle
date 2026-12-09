@@ -69,6 +69,11 @@ trait ShipmentTrait
                     break;
                 }
                 $shipment = $this->getFirstShipment();
+                //====================================================================//
+                // Order without Shipment (Created without Items): Create It
+                if ($fieldData && !$shipment) {
+                    $shipment = $this->locator->getCarriersManager()->createShipment($this->object);
+                }
                 if ($fieldData && $shipment && ($fieldData != $shipment->getTracking())) {
                     $shipment->setTracking($fieldData);
                     $this->needUpdate();

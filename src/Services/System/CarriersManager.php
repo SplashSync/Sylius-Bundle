@@ -16,7 +16,10 @@
 namespace Splash\SyliusSplashPlugin\Services\System;
 
 use Doctrine\ORM\EntityRepository;
+use Sylius\Component\Core\Model\OrderInterface;
+use Sylius\Component\Core\Model\ShipmentInterface;
 use Sylius\Component\Core\Model\ShippingMethodInterface;
+use Sylius\Resource\Factory\FactoryInterface;
 
 /**
  * Sylius Carriers Manager: Shipping Methods
@@ -26,10 +29,12 @@ class CarriersManager
     /**
      * Service Constructor
      *
-     * @param EntityRepository<object> $shippingMethodRepository
+     * @param EntityRepository<object>            $shippingMethodRepository
+     * @param FactoryInterface<ShipmentInterface> $shipmentFactory
      */
     public function __construct(
         private readonly EntityRepository $shippingMethodRepository,
+        private readonly FactoryInterface $shipmentFactory,
     ) {
     }
 
@@ -44,5 +49,38 @@ class CarriersManager
             $this->shippingMethodRepository->findBy(array("enabled" => true), array("position" => "ASC")),
             static fn ($method): bool => $method instanceof ShippingMethodInterface
         ));
+    }
+
+    /**
+     * Get Default Shipping Method of an Order: First Enabled Method of its Channel
+     */
+    public function getDefaultMethod(OrderInterface $order): ?ShippingMethodInterface
+    {
+        $channel = $order->getChannel();
+        foreach ($this->getEnabledMethods() as $method) {
+            if (!$channel || $method->hasChannel($channel)) {
+                return $method;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Create a Shipment for an Order without Shipment, with its Default Shipping Method
+     *
+     * Shop orders always have a shipment: only orders created without items have none.
+     */
+    public function createShipment(OrderInterface $order): ?ShipmentInterface
+    {
+        $method = $this->getDefaultMethod($order);
+        if (!$method) {
+            return null;
+        }
+        $shipment = $this->shipmentFactory->createNew();
+        $shipment->setMethod($method);
+        $order->addShipment($shipment);
+
+        return $shipment;
     }
 }

@@ -59,6 +59,8 @@ trait StatusOrderTrait
             ))
             ->isListed()
             ->isReadOnly(!$this->isSimpleShippingMode())
+            // Not tested by the validator: it creates draft orders only, never updated by logistic
+            ->isNotTested()
         ;
     }
 

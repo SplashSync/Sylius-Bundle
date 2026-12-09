@@ -60,6 +60,7 @@ class Product extends AbstractStandaloneObject implements PrimaryKeysAwareInterf
     use Product\StocksTrait;
     use Product\CoverImageTrait;
     use Product\ImagesTrait;
+    use Product\AttributesTrait;
 
     // Products Variants Traits
     use Product\Variants\CoreTrait;

@@ -55,10 +55,9 @@ trait CoreTrait
             ->isReadOnly(!Splash::isCiCdMode())
         ;
         //====================================================================//
-        // Order Date: Not Required, Empty until Checkout is Completed
+        // Order Date: Read Only, Empty until Checkout is Completed
         $this->fieldsFactory()
             ->createFromTemplate("checkoutCompletedAt", OrderCoreFields::DATE)
-            ->isRequired(false)
             ->isReadOnly()
         ;
         //====================================================================//

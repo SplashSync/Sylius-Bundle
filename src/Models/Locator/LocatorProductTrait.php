@@ -67,4 +67,13 @@ trait LocatorProductTrait
     {
         return $this->get(Product\AttributesManager::class);
     }
+
+    /**
+     * Get Products Attributes Values Manager
+     */
+    #[SubscribedService(Product\AttributeValuesManager::class)]
+    public function getProductAttributeValuesManager(): Product\AttributeValuesManager
+    {
+        return $this->get(Product\AttributeValuesManager::class);
+    }
 }
