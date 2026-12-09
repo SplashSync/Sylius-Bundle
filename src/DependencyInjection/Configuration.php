@@ -60,7 +60,7 @@ class Configuration implements ConfigurationInterface
             ->info('Invoices: expose Sylius orders as Splash invoices. When disabled, the Invoice object is removed.')
         ;
         $featuresChildren->booleanNode('logistic')
-            ->defaultFalse()
+            ->defaultTrue()
             ->info('Logistic mode: orders status & shipments are driven by a logistic application (WMS / OMS).')
         ;
         $featuresChildren->booleanNode('multi_shipments')

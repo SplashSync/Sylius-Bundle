@@ -31,15 +31,15 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 class Unit05FeaturesTest extends KernelTestCase
 {
     /**
-     * Features are Disabled by Default
+     * Default Features: Invoices & Simple Shipping (Logistic without Multi-Shipments)
      */
     public function testDefaultFeatures(): void
     {
         $manager = $this->buildManager(array());
         Assert::assertTrue($manager->isInvoicesEnabled());
-        Assert::assertFalse($manager->isLogisticMode());
+        Assert::assertTrue($manager->isLogisticMode());
         Assert::assertFalse($manager->isMultiShipmentsMode());
-        Assert::assertFalse($manager->isSimpleShippingMode());
+        Assert::assertTrue($manager->isSimpleShippingMode());
     }
 
     /**
@@ -61,7 +61,7 @@ class Unit05FeaturesTest extends KernelTestCase
         Assert::assertTrue($manager->isSimpleShippingMode());
         //====================================================================//
         // Features are Independent
-        $manager = $this->buildManager(array("features" => array("multi_shipments" => true)));
+        $manager = $this->buildManager(array("features" => array("logistic" => false, "multi_shipments" => true)));
         Assert::assertFalse($manager->isLogisticMode());
         Assert::assertTrue($manager->isMultiShipmentsMode());
         Assert::assertFalse($manager->isSimpleShippingMode());
@@ -88,14 +88,14 @@ class Unit05FeaturesTest extends KernelTestCase
     }
 
     /**
-     * Configuration Manager Service Exposes Features (CI/CD: Disabled)
+     * Configuration Manager Service Exposes Features (CI/CD: Defaults)
      */
     public function testServiceFeatures(): void
     {
         $manager = static::getContainer()->get(ConfigurationManager::class);
         Assert::assertInstanceOf(ConfigurationManager::class, $manager);
         Assert::assertTrue($manager->isInvoicesEnabled());
-        Assert::assertFalse($manager->isLogisticMode());
+        Assert::assertTrue($manager->isLogisticMode());
         Assert::assertFalse($manager->isMultiShipmentsMode());
     }
 
