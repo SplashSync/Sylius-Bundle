@@ -17,6 +17,7 @@ namespace Splash\SyliusSplashPlugin\Objects\Order;
 
 use Splash\Core\Dictionary\SplFields;
 use Splash\SyliusSplashPlugin\Helpers\OrderStatusIdentifier;
+use Splash\Templates\Order\OrderStatusFields;
 
 /**
  * Sylius Order Meta Fields
@@ -29,60 +30,35 @@ trait StatusMetaTrait
     public function buildMetaFields(): void
     {
         //====================================================================//
-        // Order is Cancelled
-        $this->fieldsFactory()->create(SplFields::BOOL)
-            ->identifier("isCanceled")
-            ->name("Is Canceled")
-            ->microData("http://schema.org/OrderStatus", "OrderCanceled")
-            ->group("Meta")
-            ->isReadOnly()
-        ;
+        // Order Status Flags from Templates
+        $templates = array(
+            "isCanceled" => OrderStatusFields::IS_CANCELED,
+            "isDraft" => OrderStatusFields::IS_DRAFT,
+            "isProcessing" => OrderStatusFields::IS_VALIDATED,
+            "isPaid" => OrderStatusFields::IS_PAID,
+        );
+        foreach ($templates as $fieldId => $template) {
+            $this->fieldsFactory()
+                ->createFromTemplate($fieldId, $template)
+                ->group("Meta")
+                ->isReadOnly()
+            ;
+        }
         //====================================================================//
-        // Order is Draft
-        $this->fieldsFactory()->create(SplFields::BOOL)
-            ->identifier("isDraft")
-            ->name("Is Draft")
-            ->microData("http://schema.org/OrderStatus", "OrderDraft")
-            ->group("Meta")
-            ->isReadOnly()
-        ;
-        //====================================================================//
-        // Order is Validated
+        // Order is Validated (Information Only, No Template)
         $this->fieldsFactory()->create(SplFields::BOOL)
             ->identifier("isValidated")
             ->name("Is Validated")
             ->description("Checkout Completed")
-            ->microData("http://schema.org/OrderStatus", "OrderProcessing")
             ->group("Meta")
             ->isReadOnly()
         ;
         //====================================================================//
-        // Order is Processing
-        $this->fieldsFactory()->create(SplFields::BOOL)
-            ->identifier("isProcessing")
-            ->name("Is Processing")
-            ->description("Waiting for Shipment")
-            ->microData("http://schema.org/OrderStatus", "OrderProcessing")
-            ->group("Meta")
-            ->isReadOnly()
-        ;
-        //====================================================================//
-        // Order is Shipped
+        // Order is Shipped (Information Only, No Template)
         $this->fieldsFactory()->create(SplFields::BOOL)
             ->identifier("isShipped")
             ->name("Is Shipped")
             ->description("Shipping Completed")
-            ->microData("http://schema.org/OrderStatus", "OrderDelivered")
-            ->group("Meta")
-            ->isReadOnly()
-        ;
-        //====================================================================//
-        // Order is Paid
-        $this->fieldsFactory()->create(SplFields::BOOL)
-            ->identifier("isPaid")
-            ->name("Is Paid")
-            ->description("Payment Completed")
-            ->microData("http://schema.org/OrderStatus", "OrderPaid")
             ->group("Meta")
             ->isReadOnly()
         ;
