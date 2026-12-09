@@ -31,6 +31,7 @@ trait TotalsTrait
     {
         $totals = array(
             "price_total" => AccountingTotalsFields::TOTAL,
+            "price_products" => AccountingTotalsFields::TOTAL_PRODUCTS,
             "price_shipping" => AccountingTotalsFields::TOTAL_SHIPPING,
             "price_discount" => AccountingTotalsFields::TOTAL_DISCOUNT,
             "currencyCode" => AccountingCoreFields::CURRENCY,
@@ -65,6 +66,16 @@ trait TotalsTrait
                 );
 
                 break;
+            case 'price_products':
+                $itemsTotal = $this->object->getItemsTotal();
+                $this->out[$fieldName] = PricesHelper::encode(
+                    null,
+                    self::toVatPercents($itemsTotal - $this->getItemsTaxTotal(), $itemsTotal),
+                    (double) ($itemsTotal / 100),
+                    $this->object->getCurrencyCode() ?? "USD",
+                );
+
+                break;
             case 'price_shipping':
                 $this->out[$fieldName] = PricesHelper::encode(
                     (double) ($this->object->getShippingTotal() / 100),
@@ -91,6 +102,19 @@ trait TotalsTrait
                 return;
         }
         unset($this->in[$key]);
+    }
+
+    /**
+     * Get Taxes Total of Order Items, Shipping Taxes Excluded
+     */
+    private function getItemsTaxTotal(): int
+    {
+        $taxTotal = 0;
+        foreach ($this->object->getItems() as $item) {
+            $taxTotal += $item->getTaxTotal();
+        }
+
+        return $taxTotal;
     }
 
     /**

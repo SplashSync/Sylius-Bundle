@@ -21,6 +21,7 @@ use Splash\Core\Interfaces\Object\PrimaryKeysAwareInterface;
 use Splash\Core\Models\Objects\GenericFieldsTrait;
 use Splash\Core\Models\Objects\IntelParserTrait;
 use Splash\Core\Models\Objects\SimpleFieldsTrait;
+use Splash\Scopes\ThirdParty\Provider as ThirdPartyProvider;
 use Splash\SyliusSplashPlugin\Services\SyliusSplashLocator;
 use Sylius\Bundle\CoreBundle\Doctrine\ORM\CustomerRepository;
 use Sylius\Component\Core\Model\CustomerInterface;
@@ -28,7 +29,12 @@ use Sylius\Component\Core\Model\CustomerInterface;
 /**
  * Sylius Customer Object
  */
-#[AsStandaloneObject("ThirdParty")]
+#[AsStandaloneObject(
+    type: "ThirdParty",
+    scopes: array(
+        ThirdPartyProvider::class
+    )
+)]
 class ThirdParty extends AbstractStandaloneObject implements PrimaryKeysAwareInterface
 {
     // Splash Php Core Traits

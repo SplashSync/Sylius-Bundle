@@ -21,6 +21,8 @@ use Splash\Core\Interfaces\Object\PrimaryKeysAwareInterface;
 use Splash\Core\Models\Objects\GenericFieldsTrait;
 use Splash\Core\Models\Objects\IntelParserTrait;
 use Splash\Core\Models\Objects\SimpleFieldsTrait;
+use Splash\Scopes\Product\GalleryReceiver;
+use Splash\Scopes\Product\VariantsReceiver;
 use Splash\SyliusSplashPlugin\Services\SyliusSplashLocator;
 use Sylius\Bundle\CoreBundle\Doctrine\ORM\ProductVariantRepository as Variants;
 use Sylius\Component\Core\Model\ProductInterface;
@@ -29,7 +31,13 @@ use Sylius\Component\Core\Model\ProductVariantInterface;
 /**
  * Sylius Product Object
  */
-#[AsStandaloneObject("Product")]
+#[AsStandaloneObject(
+    type: "Product",
+    scopes: array(
+        VariantsReceiver::class,
+        GalleryReceiver::class
+    )
+)]
 class Product extends AbstractStandaloneObject implements PrimaryKeysAwareInterface
 {
     // Splash Php Core Traits

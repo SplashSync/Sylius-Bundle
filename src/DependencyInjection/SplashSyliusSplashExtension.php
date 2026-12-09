@@ -16,8 +16,11 @@
 namespace Splash\SyliusSplashPlugin\DependencyInjection;
 
 use Exception;
+use Splash\Bundle\Dictionary\StandaloneServiceTags;
+use Splash\Scopes\Order\Shop;
 use Splash\SyliusSplashPlugin\Objects\Invoice;
 use Symfony\Component\Config\FileLocator;
+use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
 use Symfony\Component\DependencyInjection\Loader;
@@ -25,8 +28,10 @@ use Symfony\Component\HttpKernel\DependencyInjection\Extension;
 
 /**
  * Splash Sylius Bundle Extensions Configurator
+ *
+ * Also a compiler pass: registers the scopes that depend on the bundle configuration.
  */
-class SplashSyliusSplashExtension extends Extension implements PrependExtensionInterface
+class SplashSyliusSplashExtension extends Extension implements PrependExtensionInterface, CompilerPassInterface
 {
     /**
      * @param array            $configs
@@ -79,6 +84,23 @@ class SplashSyliusSplashExtension extends Extension implements PrependExtensionI
                     )
                 ));
             }
+        }
+    }
+
+    /**
+     * Register Scopes Depending on Bundle Configuration
+     *
+     * Orders Shop needs writable tracking number & order status: simple logistic mode only.
+     */
+    public function process(ContainerBuilder $container): void
+    {
+        if (!$container->hasDefinition(StandaloneServiceTags::ID) || !$container->hasParameter('splash_sylius')) {
+            return;
+        }
+        $config = $container->getParameter('splash_sylius');
+        $features = is_array($config) ? ($config['features'] ?? array()) : array();
+        if (!empty($features['logistic']) && empty($features['multi_shipments'])) {
+            $container->getDefinition(StandaloneServiceTags::ID)->addMethodCall('registerScope', array(Shop::class));
         }
     }
 }

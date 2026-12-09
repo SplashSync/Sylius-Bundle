@@ -44,7 +44,7 @@ splash_sylius_splash:
     # Optional features (defaults: disabled)
     features:
         invoices:           true
-        logistic:           false
+        logistic:           true
         multi_shipments:    false
     # Payment methods mapping: Sylius payment method code => Splash payment method code
     # Default values below: configured entries are merged over them
@@ -90,7 +90,7 @@ Comportements optionnels du plugin :
 
 - `invoices` (activé par défaut) : les commandes Sylius sont aussi exposées comme factures Splash. Une fois désactivé,
   l'objet `Invoice` est retiré du connecteur ;
-- `logistic` (désactivé par défaut) : mode logistique. Le statut et les expéditions des commandes sont pilotés par une application logistique (WMS / OMS), connectée via Splash ;
+- `logistic` (activé par défaut) : mode logistique. Le statut et les expéditions des commandes sont pilotés par une application logistique (WMS / OMS), connectée via Splash ;
 - `multi_shipments` (désactivé par défaut) : une commande peut être expédiée en plusieurs colis, chacun avec son propre contenu.
 
 Ces fonctionnalités remplacent l'ancien paramètre `logistic` de la configuration du connecteur Splash.
@@ -107,3 +107,6 @@ Le statut de la commande (`status`) suit la même règle : il n'est **modifiable
 L'application logistique renvoie l'avancement de l'expédition : expédiée (`OrderInTransit` ou `OrderDelivered`)
 ou annulée (`OrderCanceled`, n'annule que l'expédition). Un statut vide est ignoré. Dans ce mode, le mode de synchronisation du statut est **écriture préférée** (prefer write).
 En mode multi-expéditions, le statut suit les expéditions.
+
+Le connecteur ne déclare le scope **Orders Shop** (`Splash.Scopes.Order.Shop`) qu'en mode expédition simple :
+il exige un numéro de suivi et un statut de commande modifiables.
