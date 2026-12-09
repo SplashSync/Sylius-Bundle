@@ -9,6 +9,11 @@ services:
         resource:       '../../Objects'
 
     ################################################################################
+    # Splash AI Tools: registered by #[AsStandaloneAiTool]
+    Splash\SyliusSplashPlugin\AiTools\:
+        resource:       '../../AiTools'
+
+    ################################################################################
     # Splash Services, Locator & Configuration
     Splash\SyliusSplashPlugin\Services\:
         resource:       '../../Services'
