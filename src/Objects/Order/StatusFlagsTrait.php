@@ -20,14 +20,14 @@ use Splash\SyliusSplashPlugin\Helpers\OrderStatusIdentifier;
 use Splash\Templates\Order\OrderStatusFields;
 
 /**
- * Sylius Order Meta Fields
+ * Sylius Order Status Flags: Splash Normalized Booleans
  */
-trait StatusMetaTrait
+trait StatusFlagsTrait
 {
     /**
      * Build Fields using FieldFactory
      */
-    public function buildMetaFields(): void
+    public function buildStatusFlagsFields(): void
     {
         //====================================================================//
         // Order Status Flags from Templates
@@ -70,7 +70,7 @@ trait StatusMetaTrait
      * @param string $key       Input List Key
      * @param string $fieldName Field Identifier / Name
      */
-    public function getMetaFields(string $key, string $fieldName): void
+    public function getStatusFlagsFields(string $key, string $fieldName): void
     {
         switch ($fieldName) {
             case 'isCanceled':

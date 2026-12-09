@@ -40,4 +40,13 @@ trait LocatorOrderTrait
     {
         return $this->get(Order\ShipmentsManager::class);
     }
+
+    /**
+     * Get Orders Raw States Manager
+     */
+    #[SubscribedService(Order\StatesManager::class)]
+    public function getOrderStatesManager(): Order\StatesManager
+    {
+        return $this->get(Order\StatesManager::class);
+    }
 }

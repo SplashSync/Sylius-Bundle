@@ -16,6 +16,7 @@
 namespace Splash\SyliusSplashPlugin\Objects;
 
 use Splash\Bundle\Attributes\AsStandaloneObject;
+use Sylius\Component\Core\Model\OrderInterface;
 
 /**
  * Sylius Invoice Object
@@ -25,6 +26,8 @@ use Splash\Bundle\Attributes\AsStandaloneObject;
 #[AsStandaloneObject("Invoice")]
 class Invoice extends AbstractOrder
 {
+    use Invoice\StatusInvoiceTrait;
+
     //====================================================================//
     // Object Definition Parameters
     //====================================================================//
@@ -77,4 +80,19 @@ class Invoice extends AbstractOrder
      * {@inheritdoc}
      */
     protected static bool $enablePushDeleted = false;
+
+    /**
+     * Transform Order To Invoices List Array Data: Add Invoice Status
+     *
+     * @param OrderInterface $order
+     *
+     * @return array
+     */
+    protected function getObjectListArray(OrderInterface $order): array
+    {
+        return array_merge(
+            parent::getObjectListArray($order),
+            array('status' => self::toInvoiceStatus($order))
+        );
+    }
 }

@@ -6634,12 +6634,12 @@
             "source": {
                 "type": "git",
                 "url": "https://gitlab.com/SplashTools/scopes.git",
-                "reference": "7373c37e3ebfcd0e537afb3bbba4051dc3c32718"
+                "reference": "4892b0b44669c306dd52b28459aa96ac786b4999"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://gitlab.com/api/v4/projects/SplashTools%2Fscopes/repository/archive.zip?sha=7373c37e3ebfcd0e537afb3bbba4051dc3c32718",
-                "reference": "7373c37e3ebfcd0e537afb3bbba4051dc3c32718",
+                "url": "https://gitlab.com/api/v4/projects/SplashTools%2Fscopes/repository/archive.zip?sha=4892b0b44669c306dd52b28459aa96ac786b4999",
+                "reference": "4892b0b44669c306dd52b28459aa96ac786b4999",
                 "shasum": ""
             },
             "require": {
@@ -6709,7 +6709,7 @@
                 "issues": "https://gitlab.com/SplashTools/scopes/-/issues",
                 "source": "https://gitlab.com/SplashTools/scopes/-/tree/1.0"
             },
-            "time": "2026-12-09T13:35:42+00:00"
+            "time": "2026-12-09T14:25:51+00:00"
         },
         {
             "name": "stof/doctrine-extensions-bundle",
