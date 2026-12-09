@@ -16,6 +16,7 @@
 namespace Splash\SyliusSplashPlugin\Services\System;
 
 use Splash\SyliusSplashPlugin\Dictionary\SyliusPaymentMethods;
+use Splash\SyliusSplashPlugin\Models\Configuration\LogisticConfigurationTrait;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 use Webmozart\Assert\Assert;
 
@@ -33,6 +34,8 @@ use Webmozart\Assert\Assert;
 ))]
 class ConfigurationManager
 {
+    use LogisticConfigurationTrait;
+
     /**
      * Default Channel Code: use the First Sylius Channel
      */
@@ -104,6 +107,7 @@ class ConfigurationManager
         );
         $this->locale = $locale;
         $this->imagesFolder = $publicDir.self::IMAGES_PATH;
+        $this->configureLogistic($configuration);
         //====================================================================//
         // Validate Configuration
         Assert::stringNotEmpty($this->defaultChannel, "Splash Sylius: Default Channel must be defined");

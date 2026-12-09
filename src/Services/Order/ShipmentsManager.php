@@ -18,9 +18,13 @@ namespace Splash\SyliusSplashPlugin\Services\Order;
 use DateTime;
 use Exception;
 use Splash\Core\Dictionary\Objects\Order\Status as OrderStatus;
+use Splash\Core\Dictionary\Objects\Shipment\Status;
+use Splash\Core\Helpers\ShipmentContentsHelper;
+use Splash\SyliusSplashPlugin\Dictionary\SyliusShipmentStates;
 use Splash\SyliusSplashPlugin\Helpers\ShippingStatusIdentifier;
 use Sylius\Abstraction\StateMachine\StateMachineInterface;
 use Sylius\Component\Core\Model\OrderInterface;
+use Sylius\Component\Core\Model\ProductVariantInterface;
 use Sylius\Component\Core\Model\ShipmentInterface;
 use Sylius\Component\Core\OrderShippingStates;
 use Sylius\Component\Core\OrderShippingTransitions;
@@ -47,6 +51,33 @@ class ShipmentsManager
         $shipment = $order->getShipments()->first();
 
         return ($shipment instanceof ShipmentInterface) ? $shipment : null;
+    }
+
+    /**
+     * Get Shipment Splash Normalized Status
+     */
+    public function getStatus(ShipmentInterface $shipment): string
+    {
+        return SyliusShipmentStates::STATUSES[(string) $shipment->getState()] ?? Status::UNKNOWN;
+    }
+
+    /**
+     * Get Shipment Normalized Contents (Splash Inline: "SKU | Qty: 2")
+     *
+     * One Sylius shipment unit is one shipped piece: units are counted by variant code (SKU).
+     * Units without variant code are skipped & reported by ShipmentContentsHelper::getErrors().
+     */
+    public function getContents(ShipmentInterface $shipment): string
+    {
+        ShipmentContentsHelper::reset();
+        foreach ($shipment->getUnits() as $unit) {
+            $variant = $unit->getShippable();
+            ShipmentContentsHelper::add(
+                ($variant instanceof ProductVariantInterface) ? (string) $variant->getCode() : ""
+            );
+        }
+
+        return ShipmentContentsHelper::toInline();
     }
 
     /**

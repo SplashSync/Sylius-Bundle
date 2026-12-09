@@ -15,7 +15,6 @@
 
 namespace Splash\SyliusSplashPlugin\Objects\Order;
 
-use Splash\Core\Dictionary\SplFields;
 use Splash\Templates\Accounting\AccountingTrackingFields;
 use Sylius\Component\Core\Model\ShipmentInterface;
 
@@ -32,15 +31,11 @@ trait ShipmentTrait
     public function buildShipmentFields(): void
     {
         //====================================================================//
-        // Only if Logistic Mode Enabled
-        if (!$this->isLogisticMode()) {
-            return;
-        }
-        //====================================================================//
-        // First Shipment - Tracking Number
+        // First Shipment - Tracking Number: Writable in Simple Shipping Mode Only
         $this->fieldsFactory()
             ->createFromTemplate("tracking_number", AccountingTrackingFields::TRACKING_NUMBER)
             ->description("[First Shipment] Tracking Number")
+            ->isReadOnly(!$this->isSimpleShippingMode())
         ;
         //====================================================================//
         // First Shipment - Carrier Code
@@ -51,11 +46,9 @@ trait ShipmentTrait
         ;
         //====================================================================//
         // First Shipment - Carrier Name
-        $this->fieldsFactory()->create(SplFields::VARCHAR)
-            ->identifier("carrier_name")
-            ->name("Name")
-            ->description("[Shipment] Name")
-            ->microData("http://schema.org/ParcelDelivery", "name")
+        $this->fieldsFactory()
+            ->createFromTemplate("carrier_name", AccountingTrackingFields::SHIPPING_METHOD_NAME)
+            ->description("[First Shipment] Shipping Method Name")
             ->isReadOnly()
         ;
     }
@@ -70,6 +63,11 @@ trait ShipmentTrait
     {
         switch ($fieldName) {
             case 'tracking_number':
+                //====================================================================//
+                // Writable in Simple Shipping Mode Only
+                if (!$this->isSimpleShippingMode()) {
+                    break;
+                }
                 $shipment = $this->getFirstShipment();
                 if ($fieldData && $shipment && ($fieldData != $shipment->getTracking())) {
                     $shipment->setTracking($fieldData);
@@ -125,11 +123,6 @@ trait ShipmentTrait
      */
     protected function getFirstShipment(): ?ShipmentInterface
     {
-        $shipment = $this->object->getShipments()->first();
-        if ($shipment instanceof ShipmentInterface) {
-            return $shipment;
-        }
-
-        return null;
+        return $this->locator->getOrderShipmentsManager()->getFirstShipment($this->object);
     }
 }

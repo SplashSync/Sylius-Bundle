@@ -51,6 +51,19 @@ class Configuration implements ConfigurationInterface
         $unitsChildren->scalarNode('weights')->defaultValue("kg");
         $unitsChildren->scalarNode('dimensions')->defaultValue("m");
         //====================================================================//
+        // Optional Features
+        $features = $children->arrayNode('features');
+        $features->addDefaultsIfNotSet();
+        $featuresChildren = $features->children();
+        $featuresChildren->booleanNode('logistic')
+            ->defaultFalse()
+            ->info('Logistic mode: orders status & shipments are driven by a logistic application (WMS / OMS).')
+        ;
+        $featuresChildren->booleanNode('multi_shipments')
+            ->defaultFalse()
+            ->info('Multi-shipments: orders may be shipped in several parcels, each one with its own contents.')
+        ;
+        //====================================================================//
         // Payment Methods Mapping: Sylius Code => Splash Payment Method Code
         $children->arrayNode('payment_methods')
             ->info('Sylius payment method code => Splash payment method code. Merged over default mapping.')

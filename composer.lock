@@ -6575,12 +6575,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/SplashSync/Php-Core.git",
-                "reference": "e55d666421f349f97d4825a7be9aa215a2c4160b"
+                "reference": "8c522a1a632a6df42058eec4848f02349f6291e2"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/SplashSync/Php-Core/zipball/e55d666421f349f97d4825a7be9aa215a2c4160b",
-                "reference": "e55d666421f349f97d4825a7be9aa215a2c4160b",
+                "url": "https://api.github.com/repos/SplashSync/Php-Core/zipball/8c522a1a632a6df42058eec4848f02349f6291e2",
+                "reference": "8c522a1a632a6df42058eec4848f02349f6291e2",
                 "shasum": ""
             },
             "require": {
@@ -6626,7 +6626,7 @@
                 "issues": "https://github.com/SplashSync/Php-Core/issues",
                 "source": "https://github.com/SplashSync/Php-Core/tree/3.0"
             },
-            "time": "2026-12-07T13:20:57+00:00"
+            "time": "2026-12-09T12:12:00+00:00"
         },
         {
             "name": "splash/scopes",
@@ -6634,12 +6634,12 @@
             "source": {
                 "type": "git",
                 "url": "https://gitlab.com/SplashTools/scopes.git",
-                "reference": "74cbe722ce6edbd0e84a35b2dfe395c105e0c3ea"
+                "reference": "7373c37e3ebfcd0e537afb3bbba4051dc3c32718"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://gitlab.com/api/v4/projects/SplashTools%2Fscopes/repository/archive.zip?sha=74cbe722ce6edbd0e84a35b2dfe395c105e0c3ea",
-                "reference": "74cbe722ce6edbd0e84a35b2dfe395c105e0c3ea",
+                "url": "https://gitlab.com/api/v4/projects/SplashTools%2Fscopes/repository/archive.zip?sha=7373c37e3ebfcd0e537afb3bbba4051dc3c32718",
+                "reference": "7373c37e3ebfcd0e537afb3bbba4051dc3c32718",
                 "shasum": ""
             },
             "require": {
@@ -6709,7 +6709,7 @@
                 "issues": "https://gitlab.com/SplashTools/scopes/-/issues",
                 "source": "https://gitlab.com/SplashTools/scopes/-/tree/1.0"
             },
-            "time": "2026-12-08T15:09:43+00:00"
+            "time": "2026-12-09T13:35:42+00:00"
         },
         {
             "name": "stof/doctrine-extensions-bundle",

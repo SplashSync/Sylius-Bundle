@@ -1,0 +1,12 @@
+# Splash Sync Plugin for Sylius
+
+> Splash Sync connector for Sylius (Symfony eCommerce framework): shares customers, addresses, products, stocks, orders and invoices with every application of a Splash Sync account.
+
+All guidelines for LLMs and AI agents are in [AGENTS.md](AGENTS.md).
+
+## Docs
+
+- [AGENTS.md](AGENTS.md): architecture, conventions, development environment, quality & tests
+- [Overview](src/Resources/docs/1-overview.en.md): what the plugin synchronizes
+- [Installation](src/Resources/docs/start/1-install.en.md): install & connect the plugin
+- [Configuration](src/Resources/docs/start/2-configuration.en.md): bundle configuration reference

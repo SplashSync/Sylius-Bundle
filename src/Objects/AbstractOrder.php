@@ -124,12 +124,22 @@ abstract class AbstractOrder extends AbstractStandaloneObject implements Primary
     }
 
     /**
-     * Check if Logistic Mode is Enabled
+     * Check if Logistic Mode is Enabled (Never for Invoices)
      */
     protected function isLogisticMode(): bool
     {
         return !($this instanceof Invoice)
-            && !empty($this->getParameter("logistic", false))
+            && $this->locator->getConfiguration()->isLogisticMode()
+        ;
+    }
+
+    /**
+     * Check if Simple Shipping Mode is Enabled: Logistic without Multi-Shipments (Never for Invoices)
+     */
+    protected function isSimpleShippingMode(): bool
+    {
+        return !($this instanceof Invoice)
+            && $this->locator->getConfiguration()->isSimpleShippingMode()
         ;
     }
 }

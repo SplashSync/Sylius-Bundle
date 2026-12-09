@@ -41,6 +41,10 @@ splash_sylius_splash:
     units:
         weights:        kg
         dimensions:     m
+    # Optional features (defaults: disabled)
+    features:
+        logistic:           false
+        multi_shipments:    false
     # Payment methods mapping: Sylius payment method code => Splash payment method code
     # Default values below: configured entries are merged over them
     payment_methods:
@@ -78,3 +82,20 @@ Les plateformes de paiement (Mollie, Adyen) proposent plusieurs moyens de paieme
 
 Codes Splash recommandés : `ByBankTransferInAdvance`, `CheckInAdvance`, `Cash`, `COD`, `ByInvoice`, `DirectDebit`, `CreditCard`, `PayPal`, `AmazonPay`, `ApplePay`, `GoogleCheckout`.
 Les valeurs brutes de Sylius sont aussi disponibles sur chaque paiement : code du mode de paiement (`methodCode`) et passerelle (`methodGateway`).
+
+### Fonctionnalités
+
+Comportements optionnels du plugin, tous désactivés par défaut :
+
+- `logistic` : mode logistique. Le statut et les expéditions des commandes sont pilotés par une application logistique (WMS / OMS), connectée via Splash ;
+- `multi_shipments` : une commande peut être expédiée en plusieurs colis, chacun avec son propre contenu.
+
+Ces fonctionnalités remplacent l'ancien paramètre `logistic` de la configuration du connecteur Splash.
+
+| Mode | `logistic` | `multi_shipments` | Numéro de suivi de la première expédition |
+|---|---|---|---|
+| Standard | `false` | indifférent | Lecture seule |
+| Expédition simple | `true` | `false` | **Lecture & écriture** : l'application logistique le renvoie |
+| Multi-expéditions | `true` | `true` | Lecture seule : les colis sont gérés dans la liste des expéditions |
+
+Les champs de la première expédition (numéro de suivi, code et nom de la méthode d'expédition) sont toujours disponibles.
