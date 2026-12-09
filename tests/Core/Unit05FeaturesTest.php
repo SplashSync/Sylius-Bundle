@@ -17,9 +17,13 @@ namespace Test\Splash\SyliusSplashPlugin\Core;
 
 use PHPUnit\Framework\Assert;
 use Splash\SyliusSplashPlugin\DependencyInjection\Configuration;
+use Splash\SyliusSplashPlugin\DependencyInjection\SplashSyliusSplashExtension;
+use Splash\SyliusSplashPlugin\Objects\Invoice;
+use Splash\SyliusSplashPlugin\Objects\Order;
 use Splash\SyliusSplashPlugin\Services\System\ConfigurationManager;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Config\Definition\Processor;
+use Symfony\Component\DependencyInjection\ContainerBuilder;
 
 /**
  * Splash Sylius Bundle Configuration: Optional Features
@@ -32,6 +36,7 @@ class Unit05FeaturesTest extends KernelTestCase
     public function testDefaultFeatures(): void
     {
         $manager = $this->buildManager(array());
+        Assert::assertTrue($manager->isInvoicesEnabled());
         Assert::assertFalse($manager->isLogisticMode());
         Assert::assertFalse($manager->isMultiShipmentsMode());
         Assert::assertFalse($manager->isSimpleShippingMode());
@@ -63,12 +68,33 @@ class Unit05FeaturesTest extends KernelTestCase
     }
 
     /**
+     * Invoices Feature Disabled: Invoice Object Service is Removed
+     */
+    public function testDisabledInvoices(): void
+    {
+        $manager = $this->buildManager(array("features" => array("invoices" => false)));
+        Assert::assertFalse($manager->isInvoicesEnabled());
+        //====================================================================//
+        // Load Bundle Extension in an Empty Container
+        foreach (array(true, false) as $enabled) {
+            $container = new ContainerBuilder();
+            (new SplashSyliusSplashExtension())->load(
+                array(array("features" => array("invoices" => $enabled))),
+                $container
+            );
+            Assert::assertSame($enabled, $container->hasDefinition(Invoice::class));
+            Assert::assertTrue($container->hasDefinition(Order::class));
+        }
+    }
+
+    /**
      * Configuration Manager Service Exposes Features (CI/CD: Disabled)
      */
     public function testServiceFeatures(): void
     {
         $manager = static::getContainer()->get(ConfigurationManager::class);
         Assert::assertInstanceOf(ConfigurationManager::class, $manager);
+        Assert::assertTrue($manager->isInvoicesEnabled());
         Assert::assertFalse($manager->isLogisticMode());
         Assert::assertFalse($manager->isMultiShipmentsMode());
     }

@@ -43,6 +43,7 @@ splash_sylius_splash:
         dimensions:     m
     # Optional features (defaults: disabled)
     features:
+        invoices:           true
         logistic:           false
         multi_shipments:    false
     # Payment methods mapping: Sylius payment method code => Splash payment method code
@@ -85,10 +86,12 @@ Les valeurs brutes de Sylius sont aussi disponibles sur chaque paiement : code d
 
 ### Fonctionnalités
 
-Comportements optionnels du plugin, tous désactivés par défaut :
+Comportements optionnels du plugin :
 
-- `logistic` : mode logistique. Le statut et les expéditions des commandes sont pilotés par une application logistique (WMS / OMS), connectée via Splash ;
-- `multi_shipments` : une commande peut être expédiée en plusieurs colis, chacun avec son propre contenu.
+- `invoices` (activé par défaut) : les commandes Sylius sont aussi exposées comme factures Splash. Une fois désactivé,
+  l'objet `Invoice` est retiré du connecteur ;
+- `logistic` (désactivé par défaut) : mode logistique. Le statut et les expéditions des commandes sont pilotés par une application logistique (WMS / OMS), connectée via Splash ;
+- `multi_shipments` (désactivé par défaut) : une commande peut être expédiée en plusieurs colis, chacun avec son propre contenu.
 
 Ces fonctionnalités remplacent l'ancien paramètre `logistic` de la configuration du connecteur Splash.
 
@@ -99,3 +102,8 @@ Ces fonctionnalités remplacent l'ancien paramètre `logistic` de la configurati
 | Multi-expéditions | `true` | `true` | Lecture seule : les colis sont gérés dans la liste des expéditions |
 
 Les champs de la première expédition (numéro de suivi, code et nom de la méthode d'expédition) sont toujours disponibles.
+
+Le statut de la commande (`status`) suit la même règle : il n'est **modifiable qu'en mode expédition simple**.
+L'application logistique renvoie l'avancement de l'expédition : expédiée (`OrderInTransit` ou `OrderDelivered`)
+ou annulée (`OrderCanceled`, n'annule que l'expédition). Un statut vide est ignoré. Dans ce mode, le mode de synchronisation du statut est **écriture préférée** (prefer write).
+En mode multi-expéditions, le statut suit les expéditions.

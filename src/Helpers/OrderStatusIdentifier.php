@@ -45,17 +45,26 @@ class OrderStatusIdentifier
                 return OrderStatus::DRAFT;
             case OrderInterface::STATE_NEW:
             case OrderInterface::STATE_FULFILLED:
-                if (!self::isPaid($order)) {
-                    return OrderStatus::PAYMENT_DUE;
-                }
-                if (!self::isShipped($order)) {
-                    return OrderStatus::PROCESSING;
-                }
-
-                return OrderStatus::DELIVERED;
+                return self::toSplashFromShipping($order);
         }
 
         return null;
+    }
+
+    /**
+     * Identify Status of a Checked Out Order: Shipping First, then Payment
+     *
+     * - Shipping cancelled (by a logistic application): the order is canceled
+     * - Shipped orders are delivered, even if not paid yet (i.e. cash on delivery)
+     */
+    public static function toSplashFromShipping(OrderInterface $order): string
+    {
+        return match (true) {
+            OrderShippingStates::STATE_CANCELLED === $order->getShippingState() => OrderStatus::CANCELED,
+            self::isShipped($order) => OrderStatus::DELIVERED,
+            !self::isPaid($order) => OrderStatus::PAYMENT_DUE,
+            default => OrderStatus::PROCESSING,
+        };
     }
 
     /**

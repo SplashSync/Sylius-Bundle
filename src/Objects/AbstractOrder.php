@@ -46,11 +46,10 @@ abstract class AbstractOrder extends AbstractStandaloneObject implements Primary
     use Order\CrudTrait;
     use Order\PrimaryTrait;
     use Order\CoreTrait;
-    use Order\StatusMetaTrait;
+    use Order\StatusFlagsTrait;
+    use Order\StatusRawTrait;
     use Order\ItemsTrait;
     use Order\PaymentsTrait;
-    use Order\StatusOrderTrait;
-    use Order\StatusShippingTrait;
     use Order\DeliveryTrait;
     use Order\TotalsTrait;
     use Order\ShipmentTrait;

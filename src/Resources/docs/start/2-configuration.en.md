@@ -39,6 +39,7 @@ splash_sylius_splash:
         dimensions:     m
     # Optional features (defaults: disabled)
     features:
+        invoices:           true
         logistic:           false
         multi_shipments:    false
     # Payment methods mapping: Sylius payment method code => Splash payment method code
@@ -81,10 +82,12 @@ Raw Sylius values are also available on each payment: method code (`methodCode`)
 
 ### Features
 
-Optional behaviours of the plugin, all disabled by default:
+Optional behaviours of the plugin:
 
-- `logistic`: logistic mode. Orders status and shipments are driven by a logistic application (WMS / OMS), connected through Splash;
-- `multi_shipments`: an order may be shipped in several parcels, each one with its own contents.
+- `invoices` (enabled by default): Sylius orders are also exposed as Splash invoices. When disabled, the `Invoice`
+  object is removed from the connector;
+- `logistic` (disabled by default): logistic mode. Orders status and shipments are driven by a logistic application (WMS / OMS), connected through Splash;
+- `multi_shipments` (disabled by default): an order may be shipped in several parcels, each one with its own contents.
 
 These features replace the former `logistic` parameter of the Splash connector configuration.
 
@@ -95,3 +98,8 @@ These features replace the former `logistic` parameter of the Splash connector c
 | Multi-shipments | `true` | `true` | Read only: parcels are managed in the shipments list |
 
 The first shipment fields (tracking number, shipping method code & name) are always available.
+
+The order status (`status`) follows the same rule: it is **writable in simple shipping mode only**.
+The logistic application sends the shipping progress back: shipped (`OrderInTransit` or `OrderDelivered`)
+or canceled (`OrderCanceled`, cancels the shipping only). An empty status is ignored. In this mode, the status sync mode is **prefer write**.
+In multi-shipments mode, the status follows the shipments.

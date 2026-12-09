@@ -15,36 +15,50 @@
 
 namespace Splash\SyliusSplashPlugin\Objects\Order;
 
+use Splash\Core\Client\Splash;
 use Splash\Core\Dictionary\Objects\Order\Status as OrderStatus;
-use Splash\Core\Dictionary\SplFields;
 use Splash\SyliusSplashPlugin\Helpers\OrderStatusIdentifier;
+use Splash\SyliusSplashPlugin\Helpers\ShippingStatusIdentifier;
+use Splash\Templates\Order\OrderStatusFields;
 
 /**
- * Sylius Customer Order Status Field
+ * Sylius Order Status: Splash Normalized Order Status (Order Object Only)
+ *
+ * Merges Sylius order, payment & shipping states into a single status.
+ * Writable in simple shipping mode only, with prefer write sync mode: the logistic application
+ * sends the shipping progress back (shipped, canceled). In multi-shipments mode, the status follows shipments.
  */
 trait StatusOrderTrait
 {
     /**
-     * Build Customer Order Status Fields using FieldFactory
+     * Order Statuses Supported by Sylius
+     *
+     * In Transit is accepted on write only, as a shipped order.
+     *
+     * @var string[]
+     */
+    private static array $orderStatusChoices = array(
+        OrderStatus::CANCELED,
+        OrderStatus::DRAFT,
+        OrderStatus::PAYMENT_DUE,
+        OrderStatus::PROCESSING,
+        OrderStatus::IN_TRANSIT,
+        OrderStatus::DELIVERED,
+    );
+
+    /**
+     * Build Order Status Fields using FieldFactory
      */
     protected function buildOrderStatusFields(): void
     {
-        $isLogistic = $this->isLogisticMode();
-        //====================================================================//
-        // Order Current Status
-        $this->fieldsFactory()->create(SplFields::VARCHAR)
-            ->identifier("status")
-            ->name("Order Status")
-            ->microData(
-                "http://schema.org/Order",
-                $isLogistic ? "mainStatus" : "orderStatus"
-            )
-            ->addChoice(OrderStatus::CANCELED, "Cancelled")
-            ->addChoice(OrderStatus::DRAFT, "Draft")
-            ->addChoice(OrderStatus::PROCESSING, "Processing")
-            ->addChoice(OrderStatus::IN_TRANSIT, "Shipment Done")
-            ->addChoice(OrderStatus::DELIVERED, "Delivered")
-            ->isReadOnly()
+        $this->fieldsFactory()
+            ->createFromTemplate("status", OrderStatusFields::STATUS)
+            ->addChoices(array_intersect_key(
+                OrderStatus::getAllChoices(),
+                array_flip(self::$orderStatusChoices)
+            ))
+            ->isListed()
+            ->isReadOnly(!$this->isSimpleShippingMode())
         ;
     }
 
@@ -59,8 +73,51 @@ trait StatusOrderTrait
         if ("status" != $fieldName) {
             return;
         }
-
         $this->out[$fieldName] = OrderStatusIdentifier::toSplash($this->object);
         unset($this->in[$key]);
+    }
+
+    /**
+     * Write requested Field: Simple Shipping Mode Only
+     *
+     * @param string      $fieldName Field Identifier / Name
+     * @param null|string $fieldData Field Data
+     */
+    protected function setOrderStatusFields(string $fieldName, ?string $fieldData): void
+    {
+        if ("status" != $fieldName) {
+            return;
+        }
+        unset($this->in[$fieldName]);
+        //====================================================================//
+        // Empty Status is Never Taken into Account, Same Status is Skipped
+        if (!$this->isSimpleShippingMode() || empty($fieldData)) {
+            return;
+        }
+        if ($fieldData == OrderStatusIdentifier::toSplash($this->object)) {
+            return;
+        }
+        //====================================================================//
+        // Only Checked Out Orders, not Canceled by Sylius
+        if (OrderStatusIdentifier::isDraft($this->object) || OrderStatusIdentifier::isCanceled($this->object)) {
+            Splash::log()->war("Order Status: draft or canceled orders are not updated by logistic");
+
+            return;
+        }
+
+        //====================================================================//
+        // Update Shipping State
+        try {
+            $updated = $this->locator->getOrderShipmentsManager()->updateShippingStatus(
+                $this->object,
+                (string) ShippingStatusIdentifier::toSplash($this->object),
+                $fieldData
+            );
+            if ($updated) {
+                $this->needUpdate();
+            }
+        } catch (\Throwable $ex) {
+            Splash::log()->err($ex->getMessage());
+        }
     }
 }

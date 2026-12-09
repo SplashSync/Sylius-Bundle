@@ -52,6 +52,11 @@ class ConfigurationManager
     private string $defaultChannel;
 
     /**
+     * Invoices Feature: Expose Sylius Orders as Splash Invoices
+     */
+    private bool $invoices;
+
+    /**
      * Shop Default Locale Code
      */
     private string $locale;
@@ -107,6 +112,7 @@ class ConfigurationManager
         );
         $this->locale = $locale;
         $this->imagesFolder = $publicDir.self::IMAGES_PATH;
+        $this->invoices = (bool) ($configuration["features"]["invoices"] ?? true);
         $this->configureLogistic($configuration);
         //====================================================================//
         // Validate Configuration
@@ -114,6 +120,14 @@ class ConfigurationManager
         Assert::stringNotEmpty($this->locale, "Splash Sylius: Shop Default Locale must be defined");
         Assert::allStringNotEmpty($this->paymentMethods, "Splash Sylius: Payment Methods must map to Splash codes");
         Assert::allStringNotEmpty($this->paymentGateways, "Splash Sylius: Payment Gateways must map to Splash codes");
+    }
+
+    /**
+     * Check if Invoices Feature is Enabled
+     */
+    public function isInvoicesEnabled(): bool
+    {
+        return $this->invoices;
     }
 
     /**

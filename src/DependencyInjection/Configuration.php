@@ -55,6 +55,10 @@ class Configuration implements ConfigurationInterface
         $features = $children->arrayNode('features');
         $features->addDefaultsIfNotSet();
         $featuresChildren = $features->children();
+        $featuresChildren->booleanNode('invoices')
+            ->defaultTrue()
+            ->info('Invoices: expose Sylius orders as Splash invoices. When disabled, the Invoice object is removed.')
+        ;
         $featuresChildren->booleanNode('logistic')
             ->defaultFalse()
             ->info('Logistic mode: orders status & shipments are driven by a logistic application (WMS / OMS).')

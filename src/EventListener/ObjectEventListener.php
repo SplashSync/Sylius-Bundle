@@ -25,6 +25,7 @@ use Splash\Bundle\Services\ConnectorsManager;
 use Splash\Core\Client\Splash;
 use Splash\Core\Dictionary\SplOperations;
 use Splash\Local\Local;
+use Splash\SyliusSplashPlugin\Services\System\ConfigurationManager;
 use Sylius\Component\Core\Model\AddressInterface;
 use Sylius\Component\Core\Model\ChannelPricingInterface;
 use Sylius\Component\Core\Model\CustomerInterface;
@@ -84,8 +85,10 @@ class ObjectEventListener
      *
      * @param ConnectorsManager $manager
      */
-    public function __construct(ConnectorsManager $manager)
-    {
+    public function __construct(
+        ConnectorsManager $manager,
+        private readonly ConfigurationManager $configuration,
+    ) {
         //====================================================================//
         // Store Faker Connector Manager
         $this->manager = $manager;
@@ -386,7 +389,10 @@ class ObjectEventListener
     private function isInvoiceCommitRequired(string $objectType, $objectIds, string $action): bool
     {
         //====================================================================//
-        // Entity is An Order
+        // Invoices Enabled & Entity is An Order
+        if (!$this->configuration->isInvoicesEnabled()) {
+            return false;
+        }
         if (("Order" != $objectType) || !is_scalar($objectIds)) {
             return false;
         }

@@ -16,6 +16,7 @@
 namespace Splash\SyliusSplashPlugin\DependencyInjection;
 
 use Exception;
+use Splash\SyliusSplashPlugin\Objects\Invoice;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
@@ -40,6 +41,11 @@ class SplashSyliusSplashExtension extends Extension implements PrependExtensionI
 
         $loader = new Loader\YamlFileLoader($container, new FileLocator(__DIR__.'/../Resources/config'));
         $loader->load('services.yml');
+        //====================================================================//
+        // Invoices Feature Disabled: Remove Invoice Object
+        if (empty($config['features']['invoices'])) {
+            $container->removeDefinition(Invoice::class);
+        }
 
         //====================================================================//
         // Expose Bundle Configuration, parsed by Configuration Manager

@@ -16,6 +16,8 @@
 namespace Splash\SyliusSplashPlugin\Objects;
 
 use Splash\Bundle\Attributes\AsStandaloneObject;
+use Splash\SyliusSplashPlugin\Helpers\OrderStatusIdentifier;
+use Sylius\Component\Core\Model\OrderInterface;
 
 /**
  * Sylius Order Object
@@ -23,4 +25,20 @@ use Splash\Bundle\Attributes\AsStandaloneObject;
 #[AsStandaloneObject("Order")]
 class Order extends AbstractOrder
 {
+    use Order\StatusOrderTrait;
+
+    /**
+     * Transform Order To Orders List Array Data: Add Order Status
+     *
+     * @param OrderInterface $order
+     *
+     * @return array
+     */
+    protected function getObjectListArray(OrderInterface $order): array
+    {
+        return array_merge(
+            parent::getObjectListArray($order),
+            array('status' => OrderStatusIdentifier::toSplash($order))
+        );
+    }
 }
