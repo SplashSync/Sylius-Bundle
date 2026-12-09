@@ -15,7 +15,6 @@
 
 namespace Splash\SyliusSplashPlugin\Services\Product;
 
-use ArrayObject;
 use Doctrine\ORM\EntityManagerInterface as Manager;
 use Doctrine\ORM\EntityRepository;
 use Splash\Core\Client\Splash;
@@ -27,7 +26,6 @@ use Sylius\Component\Core\Model\ProductVariantInterface as CoreVariant;
 use Sylius\Component\Core\Repository\ProductRepositoryInterface as Products;
 use Sylius\Component\Product\Factory\ProductFactoryInterface;
 use Sylius\Component\Product\Factory\ProductVariantFactoryInterface;
-use Sylius\Component\Product\Model\ProductInterface as BaseProduct;
 use Sylius\Component\Product\Model\ProductVariantInterface as Variant;
 
 /**
@@ -48,6 +46,16 @@ class CrudManager
         private readonly ChannelsManager $channels,
         private readonly EntityRepository $channelPricingLogEntryRepository,
     ) {
+    }
+
+    /**
+     * Find a Product Variant by SKU (Sylius Variant Code)
+     */
+    public function findVariantBySku(string $sku): ?CoreVariant
+    {
+        $variant = $this->productVariantRepository->findOneBy(array("code" => $sku));
+
+        return ($variant instanceof CoreVariant) ? $variant : null;
     }
 
     /**
@@ -76,11 +84,11 @@ class CrudManager
     /**
      * Create Request Object
      *
-     * @param array|ArrayObject $inputs Objects Input Array
+     * @param array<string, mixed> $inputs Objects Input Array
      *
      * @return null|Variant
      */
-    public function createVariant($inputs): ?Variant
+    public function createVariant(array $inputs): ?Variant
     {
         //====================================================================//
         // Stack Trace
@@ -162,7 +170,7 @@ class CrudManager
         //====================================================================//
         // Last Variant => Product Images are Removed with the Variant
         $isLastVariant = ($product->getVariants()->count() <= 1);
-        if ($isLastVariant) {
+        if ($isLastVariant && $product instanceof Product) {
             $this->removeProductImages($product);
         }
         //====================================================================//
@@ -184,11 +192,11 @@ class CrudManager
     /**
      * Check if Enough Inputs for Create
      *
-     * @param array|ArrayObject $inputs Objects Input Array
+     * @param array<string, mixed> $inputs Objects Input Array
      *
      * @return bool
      */
-    private function isReadyToCreate($inputs): bool
+    private function isReadyToCreate(array $inputs): bool
     {
         //====================================================================//
         // Check Product SKU / Code is given
@@ -207,11 +215,11 @@ class CrudManager
     /**
      * Search for Base Product by Given Existing Variants Ids
      *
-     * @param array|ArrayObject $inputs Objects Input Array
+     * @param array<string, mixed> $inputs Objects Input Array
      *
      * @return null|Product
      */
-    private function getBaseProduct($inputs): ?Product
+    private function getBaseProduct(array $inputs): ?Product
     {
         //====================================================================//
         // Stack Trace
@@ -230,6 +238,9 @@ class CrudManager
         //====================================================================//
         // For Each Available Variants
         foreach ($variants as $variant) {
+            if (!is_array($variant)) {
+                continue;
+            }
             //====================================================================//
             // Check Product Searched Product
             $baseProduct = $this->isBaseProduct($variant);
@@ -244,11 +255,11 @@ class CrudManager
     /**
      * Is Base Product by Given Existing Variants Ids
      *
-     * @param array|ArrayObject $variant Variant Input Array
+     * @param array<mixed> $variant Variant Input Array
      *
      * @return null|Product
      */
-    private function isBaseProduct($variant): ?Product
+    private function isBaseProduct(array $variant): ?Product
     {
         //====================================================================//
         // Check Product Id is here
@@ -278,11 +289,8 @@ class CrudManager
     /**
      * Remove All Images of a Product (Flushed with the Last Variant Removal)
      */
-    private function removeProductImages(BaseProduct $product): void
+    private function removeProductImages(Product $product): void
     {
-        if (!$product instanceof Product) {
-            return;
-        }
         foreach ($product->getImages()->toArray() as $image) {
             $product->removeImage($image);
             $this->productManager->remove($image);

@@ -39,6 +39,16 @@ class CrudManager
     }
 
     /**
+     * Find an Order by Number (Reference Shown to the Customer)
+     */
+    public function findByNumber(string $number): ?OrderInterface
+    {
+        $order = $this->orderRepository->findOneBy(array("number" => $number));
+
+        return ($order instanceof OrderInterface) ? $order : null;
+    }
+
+    /**
      * Create a New Order, in Default Channel, Locale & Currency
      *
      * @throws Exception

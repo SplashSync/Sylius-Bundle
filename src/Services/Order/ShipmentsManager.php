@@ -18,7 +18,6 @@ namespace Splash\SyliusSplashPlugin\Services\Order;
 use DateTime;
 use Exception;
 use Splash\Core\Dictionary\Objects\Order\Status as OrderStatus;
-use Splash\Core\Dictionary\Objects\Shipment\Status;
 use Splash\Core\Helpers\ShipmentContentsHelper;
 use Splash\SyliusSplashPlugin\Dictionary\SyliusShipmentStates;
 use Splash\SyliusSplashPlugin\Helpers\ShippingStatusIdentifier;
@@ -58,7 +57,7 @@ class ShipmentsManager
      */
     public function getStatus(ShipmentInterface $shipment): string
     {
-        return SyliusShipmentStates::STATUSES[(string) $shipment->getState()] ?? Status::UNKNOWN;
+        return SyliusShipmentStates::toSplash($shipment->getState());
     }
 
     /**

@@ -15,6 +15,7 @@
 
 namespace Splash\SyliusSplashPlugin\Models\Locator;
 
+use Splash\SyliusSplashPlugin\Services\System\CarriersManager;
 use Splash\SyliusSplashPlugin\Services\System\ChannelsManager;
 use Splash\SyliusSplashPlugin\Services\System\ConfigurationManager;
 use Splash\SyliusSplashPlugin\Services\System\PaymentsManager;
@@ -70,5 +71,14 @@ trait LocatorSystemTrait
     public function getUnitsManager(): UnitsManager
     {
         return $this->get(UnitsManager::class);
+    }
+
+    /**
+     * Get Carriers Manager (Shipping Methods)
+     */
+    #[SubscribedService(CarriersManager::class)]
+    public function getCarriersManager(): CarriersManager
+    {
+        return $this->get(CarriersManager::class);
     }
 }

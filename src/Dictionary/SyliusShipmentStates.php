@@ -37,4 +37,12 @@ class SyliusShipmentStates
         ShipmentInterface::STATE_SHIPPED => Status::IN_TRANSIT,
         ShipmentInterface::STATE_CANCELLED => Status::CANCELED,
     );
+
+    /**
+     * Get Splash Shipment Status of a Sylius Shipment State, Unknown States are Empty
+     */
+    public static function toSplash(?string $state): string
+    {
+        return self::STATUSES[(string) $state] ?? Status::UNKNOWN;
+    }
 }

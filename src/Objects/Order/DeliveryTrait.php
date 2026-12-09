@@ -25,6 +25,15 @@ use Sylius\Component\Core\Model\AddressInterface;
 trait DeliveryTrait
 {
     /**
+     * Delivery Fields Read from Order Shipping Address
+     *
+     * @var string[]
+     */
+    private static array $deliveryGenericFields = array(
+        "company", "firstname", "lastname", "phoneNumber", "street", "postcode", "city", "countrycode",
+    );
+
+    /**
      * @var null|AddressInterface
      */
     private ?AddressInterface $shippingAddress;
@@ -174,25 +183,14 @@ trait DeliveryTrait
     {
         //====================================================================//
         // Generic Customer Address Fields
-        switch ($fieldName) {
-            case 'company':
-            case 'firstname':
-            case 'lastname':
-            case 'phoneNumber':
-            case 'street':
-            case 'postcode':
-            case 'city':
-            case 'countrycode':
-                $this->shippingAddress = $this->object->getShippingAddress();
-                if ($this->shippingAddress) {
-                    $this->getGeneric($fieldName, "shippingAddress");
-                } else {
-                    $this->out[$fieldName] = null;
-                }
-
-                break;
-            default:
-                return;
+        if (!in_array($fieldName, self::$deliveryGenericFields, true)) {
+            return;
+        }
+        $this->shippingAddress = $this->object->getShippingAddress();
+        if ($this->shippingAddress) {
+            $this->getGeneric($fieldName, "shippingAddress");
+        } else {
+            $this->out[$fieldName] = null;
         }
         unset($this->in[$key]);
     }
