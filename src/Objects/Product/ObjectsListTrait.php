@@ -15,6 +15,7 @@
 
 namespace Splash\SyliusSplashPlugin\Objects\Product;
 
+use Doctrine\ORM\QueryBuilder;
 use Sylius\Component\Core\Model\ProductVariantInterface;
 
 /**
@@ -23,6 +24,17 @@ use Sylius\Component\Core\Model\ProductVariantInterface;
 trait ObjectsListTrait
 {
     use \Splash\Bundle\Helpers\Doctrine\ObjectsListHelperTrait;
+
+    /**
+     * Filter Products List by SKU: Variant Code
+     *
+     * Variants with a code containing the filter.
+     */
+    protected function setObjectListFilter(QueryBuilder $queryBuilder, string $filter): void
+    {
+        $queryBuilder->andWhere($queryBuilder->expr()->like('c.code', ":textFilter"));
+        $queryBuilder->setParameter('textFilter', "%".$filter."%");
+    }
 
     /**
      * Transform Product To List Array Data
