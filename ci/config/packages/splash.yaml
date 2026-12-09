@@ -13,3 +13,14 @@ splash:
             host:           http://toolkit.sylius.local/ws/soap
     test:
         VAT:                20.0
+
+################################################################################
+# Splash Sylius Bundle: CI/CD values
+splash_sylius_splash:
+    # Payments mapping: merged over default ones (local tests check it)
+    payment_methods:
+        offline:                Cash
+        splash_test_method:     CreditCard
+    payment_gateways:
+        mollie:                 PayPal
+        splash_test_gateway:    CheckInAdvance
