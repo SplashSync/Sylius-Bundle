@@ -73,8 +73,8 @@ class Configuration implements ConfigurationInterface
             ->info('Sylius payment method code => Splash payment method code. Merged over default mapping.')
             ->useAttributeAsKey('code')
             ->normalizeKeys(false)
-            ->scalarPrototype()->cannotBeEmpty()->end()
             ->defaultValue(SyliusPaymentMethods::METHODS)
+            ->scalarPrototype()->cannotBeEmpty()->end()
         ;
         //====================================================================//
         // Payment Gateways Mapping: Sylius Gateway Factory => Splash Payment Method Code
@@ -82,8 +82,8 @@ class Configuration implements ConfigurationInterface
             ->info('Sylius gateway factory name => Splash payment method code. Merged over default mapping.')
             ->useAttributeAsKey('factory')
             ->normalizeKeys(false)
-            ->scalarPrototype()->cannotBeEmpty()->end()
             ->defaultValue(SyliusPaymentMethods::GATEWAYS)
+            ->scalarPrototype()->cannotBeEmpty()->end()
         ;
 
         return $treeBuilder;
