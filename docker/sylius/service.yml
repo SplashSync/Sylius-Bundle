@@ -27,6 +27,8 @@ services:
         build:
             context:            ${PWD}/docker/sylius
         tty:                    true
+        # Safety net: FrankenPHP may still abort on "zend_mm_heap corrupted"
+        restart:                unless-stopped
         environment:
             # Dev env without debug: profiler & toolbar kept, ~8x faster requests.
             # Config or services changes need a cache rebuild: make module (or make cc)
@@ -39,3 +41,5 @@ services:
             - ${PWD}:/builds/SplashSync/Sylius-Bundle:ro
             # In-container Makefile: live edits without image rebuild
             - ${PWD}/docker/sylius:/opt/sylius:ro
+            # OPcache sizing: live edits without image rebuild
+            - ${PWD}/docker/sylius/config/opcache.ini:/usr/local/etc/php/conf.d/zz-splash-opcache.ini:ro

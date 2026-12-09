@@ -92,6 +92,10 @@ RUN rm -rf /var/www/html \
 WORKDIR /var/www/html
 
 ################################################################################
+# OPcache sized for Sylius (default size triggers restarts, see config/opcache.ini)
+COPY config/opcache.ini /usr/local/etc/php/conf.d/zz-splash-opcache.ini
+
+################################################################################
 # SQLite compatibility (all environments)
 COPY config/sqlite.yaml config/packages/zz_splash_sqlite.yaml
 COPY src/Doctrine/ src/Doctrine/
