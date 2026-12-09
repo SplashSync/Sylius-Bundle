@@ -17,6 +17,7 @@ namespace Splash\SyliusSplashPlugin\Objects\Order;
 
 use Exception;
 use Splash\Core\Client\Splash;
+use Splash\Core\Helpers\ObjectsHelper;
 use Splash\Templates\Accounting\AccountingAddressFields;
 use Splash\Templates\Accounting\AccountingCoreFields;
 use Splash\Templates\Common\CommonNotesFields;
@@ -134,14 +135,20 @@ trait CoreTrait
         switch ($fieldName) {
             case 'customer':
                 if ($fieldData && is_scalar($fieldData)) {
-                    $this->setGenericObject($fieldName, $this->getCustomer((string) $fieldData));
+                    $this->setGenericObject(
+                        $fieldName,
+                        $this->locator->getCustomerCrudManager()->load((string) ObjectsHelper::id((string) $fieldData))
+                    );
                 }
 
                 break;
             case 'billingAddress':
             case 'shippingAddress':
                 if ($fieldData && is_scalar($fieldData)) {
-                    $this->setGenericObject($fieldName, $this->getAddress((string) $fieldData));
+                    $this->setGenericObject(
+                        $fieldName,
+                        $this->locator->getAddressCrudManager()->load((string) ObjectsHelper::id((string) $fieldData))
+                    );
                 }
 
                 break;

@@ -24,6 +24,15 @@ use Symfony\Contracts\Service\Attribute\SubscribedService;
 trait LocatorAddressTrait
 {
     /**
+     * Get Addresses CRUD Manager
+     */
+    #[SubscribedService(Address\CrudManager::class)]
+    public function getAddressCrudManager(): Address\CrudManager
+    {
+        return $this->get(Address\CrudManager::class);
+    }
+
+    /**
      * Get Sylius Provinces Manager
      */
     #[SubscribedService(Address\ProvincesManager::class)]

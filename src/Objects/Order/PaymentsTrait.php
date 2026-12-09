@@ -23,44 +23,11 @@ use Sylius\Component\Payment\Model\PaymentInterface;
 
 /**
  * Sylius Customer Order Payments Field
+ *
+ * Only validated payments are listed (see PaymentsManager).
  */
 trait PaymentsTrait
 {
-    /**
-     * Current Listed Sylius Payment
-     *
-     * @var PaymentInterface
-     */
-    protected PaymentInterface $payment;
-
-    /**
-     * Known Payment Method Codes Names
-     *
-     * @var array
-     */
-    protected static array $knownMethods = array(
-        "cash_on_delivery" => "COD",
-
-        "bank_transfer" => "ByBankTransferInAdvance",
-        "offline" => "ByBankTransferInAdvance",
-
-        "paypal" => "PayPal",
-        "paypal_express_checkout" => "PayPal",
-
-        "stripe" => "DirectDebit",
-        "stripe_checkout" => "DirectDebit",
-    );
-
-    /**
-     * List of Completed Payments States
-     *
-     * @var array
-     */
-    protected static array $completedStates = array(
-        PaymentInterface::STATE_AUTHORIZED,
-        PaymentInterface::STATE_COMPLETED,
-    );
-
     /**
      * Order Payments Fields Templates
      *
@@ -71,6 +38,19 @@ trait PaymentsTrait
         "id" => AccountingPaymentsFields::PAYMENT_NUMBER,
         "method" => AccountingPaymentsFields::PAYMENT_MODE,
         "amount" => AccountingPaymentsFields::PAYMENT_AMOUNT,
+    );
+
+    /**
+     * Order Payments Raw Sylius Fields: Read Only, No Microdata
+     *
+     * @var array<string, array{0: string, 1: string, 2: string}>
+     */
+    private static array $paymentsRawFields = array(
+        "methodCode" => array(SplFields::VARCHAR, "Method Code", "Sylius Payment Method Code"),
+        "methodGateway" => array(SplFields::VARCHAR, "Method Gateway", "Sylius Payment Method Gateway Factory"),
+        "state" => array(SplFields::VARCHAR, "State", "Sylius Payment State"),
+        "createdDateTime" => array(SplFields::DATETIME, "Created At", "Sylius Payment Creation Date & Time"),
+        "updatedDateTime" => array(SplFields::DATETIME, "Updated At", "Sylius Payment Last Update Date & Time"),
     );
 
     /**
@@ -88,7 +68,9 @@ trait PaymentsTrait
                 ->isReadOnly()
             ;
             if ("method" == $fieldId) {
-                $this->fieldsFactory()->addChoices(array_flip(self::$knownMethods));
+                $this->fieldsFactory()->addChoices(
+                    $this->locator->getPaymentsManager()->getMethodsChoices()
+                );
             }
         }
         //====================================================================//
@@ -102,6 +84,18 @@ trait PaymentsTrait
             ->group("Payments")
             ->isReadOnly()
         ;
+        //====================================================================//
+        // Payments Raw Sylius Values (No Template, No Microdata)
+        foreach (self::$paymentsRawFields as $fieldId => list($type, $name, $description)) {
+            $this->fieldsFactory()->create($type)
+                ->identifier($fieldId)
+                ->inList("payments")
+                ->name($name)
+                ->description($description)
+                ->group("Payments")
+                ->isReadOnly()
+            ;
+        }
     }
 
     /**
@@ -118,81 +112,49 @@ trait PaymentsTrait
         if (!$fieldId) {
             return;
         }
+        if (!array_key_exists($fieldId, self::$paymentsTemplates)
+            && !array_key_exists($fieldId, self::$paymentsRawFields)
+            && ("currencyCode" != $fieldId)
+        ) {
+            return;
+        }
         //====================================================================//
         // Fill List with Data
-        /** @var PaymentInterface $payment */
-        foreach ($this->getOrderPayments() as $index => $payment) {
-            //====================================================================//
-            // READ Fields
-            switch ($fieldId) {
-                case 'createdAt':
-                    $value = $payment->getCreatedAt()?->format(DatesHelper::DATE_CAST);
-
-                    break;
-                case 'id':
-                case 'currencyCode':
-                    $value = (string) $payment->{'get'.ucfirst($fieldId)}();
-
-                    break;
-                case 'method':
-                    $value = $this->getPaymentMethod($payment);
-
-                    break;
-                case 'amount':
-                    $value = doubleval($payment->getAmount() / 100);
-
-                    break;
-                default:
-                    return;
-            }
-            //====================================================================//
-            // Insert Data in List
-            ListsHelper::insert($this->out, "payments", $fieldName, $index, $value);
+        $payments = $this->locator->getPaymentsManager()->getValidatedPayments($this->object);
+        foreach ($payments as $index => $payment) {
+            ListsHelper::insert(
+                $this->out,
+                "payments",
+                $fieldName,
+                $index,
+                $this->getPaymentValue($payment, $fieldId)
+            );
         }
         unset($this->in[$key]);
     }
 
     /**
-     * Get Current Order Payments
+     * Read Sylius Payment Field Value
      *
-     * @return array
+     * @param PaymentInterface $payment Sylius Payment
+     * @param string           $fieldId Payment Field Identifier
      */
-    private function getOrderPayments(): array
+    private function getPaymentValue(PaymentInterface $payment, string $fieldId): float|string|null
     {
-        //====================================================================//
-        // Fetch Order Completed Payments
-        $completedPayments = array();
-        /** @var PaymentInterface $payment */
-        foreach ($this->object->getPayments() as $payment) {
-            if (!in_array($payment->getState(), static::$completedStates, true)) {
-                continue;
-            }
-            $completedPayments[] = $payment;
-        }
+        $manager = $this->locator->getPaymentsManager();
 
-        //====================================================================//
-        // Return Completed Order Payments
-        return $completedPayments;
-    }
-
-    /**
-     * Get Payment Item Method Name
-     *
-     * @param PaymentInterface $payment
-     *
-     * @return null|string
-     */
-    private function getPaymentMethod(PaymentInterface $payment): ?string
-    {
-        $method = $payment->getMethod();
-        if (!$method) {
-            return null;
-        }
-
-        if (array_key_exists((string) $method->getCode(), static::$knownMethods)) {
-            return static::$knownMethods[$method->getCode()];
-        }
-
-        return "Unknown";
+        return match ($fieldId) {
+            'createdAt' => $payment->getCreatedAt()?->format(DatesHelper::DATE_CAST),
+            'id' => (string) $payment->getId(),
+            'currencyCode' => (string) $payment->getCurrencyCode(),
+            'state' => (string) $payment->getState(),
+            'method' => $manager->getSplashMethod($payment),
+            'methodCode' => $manager->getMethodCode($payment),
+            'methodGateway' => $manager->getGatewayFactory($payment),
+            'amount' => $manager->getAmount($payment),
+            'createdDateTime' => $manager->getCreatedAt($payment),
+            'updatedDateTime' => $manager->getUpdatedAt($payment),
+            default => null,
+        };
     }
 }

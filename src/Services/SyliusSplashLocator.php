@@ -35,6 +35,7 @@ class SyliusSplashLocator implements ServiceSubscriberInterface
     use LocatorTraits\LocatorProductTrait;
     use LocatorTraits\LocatorCustomerTrait;
     use LocatorTraits\LocatorAddressTrait;
+    use LocatorTraits\LocatorOrderTrait;
 
     /**
      * Fetch a subscribed service & check its type

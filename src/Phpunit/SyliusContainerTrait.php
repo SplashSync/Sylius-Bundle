@@ -16,6 +16,7 @@
 namespace Splash\SyliusSplashPlugin\Phpunit;
 
 use Splash\SyliusSplashPlugin\Services\System\ChannelsManager;
+use Splash\SyliusSplashPlugin\Services\System\PaymentsManager;
 use Splash\SyliusSplashPlugin\Services\System\TaxManager;
 use Webmozart\Assert\Assert;
 
@@ -42,6 +43,17 @@ trait SyliusContainerTrait
     {
         $manager = static::getContainer()->get(TaxManager::class);
         Assert::isInstanceOf($manager, TaxManager::class);
+
+        return $manager;
+    }
+
+    /**
+     * Get Splash Payments Manager
+     */
+    protected function getPaymentsManager(): PaymentsManager
+    {
+        $manager = static::getContainer()->get(PaymentsManager::class);
+        Assert::isInstanceOf($manager, PaymentsManager::class);
 
         return $manager;
     }

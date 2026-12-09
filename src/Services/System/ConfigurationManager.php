@@ -15,6 +15,7 @@
 
 namespace Splash\SyliusSplashPlugin\Services\System;
 
+use Splash\SyliusSplashPlugin\Dictionary\SyliusPaymentMethods;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 use Webmozart\Assert\Assert;
 
@@ -68,6 +69,20 @@ class ConfigurationManager
     private string $dimensionsUnit;
 
     /**
+     * Payment Methods Mapping: Sylius Code => Splash Payment Method Code
+     *
+     * @var array<string, string>
+     */
+    private array $paymentMethods;
+
+    /**
+     * Payment Gateways Mapping: Sylius Gateway Factory => Splash Payment Method Code
+     *
+     * @var array<string, string>
+     */
+    private array $paymentGateways;
+
+    /**
      * Service Constructor
      *
      * @param array  $configuration Splash Sylius Bundle Configuration
@@ -79,12 +94,22 @@ class ConfigurationManager
         $this->defaultChannel = (string) ($configuration["default_channel"] ?? self::AUTO_CHANNEL);
         $this->weightsUnit = (string) ($configuration["units"]["weights"] ?? "kg");
         $this->dimensionsUnit = (string) ($configuration["units"]["dimensions"] ?? "m");
+        $this->paymentMethods = array_replace(
+            SyliusPaymentMethods::METHODS,
+            (array) ($configuration["payment_methods"] ?? array())
+        );
+        $this->paymentGateways = array_replace(
+            SyliusPaymentMethods::GATEWAYS,
+            (array) ($configuration["payment_gateways"] ?? array())
+        );
         $this->locale = $locale;
         $this->imagesFolder = $publicDir.self::IMAGES_PATH;
         //====================================================================//
         // Validate Configuration
         Assert::stringNotEmpty($this->defaultChannel, "Splash Sylius: Default Channel must be defined");
         Assert::stringNotEmpty($this->locale, "Splash Sylius: Shop Default Locale must be defined");
+        Assert::allStringNotEmpty($this->paymentMethods, "Splash Sylius: Payment Methods must map to Splash codes");
+        Assert::allStringNotEmpty($this->paymentGateways, "Splash Sylius: Payment Gateways must map to Splash codes");
     }
 
     /**
@@ -125,5 +150,29 @@ class ConfigurationManager
     public function getDimensionsUnit(): string
     {
         return $this->dimensionsUnit;
+    }
+
+    /**
+     * Get Payment Methods Mapping: Sylius Code => Splash Payment Method Code
+     *
+     * Configured entries merged over default mapping.
+     *
+     * @return array<string, string>
+     */
+    public function getPaymentMethods(): array
+    {
+        return $this->paymentMethods;
+    }
+
+    /**
+     * Get Payment Gateways Mapping: Sylius Gateway Factory => Splash Payment Method Code
+     *
+     * Configured entries merged over default mapping.
+     *
+     * @return array<string, string>
+     */
+    public function getPaymentGateways(): array
+    {
+        return $this->paymentGateways;
     }
 }

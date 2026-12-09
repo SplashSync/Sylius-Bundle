@@ -15,6 +15,7 @@
 
 namespace Splash\SyliusSplashPlugin\DependencyInjection;
 
+use Splash\SyliusSplashPlugin\Dictionary\SyliusPaymentMethods;
 use Splash\SyliusSplashPlugin\Services\System\ConfigurationManager;
 use Symfony\Component\Config\Definition\Builder\ArrayNodeDefinition;
 use Symfony\Component\Config\Definition\Builder\TreeBuilder;
@@ -49,6 +50,24 @@ class Configuration implements ConfigurationInterface
         $unitsChildren = $units->children();
         $unitsChildren->scalarNode('weights')->defaultValue("kg");
         $unitsChildren->scalarNode('dimensions')->defaultValue("m");
+        //====================================================================//
+        // Payment Methods Mapping: Sylius Code => Splash Payment Method Code
+        $children->arrayNode('payment_methods')
+            ->info('Sylius payment method code => Splash payment method code. Merged over default mapping.')
+            ->useAttributeAsKey('code')
+            ->normalizeKeys(false)
+            ->scalarPrototype()->cannotBeEmpty()->end()
+            ->defaultValue(SyliusPaymentMethods::METHODS)
+        ;
+        //====================================================================//
+        // Payment Gateways Mapping: Sylius Gateway Factory => Splash Payment Method Code
+        $children->arrayNode('payment_gateways')
+            ->info('Sylius gateway factory name => Splash payment method code. Merged over default mapping.')
+            ->useAttributeAsKey('factory')
+            ->normalizeKeys(false)
+            ->scalarPrototype()->cannotBeEmpty()->end()
+            ->defaultValue(SyliusPaymentMethods::GATEWAYS)
+        ;
 
         return $treeBuilder;
     }

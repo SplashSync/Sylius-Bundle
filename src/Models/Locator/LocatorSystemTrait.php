@@ -17,6 +17,7 @@ namespace Splash\SyliusSplashPlugin\Models\Locator;
 
 use Splash\SyliusSplashPlugin\Services\System\ChannelsManager;
 use Splash\SyliusSplashPlugin\Services\System\ConfigurationManager;
+use Splash\SyliusSplashPlugin\Services\System\PaymentsManager;
 use Splash\SyliusSplashPlugin\Services\System\TaxManager;
 use Splash\SyliusSplashPlugin\Services\System\UnitsManager;
 use Symfony\Contracts\Service\Attribute\SubscribedService;
@@ -51,6 +52,15 @@ trait LocatorSystemTrait
     public function getTaxManager(): TaxManager
     {
         return $this->get(TaxManager::class);
+    }
+
+    /**
+     * Get Sylius Payments Manager
+     */
+    #[SubscribedService(PaymentsManager::class)]
+    public function getPaymentsManager(): PaymentsManager
+    {
+        return $this->get(PaymentsManager::class);
     }
 
     /**

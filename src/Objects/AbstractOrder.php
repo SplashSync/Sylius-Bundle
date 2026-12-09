@@ -22,15 +22,9 @@ use Splash\Core\Interfaces\Object\PrimaryKeysAwareInterface;
 use Splash\Core\Models\Objects\GenericFieldsTrait;
 use Splash\Core\Models\Objects\IntelParserTrait;
 use Splash\Core\Models\Objects\SimpleFieldsTrait;
-use Splash\SyliusSplashPlugin\Helpers\AddressAwareTrait;
-use Splash\SyliusSplashPlugin\Helpers\CustomersAwareTrait;
 use Splash\SyliusSplashPlugin\Services\SyliusSplashLocator;
-use Sylius\Abstraction\StateMachine\StateMachineInterface;
-use Sylius\Bundle\CoreBundle\Doctrine\ORM\AddressRepository as Addresses;
-use Sylius\Bundle\CoreBundle\Doctrine\ORM\CustomerRepository as Customers;
 use Sylius\Bundle\CoreBundle\Doctrine\ORM\OrderRepository as Orders;
 use Sylius\Component\Core\Model\OrderInterface;
-use Sylius\Resource\Factory\FactoryInterface;
 
 /**
  * Sylius Orders & Invoices Objects Base
@@ -39,9 +33,6 @@ use Sylius\Resource\Factory\FactoryInterface;
  */
 abstract class AbstractOrder extends AbstractStandaloneObject implements PrimaryKeysAwareInterface
 {
-    use AddressAwareTrait;
-    use CustomersAwareTrait;
-
     // Splash Php Core Traits
     use IntelParserTrait;
     use SimpleFieldsTrait;
@@ -105,19 +96,9 @@ abstract class AbstractOrder extends AbstractStandaloneObject implements Primary
     protected object $object;
 
     /**
-     * Sylius Orders Factory
-     */
-    protected FactoryInterface $factory;
-
-    /**
      * Splash Sylius Services Locator
      */
     protected SyliusSplashLocator $locator;
-
-    /**
-     * @var StateMachineInterface
-     */
-    private StateMachineInterface $stateMachine;
 
     //====================================================================//
     // Service Constructor
@@ -128,31 +109,15 @@ abstract class AbstractOrder extends AbstractStandaloneObject implements Primary
      */
     public function __construct(
         Orders $orderRepository,
-        Customers $customerRepository,
-        Addresses $addressRepository,
         Manager $orderManager,
-        FactoryInterface $orderFactory,
-        StateMachineInterface $stateMachine,
         SyliusSplashLocator $locator
     ) {
         //====================================================================//
         // Link to Orders Repository
         $this->repository = $orderRepository;
         //====================================================================//
-        // Setup Sylius Address Repository
-        $this->setAddressRepository($addressRepository);
-        //====================================================================//
-        // Setup Sylius Customers Repository
-        $this->setCustomersRepository($customerRepository);
-        //====================================================================//
-        // Setup Sylius State Machine
-        $this->stateMachine = $stateMachine;
-        //====================================================================//
         // Link to Doctrine Entity Manager Services
         $this->entityManager = $orderManager;
-        //====================================================================//
-        // Link to Orders Factory
-        $this->factory = $orderFactory;
         //====================================================================//
         // Link to Splash Sylius Services Locator
         $this->locator = $locator;

@@ -29,33 +29,9 @@ trait CrudTrait
      * Create Request Object
      *
      * @throws Exception
-     *
-     * @return null|OrderInterface
      */
     public function create(): ?OrderInterface
     {
-        //====================================================================//
-        // Load Default Channel
-        $dfChannel = $this->locator->getChannelsManager()->getDefaultChannel();
-        //====================================================================//
-        // Create a New Object
-        /** @var OrderInterface $order */
-        $order = $this->factory->createNew();
-        $order->setChannel($dfChannel);
-        $dfLocale = $dfChannel->getDefaultLocale();
-        if ($dfLocale) {
-            $order->setLocaleCode($dfLocale->getCode());
-        }
-        $dfCurrency = $dfChannel->getBaseCurrency();
-        if ($dfCurrency) {
-            $order->setCurrencyCode($dfCurrency->getCode());
-        }
-        //====================================================================//
-        // Persist New Object
-        $this->repository->add($order);
-
-        //====================================================================//
-        // Return a New Object
-        return  $order;
+        return $this->locator->getOrderCrudManager()->create();
     }
 }
