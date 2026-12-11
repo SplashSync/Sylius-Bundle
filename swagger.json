@@ -1224,7 +1224,7 @@
                         "x-schema-org-itemtype": "http://schema.org/DataFeedItem",
                         "x-schema-org-itemprop": "dateCreated",
                         "x-technical-description": "Creation datetime of the object on the remote application. Format: Splash datetime (Y-m-d H:i:s). Read-only on most objects: the value is set once at object creation by the remote application. On sales documents, a receiving server (an OMS) may accept it in write mode: the exact datetime the document was placed on the sending server, used to filter the documents or shipments to process. On purchase documents, a receiving server (a WMS) may accept it in write mode as the document date. Used for audit trail purposes and to determine object age. This field is mapped to schema.org DataFeedItem/dateCreated. Available on all object types (ThirdParty, Address, Product, Order, Invoice, SupplierOrder). If the remote application does not track creation dates, this field should not be exposed.",
-                        "example": "2026-12-11 12:34:14"
+                        "example": "2026-12-11 13:06:58"
                     },
                     "updatedAt": {
                         "type": "string",
@@ -1236,7 +1236,7 @@
                         "x-schema-org-itemtype": "http://schema.org/DataFeedItem",
                         "x-schema-org-itemprop": "dateModified",
                         "x-technical-description": "Last modification datetime of the object on the remote application. Format: Splash datetime (Y-m-d H:i:s). This field is always read-only, the value is managed by the remote application. This field is purely informational, it is NOT used for change detection. Splash only triggers synchronization when a commit notification is received from the remote application. This field is mapped to schema.org DataFeedItem/dateModified. Available on all object types (ThirdParty, Address, Product, Order, Invoice). If the remote application does not track modification dates, this field should not be exposed.",
-                        "example": "2026-12-11 12:34:14"
+                        "example": "2026-12-11 13:06:58"
                     },
                     "customer": {
                         "type": "string",
@@ -1247,7 +1247,7 @@
                         "x-schema-org-itemtype": "http://schema.org/Organization",
                         "x-schema-org-itemprop": "ID",
                         "x-technical-description": "Splash object ID linking this address to its parent ThirdParty. Type is objectid::ThirdParty, value format is the Splash-encoded object ID. Use ObjectsHelper::encode('ThirdParty', $rawId) to write and ObjectsHelper::id($value) to read. Mapped to schema.org Organization/ID. This field establishes the parent-child relationship between ThirdParty and Address objects. When reading, the connector must return the Splash-encoded ID of the parent ThirdParty. When writing, the connector receives a Splash-encoded ID and must resolve it to a local entity reference.",
-                        "example": "114::ThirdParty"
+                        "example": "285::ThirdParty"
                     },
                     "firstname": {
                         "type": "string",
@@ -1403,7 +1403,7 @@
                         "x-schema-org-itemtype": "http://schema.org/DataFeedItem",
                         "x-schema-org-itemprop": "dateCreated",
                         "x-technical-description": "Creation datetime of the object on the remote application. Format: Splash datetime (Y-m-d H:i:s). Read-only on most objects: the value is set once at object creation by the remote application. On sales documents, a receiving server (an OMS) may accept it in write mode: the exact datetime the document was placed on the sending server, used to filter the documents or shipments to process. On purchase documents, a receiving server (a WMS) may accept it in write mode as the document date. Used for audit trail purposes and to determine object age. This field is mapped to schema.org DataFeedItem/dateCreated. Available on all object types (ThirdParty, Address, Product, Order, Invoice, SupplierOrder). If the remote application does not track creation dates, this field should not be exposed.",
-                        "example": "2026-12-11 12:34:14"
+                        "example": "2026-12-11 13:06:58"
                     },
                     "updatedAt": {
                         "type": "string",
@@ -1415,7 +1415,7 @@
                         "x-schema-org-itemtype": "http://schema.org/DataFeedItem",
                         "x-schema-org-itemprop": "dateModified",
                         "x-technical-description": "Last modification datetime of the object on the remote application. Format: Splash datetime (Y-m-d H:i:s). This field is always read-only, the value is managed by the remote application. This field is purely informational, it is NOT used for change detection. Splash only triggers synchronization when a commit notification is received from the remote application. This field is mapped to schema.org DataFeedItem/dateModified. Available on all object types (ThirdParty, Address, Product, Order, Invoice). If the remote application does not track modification dates, this field should not be exposed.",
-                        "example": "2026-12-11 12:34:14"
+                        "example": "2026-12-11 13:06:58"
                     },
                     "channel_code": {
                         "type": "string",
@@ -1457,7 +1457,7 @@
                         "x-schema-org-itemtype": "http://schema.org/Organization",
                         "x-schema-org-itemprop": "ID",
                         "x-technical-description": "Splash object ID linking this accounting document to its customer ThirdParty. Type is objectid::ThirdParty, value format is the Splash-encoded object ID. Use ObjectsHelper::encode('ThirdParty', $rawId) to write and ObjectsHelper::id($value) to read. Mapped to schema.org Organization/ID, on every accounting document. When reading, the connector must return the Splash-encoded ID of the customer ThirdParty. When writing, the connector receives a Splash-encoded ID and must resolve it to a local entity reference. MIGRATION: legacy connectors tag this field as Organization/ID on orders but as Invoice/customer on invoices, credit notes & quotations. This is the very same data, so this template unifies them: on invoicing documents, replace the legacy Invoice/customer metadata by this one. The legacy Invoice/customer tag is kept as an alternate auto-mapping tag (altTags option), so fields using this template still auto-connect with servers exposing the legacy metadata.",
-                        "example": "200::ThirdParty"
+                        "example": "976::ThirdParty"
                     },
                     "email": {
                         "type": "string",
@@ -1502,7 +1502,7 @@
                         "x-schema-org-itemtype": "http://schema.org/Order",
                         "x-schema-org-itemprop": "billingAddress",
                         "x-technical-description": "Splash object ID linking this accounting document to its billing Address. Type is objectid::Address, value format is the Splash-encoded object ID. Use ObjectsHelper::encode('Address', $rawId) to write and ObjectsHelper::id($value) to read. Mapped to schema.org Order/billingAddress.",
-                        "example": "54::Address"
+                        "example": "850::Address"
                     },
                     "shippingAddress": {
                         "type": "string",
@@ -1513,7 +1513,7 @@
                         "x-schema-org-itemtype": "http://schema.org/Order",
                         "x-schema-org-itemprop": "orderDelivery",
                         "x-technical-description": "Splash object ID linking this accounting document to its shipping Address. Type is objectid::Address, value format is the Splash-encoded object ID. Use ObjectsHelper::encode('Address', $rawId) to write and ObjectsHelper::id($value) to read. Mapped to schema.org Order/orderDelivery.",
-                        "example": "795::Address"
+                        "example": "73::Address"
                     },
                     "notes": {
                         "type": "string",
@@ -1757,10 +1757,10 @@
                         "x-technical-description": "Grand total of the accounting document (all lines, taxes, shipping and discounts included), expressed as a Splash price block (amount, VAT, currency). Mapped to schema.org Invoice/total. Read-only by convention, computed by the remote application.",
                         "example": {
                             "base": 0,
-                            "ht": 132.26,
+                            "ht": 113.96,
                             "vat": 20,
-                            "tax": 26.45,
-                            "ttc": 158.71,
+                            "tax": 22.79,
+                            "ttc": 136.75,
                             "code": "EUR",
                             "symbol": "\u20ac",
                             "name": "Euro"
@@ -1782,10 +1782,10 @@
                         "x-technical-description": "Sub-total of all product lines of the accounting document, expressed as a Splash price block (amount, VAT, currency). Mapped to schema.org Invoice/totalProducts. Read-only by convention, computed by the remote application.",
                         "example": {
                             "base": 0,
-                            "ht": 48.45,
+                            "ht": 197.87,
                             "vat": 20,
-                            "tax": 9.69,
-                            "ttc": 58.14,
+                            "tax": 39.57,
+                            "ttc": 237.44,
                             "code": "EUR",
                             "symbol": "\u20ac",
                             "name": "Euro"
@@ -1807,10 +1807,10 @@
                         "x-technical-description": "Sub-total of shipping (and services) lines of the accounting document, expressed as a Splash price block (amount, VAT, currency). Mapped to schema.org Invoice/totalShipping. Some connectors (e.g. Dolibarr) reuse this slot for non-shipping services. Read-only by convention, computed by the remote application.",
                         "example": {
                             "base": 0,
-                            "ht": 75.42,
+                            "ht": 95.85,
                             "vat": 20,
-                            "tax": 15.08,
-                            "ttc": 90.5,
+                            "tax": 19.17,
+                            "ttc": 115.02,
                             "code": "EUR",
                             "symbol": "\u20ac",
                             "name": "Euro"
@@ -1832,10 +1832,10 @@
                         "x-technical-description": "Sub-total of all discounts applied to the accounting document, expressed as a Splash price block (amount, VAT, currency). Mapped to schema.org Invoice/totalDiscount. Read-only by convention, computed by the remote application.",
                         "example": {
                             "base": 0,
-                            "ht": 63.83,
+                            "ht": 156.08,
                             "vat": 20,
-                            "tax": 12.77,
-                            "ttc": 76.6,
+                            "tax": 31.22,
+                            "ttc": 187.3,
                             "code": "EUR",
                             "symbol": "\u20ac",
                             "name": "Euro"
@@ -1941,7 +1941,7 @@
                                     "x-schema-org-itemtype": "http://schema.org/Product",
                                     "x-schema-org-itemprop": "productID",
                                     "x-technical-description": "Splash Object ID referencing the Product attached to the accounting line. Mapped to schema.org Product/productID. Final type is objectid::Product@list.",
-                                    "example": "931::Product"
+                                    "example": "852::Product"
                                 },
                                 "qty": {
                                     "type": "integer",
@@ -1970,10 +1970,10 @@
                                     "x-technical-description": "Unit price of the accounting line item, expressed as a Splash price block (amount, VAT, currency, etc.). Mapped to schema.org PriceSpecification/price. Final type is price@list.",
                                     "example": {
                                         "base": 0,
-                                        "ht": 158.61,
+                                        "ht": 147.24,
                                         "vat": 20,
-                                        "tax": 31.72,
-                                        "ttc": 190.33,
+                                        "tax": 29.45,
+                                        "ttc": 176.69,
                                         "code": "EUR",
                                         "symbol": "\u20ac",
                                         "name": "Euro"
@@ -2122,7 +2122,7 @@
                                     "description": "Sylius Payment Creation Date & Time",
                                     "x-splash-type": "datetime@list",
                                     "readOnly": true,
-                                    "example": "2026-12-11 12:34:14"
+                                    "example": "2026-12-11 13:06:58"
                                 },
                                 "updatedDateTime": {
                                     "type": "string",
@@ -2131,7 +2131,7 @@
                                     "description": "Sylius Payment Last Update Date & Time",
                                     "x-splash-type": "datetime@list",
                                     "readOnly": true,
-                                    "example": "2026-12-11 12:34:14"
+                                    "example": "2026-12-11 13:06:58"
                                 }
                             }
                         }
@@ -2281,7 +2281,7 @@
                         "x-schema-org-itemtype": "http://schema.org/DataFeedItem",
                         "x-schema-org-itemprop": "dateCreated",
                         "x-technical-description": "Creation datetime of the object on the remote application. Format: Splash datetime (Y-m-d H:i:s). Read-only on most objects: the value is set once at object creation by the remote application. On sales documents, a receiving server (an OMS) may accept it in write mode: the exact datetime the document was placed on the sending server, used to filter the documents or shipments to process. On purchase documents, a receiving server (a WMS) may accept it in write mode as the document date. Used for audit trail purposes and to determine object age. This field is mapped to schema.org DataFeedItem/dateCreated. Available on all object types (ThirdParty, Address, Product, Order, Invoice, SupplierOrder). If the remote application does not track creation dates, this field should not be exposed.",
-                        "example": "2026-12-11 12:34:14"
+                        "example": "2026-12-11 13:06:59"
                     },
                     "updatedAt": {
                         "type": "string",
@@ -2293,7 +2293,7 @@
                         "x-schema-org-itemtype": "http://schema.org/DataFeedItem",
                         "x-schema-org-itemprop": "dateModified",
                         "x-technical-description": "Last modification datetime of the object on the remote application. Format: Splash datetime (Y-m-d H:i:s). This field is always read-only, the value is managed by the remote application. This field is purely informational, it is NOT used for change detection. Splash only triggers synchronization when a commit notification is received from the remote application. This field is mapped to schema.org DataFeedItem/dateModified. Available on all object types (ThirdParty, Address, Product, Order, Invoice). If the remote application does not track modification dates, this field should not be exposed.",
-                        "example": "2026-12-11 12:34:14"
+                        "example": "2026-12-11 13:06:59"
                     },
                     "channel_code": {
                         "type": "string",
@@ -2335,7 +2335,7 @@
                         "x-schema-org-itemtype": "http://schema.org/Organization",
                         "x-schema-org-itemprop": "ID",
                         "x-technical-description": "Splash object ID linking this accounting document to its customer ThirdParty. Type is objectid::ThirdParty, value format is the Splash-encoded object ID. Use ObjectsHelper::encode('ThirdParty', $rawId) to write and ObjectsHelper::id($value) to read. Mapped to schema.org Organization/ID, on every accounting document. When reading, the connector must return the Splash-encoded ID of the customer ThirdParty. When writing, the connector receives a Splash-encoded ID and must resolve it to a local entity reference. MIGRATION: legacy connectors tag this field as Organization/ID on orders but as Invoice/customer on invoices, credit notes & quotations. This is the very same data, so this template unifies them: on invoicing documents, replace the legacy Invoice/customer metadata by this one. The legacy Invoice/customer tag is kept as an alternate auto-mapping tag (altTags option), so fields using this template still auto-connect with servers exposing the legacy metadata.",
-                        "example": "720::ThirdParty"
+                        "example": "305::ThirdParty"
                     },
                     "email": {
                         "type": "string",
@@ -2380,7 +2380,7 @@
                         "x-schema-org-itemtype": "http://schema.org/Order",
                         "x-schema-org-itemprop": "billingAddress",
                         "x-technical-description": "Splash object ID linking this accounting document to its billing Address. Type is objectid::Address, value format is the Splash-encoded object ID. Use ObjectsHelper::encode('Address', $rawId) to write and ObjectsHelper::id($value) to read. Mapped to schema.org Order/billingAddress.",
-                        "example": "441::Address"
+                        "example": "512::Address"
                     },
                     "shippingAddress": {
                         "type": "string",
@@ -2391,7 +2391,7 @@
                         "x-schema-org-itemtype": "http://schema.org/Order",
                         "x-schema-org-itemprop": "orderDelivery",
                         "x-technical-description": "Splash object ID linking this accounting document to its shipping Address. Type is objectid::Address, value format is the Splash-encoded object ID. Use ObjectsHelper::encode('Address', $rawId) to write and ObjectsHelper::id($value) to read. Mapped to schema.org Order/orderDelivery.",
-                        "example": "994::Address"
+                        "example": "797::Address"
                     },
                     "notes": {
                         "type": "string",
@@ -2635,10 +2635,10 @@
                         "x-technical-description": "Grand total of the accounting document (all lines, taxes, shipping and discounts included), expressed as a Splash price block (amount, VAT, currency). Mapped to schema.org Invoice/total. Read-only by convention, computed by the remote application.",
                         "example": {
                             "base": 0,
-                            "ht": 133.34,
+                            "ht": 177.27,
                             "vat": 20,
-                            "tax": 26.67,
-                            "ttc": 160.01,
+                            "tax": 35.45,
+                            "ttc": 212.72,
                             "code": "EUR",
                             "symbol": "\u20ac",
                             "name": "Euro"
@@ -2660,10 +2660,10 @@
                         "x-technical-description": "Sub-total of all product lines of the accounting document, expressed as a Splash price block (amount, VAT, currency). Mapped to schema.org Invoice/totalProducts. Read-only by convention, computed by the remote application.",
                         "example": {
                             "base": 0,
-                            "ht": 61.2,
+                            "ht": 30.47,
                             "vat": 20,
-                            "tax": 12.24,
-                            "ttc": 73.44,
+                            "tax": 6.09,
+                            "ttc": 36.56,
                             "code": "EUR",
                             "symbol": "\u20ac",
                             "name": "Euro"
@@ -2685,10 +2685,10 @@
                         "x-technical-description": "Sub-total of shipping (and services) lines of the accounting document, expressed as a Splash price block (amount, VAT, currency). Mapped to schema.org Invoice/totalShipping. Some connectors (e.g. Dolibarr) reuse this slot for non-shipping services. Read-only by convention, computed by the remote application.",
                         "example": {
                             "base": 0,
-                            "ht": 10.99,
+                            "ht": 70.44,
                             "vat": 20,
-                            "tax": 2.2,
-                            "ttc": 13.19,
+                            "tax": 14.09,
+                            "ttc": 84.53,
                             "code": "EUR",
                             "symbol": "\u20ac",
                             "name": "Euro"
@@ -2710,10 +2710,10 @@
                         "x-technical-description": "Sub-total of all discounts applied to the accounting document, expressed as a Splash price block (amount, VAT, currency). Mapped to schema.org Invoice/totalDiscount. Read-only by convention, computed by the remote application.",
                         "example": {
                             "base": 0,
-                            "ht": 44.63,
+                            "ht": 187.24,
                             "vat": 20,
-                            "tax": 8.93,
-                            "ttc": 53.56,
+                            "tax": 37.45,
+                            "ttc": 224.69,
                             "code": "EUR",
                             "symbol": "\u20ac",
                             "name": "Euro"
@@ -2819,7 +2819,7 @@
                                     "x-schema-org-itemtype": "http://schema.org/Product",
                                     "x-schema-org-itemprop": "productID",
                                     "x-technical-description": "Splash Object ID referencing the Product attached to the accounting line. Mapped to schema.org Product/productID. Final type is objectid::Product@list.",
-                                    "example": "265::Product"
+                                    "example": "434::Product"
                                 },
                                 "qty": {
                                     "type": "integer",
@@ -2848,10 +2848,10 @@
                                     "x-technical-description": "Unit price of the accounting line item, expressed as a Splash price block (amount, VAT, currency, etc.). Mapped to schema.org PriceSpecification/price. Final type is price@list.",
                                     "example": {
                                         "base": 0,
-                                        "ht": 56.56,
+                                        "ht": 76.88,
                                         "vat": 20,
-                                        "tax": 11.31,
-                                        "ttc": 67.87,
+                                        "tax": 15.38,
+                                        "ttc": 92.26,
                                         "code": "EUR",
                                         "symbol": "\u20ac",
                                         "name": "Euro"
@@ -3000,7 +3000,7 @@
                                     "description": "Sylius Payment Creation Date & Time",
                                     "x-splash-type": "datetime@list",
                                     "readOnly": true,
-                                    "example": "2026-12-11 12:34:14"
+                                    "example": "2026-12-11 13:06:59"
                                 },
                                 "updatedDateTime": {
                                     "type": "string",
@@ -3009,7 +3009,7 @@
                                     "description": "Sylius Payment Last Update Date & Time",
                                     "x-splash-type": "datetime@list",
                                     "readOnly": true,
-                                    "example": "2026-12-11 12:34:14"
+                                    "example": "2026-12-11 13:06:59"
                                 }
                             }
                         }
@@ -3159,7 +3159,7 @@
                         "x-schema-org-itemtype": "http://schema.org/DataFeedItem",
                         "x-schema-org-itemprop": "dateCreated",
                         "x-technical-description": "Creation datetime of the object on the remote application. Format: Splash datetime (Y-m-d H:i:s). Read-only on most objects: the value is set once at object creation by the remote application. On sales documents, a receiving server (an OMS) may accept it in write mode: the exact datetime the document was placed on the sending server, used to filter the documents or shipments to process. On purchase documents, a receiving server (a WMS) may accept it in write mode as the document date. Used for audit trail purposes and to determine object age. This field is mapped to schema.org DataFeedItem/dateCreated. Available on all object types (ThirdParty, Address, Product, Order, Invoice, SupplierOrder). If the remote application does not track creation dates, this field should not be exposed.",
-                        "example": "2026-12-11 12:34:14"
+                        "example": "2026-12-11 13:06:59"
                     },
                     "updatedAt": {
                         "type": "string",
@@ -3171,7 +3171,7 @@
                         "x-schema-org-itemtype": "http://schema.org/DataFeedItem",
                         "x-schema-org-itemprop": "dateModified",
                         "x-technical-description": "Last modification datetime of the object on the remote application. Format: Splash datetime (Y-m-d H:i:s). This field is always read-only, the value is managed by the remote application. This field is purely informational, it is NOT used for change detection. Splash only triggers synchronization when a commit notification is received from the remote application. This field is mapped to schema.org DataFeedItem/dateModified. Available on all object types (ThirdParty, Address, Product, Order, Invoice). If the remote application does not track modification dates, this field should not be exposed.",
-                        "example": "2026-12-11 12:34:14"
+                        "example": "2026-12-11 13:06:59"
                     },
                     "code": {
                         "type": "string",
@@ -3747,10 +3747,10 @@
                         "x-technical-description": "Product selling price. Splash type is 'price', a structured field containing amount, currency, VAT rate and HT/TTC flag. Mapped to schema.org Product/price. This is the main product price, available on all connectors. Listed by default.",
                         "example": {
                             "base": 0,
-                            "ht": 70.35,
+                            "ht": 178.92,
                             "vat": 20,
-                            "tax": 14.07,
-                            "ttc": 84.42,
+                            "tax": 35.78,
+                            "ttc": 214.7,
                             "code": "EUR",
                             "symbol": "\u20ac",
                             "name": "Euro"
@@ -3768,10 +3768,10 @@
                         "format": "price",
                         "example": {
                             "base": 0,
-                            "ht": 140.64,
+                            "ht": 17.16,
                             "vat": 20,
-                            "tax": 28.13,
-                            "ttc": 168.77,
+                            "tax": 3.43,
+                            "ttc": 20.59,
                             "code": "EUR",
                             "symbol": "\u20ac",
                             "name": "Euro"
@@ -3791,10 +3791,10 @@
                         "x-schema-org-itemprop": "price_web_eur",
                         "example": {
                             "base": 0,
-                            "ht": 127.46,
+                            "ht": 172.21,
                             "vat": 20,
-                            "tax": 25.49,
-                            "ttc": 152.95,
+                            "tax": 34.44,
+                            "ttc": 206.65,
                             "code": "EUR",
                             "symbol": "\u20ac",
                             "name": "Euro"
@@ -3812,10 +3812,10 @@
                         "format": "price",
                         "example": {
                             "base": 0,
-                            "ht": 107.35,
+                            "ht": 189.67,
                             "vat": 20,
-                            "tax": 21.47,
-                            "ttc": 128.82,
+                            "tax": 37.93,
+                            "ttc": 227.6,
                             "code": "EUR",
                             "symbol": "\u20ac",
                             "name": "Euro"
@@ -4971,7 +4971,7 @@
                                     "x-schema-org-itemtype": "http://schema.org/Product",
                                     "x-schema-org-itemprop": "Variants",
                                     "x-technical-description": "List of variant product IDs belonging to the same parent. Mapped to schema.org Product/Variants. Type is objectid::Product@list.",
-                                    "example": "852::Product"
+                                    "example": "726::Product"
                                 },
                                 "code": {
                                     "type": "string",
@@ -5208,7 +5208,7 @@
                         "x-schema-org-itemtype": "http://schema.org/DataFeedItem",
                         "x-schema-org-itemprop": "dateCreated",
                         "x-technical-description": "Creation datetime of the object on the remote application. Format: Splash datetime (Y-m-d H:i:s). Read-only on most objects: the value is set once at object creation by the remote application. On sales documents, a receiving server (an OMS) may accept it in write mode: the exact datetime the document was placed on the sending server, used to filter the documents or shipments to process. On purchase documents, a receiving server (a WMS) may accept it in write mode as the document date. Used for audit trail purposes and to determine object age. This field is mapped to schema.org DataFeedItem/dateCreated. Available on all object types (ThirdParty, Address, Product, Order, Invoice, SupplierOrder). If the remote application does not track creation dates, this field should not be exposed.",
-                        "example": "2026-12-11 12:34:15"
+                        "example": "2026-12-11 13:06:59"
                     },
                     "updatedAt": {
                         "type": "string",
@@ -5220,7 +5220,7 @@
                         "x-schema-org-itemtype": "http://schema.org/DataFeedItem",
                         "x-schema-org-itemprop": "dateModified",
                         "x-technical-description": "Last modification datetime of the object on the remote application. Format: Splash datetime (Y-m-d H:i:s). This field is always read-only, the value is managed by the remote application. This field is purely informational, it is NOT used for change detection. Splash only triggers synchronization when a commit notification is received from the remote application. This field is mapped to schema.org DataFeedItem/dateModified. Available on all object types (ThirdParty, Address, Product, Order, Invoice). If the remote application does not track modification dates, this field should not be exposed.",
-                        "example": "2026-12-11 12:34:15"
+                        "example": "2026-12-11 13:06:59"
                     },
                     "user_id": {
                         "type": "string",

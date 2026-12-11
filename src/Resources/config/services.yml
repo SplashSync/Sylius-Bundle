@@ -19,7 +19,7 @@ services:
         resource:       '../../Services'
 
     ################################################################################
-    # Doctrine Changes Listener: registered by #[AsDoctrineListener]
+    # Doctrine Entity Listeners: one per Sylius entity, registered by #[AsEntityListener]
     # Detects impacted Splash Objects & dispatches Commits to Splash Server
     Splash\SyliusSplashPlugin\EventListener\:
         resource:       '../../EventListener'
