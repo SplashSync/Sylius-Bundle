@@ -17,7 +17,7 @@ namespace Splash\SyliusSplashPlugin\EventListener\Product;
 
 use Splash\Bundle\Models\AbstractConnector;
 use Splash\SyliusSplashPlugin\EventListener\AbstractSyliusListener;
-use Sylius\Component\Core\Model\ProductVariantInterface;
+use Sylius\Component\Product\Model\ProductVariantInterface;
 
 /**
  * Base Listener for Entities Related to Product Variants

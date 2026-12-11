@@ -25,6 +25,7 @@ use Splash\SyliusSplashPlugin\Phpunit\SyliusContainerTrait;
 use Sylius\Component\Core\Model\ChannelPricingInterface;
 use Sylius\Component\Core\Model\CustomerInterface;
 use Sylius\Component\Core\Model\ProductInterface;
+use Sylius\Component\Core\Model\ProductVariantInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
 /**
@@ -81,7 +82,7 @@ class Unit11DeferredCommitsTest extends KernelTestCase
     {
         $product = $this->getProduct();
         $variant = $product->getVariants()->first();
-        Assert::assertNotFalse($variant);
+        Assert::assertInstanceOf(ProductVariantInterface::class, $variant);
         $channelPricing = $variant->getChannelPricings()->first();
         Assert::assertInstanceOf(ChannelPricingInterface::class, $channelPricing);
         CommitsManager::reset();
