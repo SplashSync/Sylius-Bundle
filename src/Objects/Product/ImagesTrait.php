@@ -36,18 +36,18 @@ trait ImagesTrait
             ->inList("images")
         ;
         //====================================================================//
-        // Position
+        // Position: Received Images are Sorted by Position
         $this->fieldsFactory()
             ->createFromTemplate("position", ProductGalleryFields::POSITION)
             ->inList("images")
-            ->isReadOnly()
             ->isNotTested()
         ;
         //====================================================================//
-        // Is Cover
+        // Is Cover: Read Only, Sylius Cover is the First Image
         $this->fieldsFactory()
             ->createFromTemplate("cover", ProductGalleryFields::IS_COVER)
             ->inList("images")
+            ->isReadOnly()
             ->isNotTested()
         ;
         //====================================================================//

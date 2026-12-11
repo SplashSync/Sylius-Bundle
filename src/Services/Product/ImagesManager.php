@@ -167,7 +167,9 @@ class ImagesManager
         $this->currentImages = $product->getImages();
         //====================================================================//
         // Filter Received Images List
-        $inImages = array_values(array_filter($fieldData, static fn ($inImage) => !empty($inImage["image"])));
+        $inImages = self::sortByPosition(
+            array_values(array_filter($fieldData, static fn ($inImage) => !empty($inImage["image"])))
+        );
         //====================================================================//
         // Sylius 2.x: Images are Sortable => Reuse Existing Images by Md5
         // Sylius 1.x: Images are Sorted by Id => Update Images Slot by Slot
@@ -476,6 +478,36 @@ class ImagesManager
         $productImage->setType($name);
 
         return true;
+    }
+
+    /**
+     * Sort Received Images by Position
+     *
+     * Stable sort: images without position keep their received order, after positioned ones.
+     *
+     * @param array[] $inImages Received Images List
+     *
+     * @return list<array>
+     */
+    private static function sortByPosition(array $inImages): array
+    {
+        usort($inImages, static fn (array|ArrayObject $first, array|ArrayObject $second): int => (
+            self::getReceivedPosition($first) <=> self::getReceivedPosition($second)
+        ));
+
+        return $inImages;
+    }
+
+    /**
+     * Get Received Image Position for Sorting (Images without Position are Last)
+     *
+     * @param array|ArrayObject $inImage Received Images List Item
+     */
+    private static function getReceivedPosition(array|ArrayObject $inImage): int
+    {
+        $position = $inImage["position"] ?? null;
+
+        return is_numeric($position) ? (int) $position : PHP_INT_MAX;
     }
 
     /**
