@@ -21,7 +21,7 @@ splash:
             # Your Server Secret Encryption Key
             key:        ThisIsSyliusWsEncryptionKey
             # Expert Mode. Set this url to route to your dedicated server.
-            host:       https://www.splashsync.com/ws/soap
+            host:       https://proxy.splashsync.com/ws/soap
     # Server Page Information (Optional)
     infos:
         company:        My Company Name

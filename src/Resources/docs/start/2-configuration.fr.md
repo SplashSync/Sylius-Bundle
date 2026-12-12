@@ -49,7 +49,7 @@ splash:
     connections:
         sylius:
             # ...
-            host:   https://www.splashsync.com/ws/soap     # Mode expert : url d'un serveur Splash dédié
+            host:   https://proxy.splashsync.com/ws/soap     # Mode expert : url d'un serveur Splash dédié
     # Informations affichées sur la page de votre serveur dans Splash
     infos:
         company:    My Company Name
