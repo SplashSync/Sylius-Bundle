@@ -1,54 +1,59 @@
 ---
 lang: en
 permalink: overview
-title: Splash Sync plugin for Sylius
-description: Synchronize Sylius customers, addresses, products, stocks, orders and invoices with all your business applications.
-updated: 2026-09-28
+title: Sylius for Splash Sync
+description: Connect your Sylius store to all your business applications, without double entry.
+updated: 2026-12-12
 ---
 
-Welcome to the documentation of the Splash Sync plugin for Sylius! :wave:
+### Your Sylius store, connected to everything else
 
-This plugin connects your [Sylius](https://sylius.com) store, the eCommerce framework built on Symfony, to
-[Splash Sync](https://www.splashsync.com): your customers, products, orders and invoices are shared with every
-other application of your Splash account (ERP, CRM, accounting, marketplaces, other stores...) and kept up to
-date automatically.
+Customers, catalog, stocks, orders and invoices flow between Sylius and your other applications:
+ERP, CRM, PIM, accounting, logistics, marketplaces, other stores.
+**Automatically. In real time.** Your Sylius store becomes one of your sales channels.
 
-### Key features
+### :package: Your catalog, from a single source
 
-:busts_in_silhouette: **Merge your customers data**
-: Customers and addresses are shared with your CRM, ERP or other stores. Linked objects are merged into a
-  single Splash entity, so a change made anywhere is synchronized everywhere.
+Create and update your products and their variants from your PIM or ERP. Names and descriptions in every language
+of your store, prices for each of your channels with their strikethrough prices, photos, weights and dimensions:
+everything stays the same on all your sales channels. Your product attributes are matched by name with the
+attributes of your PIM.
 
-:package: **Synchronize products & stocks**
-: Products, variants, prices, images and stock levels are kept in sync across all your sales channels.
-  Stocks are critical for your business: avoid errors with automated updates.
+### :file_folder: Your categories tree, always up to date
 
-:shopping_cart: **Export orders & invoices**
-: Your store becomes one of your sales channels. Orders and invoices are exported to your ERP or accounting
-  software, with items, totals, payments and shipments.
+Your categories, with their names, descriptions and images in every language, follow the tree managed in your PIM
+or ERP. Products are linked to their categories, with their main category.
 
-:bar_chart: **Consolidate your financial analytics**
-: All your sales, from every channel, in a single place... with no effort.
+### :chart_with_upwards_trend: Stocks always right
 
-> [!NOTE]
-> Invoices are **read only**: they are exported from Sylius, never written by Splash.
+Stock levels are updated in real time from your ERP or warehouse, and every sale made in Sylius is reflected in
+your other applications. No more overselling across your sales channels.
+
+### :busts_in_silhouette: One customer profile everywhere
+
+Customers, addresses and customer groups are shared with your CRM, ERP and other stores. Duplicate profiles are
+merged: a change made anywhere is applied everywhere.
+
+### :shopping_cart: Orders sent to your back-office
+
+Orders are exported as soon as they are passed, with their items, discounts, totals and payments, translated into
+standard payment methods your ERP understands. Your logistics drives the shipping: tracking numbers and delivery
+progress are sent back to Sylius, multi-parcel shipments included.
+
+### :receipt: Invoices for your accounting
+
+Invoices are sent to your accounting software with their payment status. All your sales, from every channel, are
+consolidated in a single place.
+
+### Why you will like it
+
+No more exports, imports or copy and paste: fewer mistakes and faster shipping. Multilingual and multi-channel by
+design, open source and built on the Sylius and Symfony standards.
 
 ### Compatibility
 
-| Component | Supported versions |
-|---|---|
-| Sylius | 1.6+ |
-| PHP | 7.4 and 8.x |
-| Channels | One default channel, set in the plugin configuration |
-
-### Where to start?
-
-1. **Install the plugin** in your Sylius application.
-2. **Connect it** to your Splash account.
-3. Review the **configuration reference**.
-4. Discover what can be **synchronized**.
-
-### Contributing
-
-This plugin is open source and part of the [Splash Sync](https://www.splashsync.com) project.
-Any pull request is welcome!
+| | Version 3.x | Version 2.x | Version 1.x |
+|---|---|---|---|
+| Sylius | 1.14, 2.0 to 2.3 | 1.9 to 1.14 | 1.4 and above |
+| PHP | 8.1 and above | 7.4 to 8.2 | 7.2 and above |
+| Status | Current version | Previous version | Legacy |

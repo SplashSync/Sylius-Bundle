@@ -121,7 +121,13 @@ php vendor/bin/php-cs-fixer --allow-risky=yes --config=vendor/badpixxel/php-sdk/
 
 - User docs: `src/Resources/docs/` (`*.en.md` and `*.fr.md`, front matter required), published on
   [GitHub Pages](https://splashsync.github.io/Sylius-Bundle/).
-- Update the configuration reference (`start/2-configuration.*.md`) with every configuration change.
+- Layout: `1-overview` sells the connector (benefits in short paragraphs, compatibility table, no technique);
+  `start/` holds the installation and the main configuration parameters only; `doc/` has one page per topic
+  (products, categories, customers, orders, payments, shipping, invoices), with fields, behaviours & detailed
+  configuration, then the complete configuration reference (`doc/8-configuration`). Format & tone rules: `splash-connector` skill, `references/module-documentation.md`.
+- `en` and `fr` are both native: never add `translation:` keys to their front matter.
+- Update the configuration table (`start/2-configuration.*.md`), the configuration reference
+  (`doc/8-configuration.*.md`) and the matching `doc/` page with every configuration change.
 
 ## Git
 

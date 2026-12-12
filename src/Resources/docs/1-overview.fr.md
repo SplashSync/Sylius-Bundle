@@ -1,58 +1,59 @@
 ---
 lang: fr
 permalink: overview
-title: Plugin Splash Sync pour Sylius
-description: Synchronisez clients, adresses, produits, stocks, commandes et factures Sylius avec toutes vos applications métier.
-updated: 2026-09-28
-translation:
-    from:        en
-    source_hash: cb294c91
-    mode:        llm
+title: Sylius pour Splash Sync
+description: Connectez votre boutique Sylius à toutes vos applications métier, sans double saisie.
+updated: 2026-12-12
 ---
 
-Bienvenue dans la documentation du plugin Splash Sync pour Sylius ! :wave:
+### Votre boutique Sylius, connectée à tout le reste
 
-Ce plugin connecte votre boutique [Sylius](https://sylius.com), le framework eCommerce basé sur Symfony, à
-[Splash Sync](https://www.splashsync.com) : vos clients, produits, commandes et factures sont partagés avec
-toutes les autres applications de votre compte Splash (ERP, CRM, comptabilité, marketplaces, autres
-boutiques...) et tenus à jour automatiquement.
+Clients, catalogue, stocks, commandes et factures circulent entre Sylius et vos autres applications :
+ERP, CRM, PIM, comptabilité, logistique, marketplaces, autres boutiques.
+**Automatiquement. En temps réel.** Votre boutique Sylius devient l'un de vos canaux de vente.
 
-### Fonctionnalités clés
+### :package: Votre catalogue, depuis une source unique
 
-:busts_in_silhouette: **Fusionnez les données de vos clients**
-: Clients et adresses sont partagés avec votre CRM, votre ERP ou vos autres boutiques. Les objets liés sont
-  fusionnés en une seule entité Splash : une modification faite n'importe où est synchronisée partout.
+Créez et mettez à jour vos produits et leurs variantes depuis votre PIM ou votre ERP. Noms et descriptions dans
+toutes les langues de votre boutique, prix pour chacun de vos canaux avec leurs prix barrés, photos, poids et
+dimensions : tout reste identique sur tous vos canaux de vente. Vos attributs produits sont associés par leur nom
+aux attributs de votre PIM.
 
-:package: **Synchronisez produits & stocks**
-: Produits, variantes, prix, images et niveaux de stock restent synchronisés sur tous vos canaux de vente.
-  Les stocks sont critiques pour votre activité : évitez les erreurs grâce aux mises à jour automatiques.
+### :file_folder: Votre arbre de catégories, toujours à jour
 
-:shopping_cart: **Exportez commandes & factures**
-: Votre boutique devient l'un de vos canaux de vente. Commandes et factures sont exportées vers votre ERP ou
-  votre logiciel comptable, avec lignes, totaux, paiements et expéditions.
+Vos catégories, avec leurs noms, descriptions et images dans toutes les langues, suivent l'arborescence gérée dans
+votre PIM ou votre ERP. Les produits sont liés à leurs catégories, avec leur catégorie principale.
 
-:bar_chart: **Consolidez vos analyses financières**
-: Toutes vos ventes, de tous vos canaux, en un seul endroit... sans effort.
+### :chart_with_upwards_trend: Des stocks toujours justes
 
-> [!NOTE]
-> Les factures sont en **lecture seule** : elles sont exportées depuis Sylius, jamais écrites par Splash.
+Les niveaux de stock sont mis à jour en temps réel depuis votre ERP ou votre entrepôt, et chaque vente faite dans
+Sylius est répercutée dans vos autres applications. Plus de survente sur vos canaux de vente.
+
+### :busts_in_silhouette: Un seul profil client partout
+
+Clients, adresses et groupes de clients sont partagés avec votre CRM, votre ERP et vos autres boutiques. Les profils
+en double sont fusionnés : une modification faite n'importe où s'applique partout.
+
+### :shopping_cart: Des commandes envoyées à votre back-office
+
+Les commandes sont exportées dès leur validation, avec leurs lignes, remises, totaux et paiements, traduits en
+moyens de paiement standards compris par votre ERP. Votre logistique pilote les expéditions : numéros de suivi et
+avancement de la livraison sont renvoyés à Sylius, expéditions en plusieurs colis comprises.
+
+### :receipt: Des factures pour votre comptabilité
+
+Les factures sont envoyées à votre logiciel comptable avec leur statut de paiement. Toutes vos ventes, de tous vos
+canaux, sont réunies en un seul endroit.
+
+### Pourquoi vous allez l'apprécier
+
+Fini les exports, les imports et les copier-coller : moins d'erreurs et des expéditions plus rapides. Multilingue et
+multicanal par conception, open source et construit sur les standards de Sylius et de Symfony.
 
 ### Compatibilité
 
-| Composant | Versions supportées |
-|---|---|
-| Sylius | 1.6+ |
-| PHP | 7.4 et 8.x |
-| Canaux | Un canal par défaut, défini dans la configuration du plugin |
-
-### Par où commencer ?
-
-1. **Installez le plugin** dans votre application Sylius.
-2. **Connectez-le** à votre compte Splash.
-3. Consultez la **configuration de référence**.
-4. Découvrez ce qui peut être **synchronisé**.
-
-### Contribuer
-
-Ce plugin est open source et fait partie du projet [Splash Sync](https://www.splashsync.com).
-Toutes les pull requests sont les bienvenues !
+| | Version 3.x | Version 2.x | Version 1.x |
+|---|---|---|---|
+| Sylius | 1.14, 2.0 à 2.3 | 1.9 à 1.14 | 1.4 et plus |
+| PHP | 8.1 et plus | 7.4 à 8.2 | 7.2 et plus |
+| Statut | Version actuelle | Version précédente | Ancienne version |

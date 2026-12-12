@@ -13,58 +13,37 @@ It provides access to multiples Objects for automated synchronization through Sp
 [![Total Downloads](https://poser.pugx.org/splash/sylius-bundle/downloads)](https://packagist.org/packages/splash/sylius-splash-plugin)
 [![License](https://poser.pugx.org/splash/sylius-bundle/license)](https://packagist.org/packages/splash/sylius-splash-plugin)
 
-## Installation via Composer
-
-Download Sylius-Bundle and its dependencies to the vendor directory. You can use Composer for the automated process:
+## Installation
 
 ```bash
-$ php composer.phar require splash/sylius-splash-plugin
+composer require splash/sylius-splash-plugin:^3.0
 ```
 
-Composer will install the bundle to `vendor/splash` directory.
+Then add the Splash routes, and connect the plugin to your Splash server in `config/packages/splash.yaml`:
 
-### Adding bundle to your application kernel
-
-```php
-
-// app/AppKernel.php
-
-public function registerBundles()
-{
-    $bundles = array(
-        // ...
-            new \Splash\Bundle\SplashBundle(),                          // Splash Sync Core PHP Bundle 
-            new \Splash\SyliusSplashPlugin\SplashSyliusSplashPlugin(),  // Splash Bundle for Sylius
-        // ...
-    );
-}
-
+```yaml
+splash:
+    connections:
+        sylius:
+            name:   My Sylius Store                 # Name of your server
+            id:     ThisIsSyliusWsId                # Your Splash server identifier
+            key:    ThisIsSyliusWsEncryptionKey     # Your Splash server encryption key
 ```
 
-### Configure Splash Bundles
-
-Here is the default configuration for Splash bundles:
-
-```yml
-
-    splash:
-        id:             ThisIsSyliusWsId                # Your Splash Server ID
-        key:            ThisIsSyliusWsEncryptionKey     # Your Server Secret Encryption Key
-
-    splash_sylius_splash:
-        default_channel:    FASHION_WEB                 # Select here your shop default channel
-
-```
+Complete steps in the [installation guide](src/Resources/docs/start/1-install.en.md).
 
 ## Requirements
 
-* PHP 7.4+
-* Sylius 1.6+
-* An active Splash Sync User Account
+| | Version 3.x | Version 2.x | Version 1.x |
+|---|---|---|---|
+| Sylius | 1.14, 2.0 to 2.3 | 1.9 to 1.14 | 1.4 and above |
+| PHP | 8.1 and above | 7.4 to 8.2 | 7.2 and above |
+
+An active Splash Sync account is required.
 
 ## Documentation
 
-For the configuration guide and reference, see: [Sylius Bundle Docs](https://splashsync.github.io/Sylius-Bundle/)
+Installation, configuration and synchronized data: see the [Sylius Bundle Docs](https://splashsync.github.io/Sylius-Bundle/).
 
 ## Contributing
 

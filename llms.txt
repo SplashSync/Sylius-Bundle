@@ -1,6 +1,6 @@
 # Splash Sync Plugin for Sylius
 
-> Splash Sync connector for Sylius (Symfony eCommerce framework): shares customers, addresses, products, stocks, orders and invoices with every application of a Splash Sync account.
+> Splash Sync connector for Sylius (Symfony eCommerce framework): shares customers, addresses, products, categories, stocks, orders and invoices with every application of a Splash Sync account.
 
 All guidelines for LLMs and AI agents are in [AGENTS.md](AGENTS.md).
 
@@ -9,4 +9,16 @@ All guidelines for LLMs and AI agents are in [AGENTS.md](AGENTS.md).
 - [AGENTS.md](AGENTS.md): architecture, conventions, development environment, quality & tests
 - [Overview](src/Resources/docs/1-overview.en.md): what the plugin synchronizes
 - [Installation](src/Resources/docs/start/1-install.en.md): install & connect the plugin
-- [Configuration](src/Resources/docs/start/2-configuration.en.md): bundle configuration reference
+- [Configuration](src/Resources/docs/start/2-configuration.en.md): main configuration parameters
+- [Products](src/Resources/docs/doc/1-products.en.md): variants, prices per channel, stocks, images, attributes
+- [Categories](src/Resources/docs/doc/2-categories.en.md): taxons tree & products categories
+- [Customers](src/Resources/docs/doc/3-customers.en.md): customers, groups & addresses
+- [Orders](src/Resources/docs/doc/4-orders.en.md): orders, items, totals & statuses
+- [Payments](src/Resources/docs/doc/5-payments.en.md): order payments & payment methods mapping
+- [Shipping](src/Resources/docs/doc/6-shipping.en.md): logistic & multi-shipments modes
+- [Invoices](src/Resources/docs/doc/7-invoices.en.md): orders as invoices
+- [Configuration reference](src/Resources/docs/doc/8-configuration.en.md): complete configuration example, all default values
+
+Every new or changed configuration parameter must be added to the complete configuration example
+(`doc/8-configuration.en.md` & `.fr.md`), to the main parameters table (`start/2-configuration`) when it is a main
+one, and explained in the `doc/` page of its topic.
