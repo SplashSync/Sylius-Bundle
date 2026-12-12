@@ -23,6 +23,7 @@ use Liip\ImagineBundle\Imagine\Cache\CacheManager;
 use Splash\Core\Client\Splash;
 use Splash\Core\Helpers\ImagesHelper;
 use Splash\SyliusSplashPlugin\Services\System\ConfigurationManager;
+use Sylius\Component\Core\Model\ImageInterface;
 use Sylius\Component\Core\Model\ImagesAwareInterface;
 use Sylius\Component\Core\Model\ProductImageInterface;
 use Sylius\Component\Core\Model\ProductVariantInterface;
@@ -111,13 +112,13 @@ class ImagesManager
     }
 
     /**
-     * Get Product Image Splash Field Data
+     * Get Image Splash Field Data: Products & Taxons Images
      *
-     * @param ProductImageInterface $image
+     * @param ImageInterface $image
      *
      * @return array|false
      */
-    public function getImageField(ProductImageInterface $image)
+    public function getImageField(ImageInterface $image)
     {
         //====================================================================//
         // Generate Images Base Path
@@ -208,14 +209,14 @@ class ImagesManager
     //====================================================================//
 
     /**
-     * Update An Image with Image Field Data
+     * Update An Image with Image Field Data: Products & Taxons Images
      *
-     * @param ProductImageInterface $productImage
-     * @param array|ArrayObject     $inImage
+     * @param ImageInterface    $productImage
+     * @param array|ArrayObject $inImage
      *
      * @return bool True is Image was Modified
      */
-    public function updateImage(ProductImageInterface &$productImage, $inImage): bool
+    public function updateImage(ImageInterface $productImage, $inImage): bool
     {
         //====================================================================//
         // Check if Image Needs to Be Updated
@@ -401,12 +402,12 @@ class ImagesManager
     /**
      * Verify if is Searched Image
      *
-     * @param ProductImageInterface $productImage Sylius Product Image
-     * @param string                $inMd5        Expected Image Md5
+     * @param ImageInterface $productImage Sylius Product or Taxon Image
+     * @param string         $inMd5        Expected Image Md5
      *
      * @return bool
      */
-    private function isSearchedImage(ProductImageInterface $productImage, string $inMd5)
+    private function isSearchedImage(ImageInterface $productImage, string $inMd5)
     {
         //====================================================================//
         // Build Image FullPath

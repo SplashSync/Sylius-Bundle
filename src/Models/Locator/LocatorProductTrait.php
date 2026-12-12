@@ -60,6 +60,15 @@ trait LocatorProductTrait
     }
 
     /**
+     * Get Products Categories Manager
+     */
+    #[SubscribedService(Product\TaxonsManager::class)]
+    public function getProductTaxonsManager(): Product\TaxonsManager
+    {
+        return $this->get(Product\TaxonsManager::class);
+    }
+
+    /**
      * Get Products Variants Attributes Manager
      */
     #[SubscribedService(Product\AttributesManager::class)]

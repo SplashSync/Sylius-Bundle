@@ -21,6 +21,7 @@ use Splash\Core\Interfaces\Object\PrimaryKeysAwareInterface;
 use Splash\Core\Models\Objects\GenericFieldsTrait;
 use Splash\Core\Models\Objects\IntelParserTrait;
 use Splash\Core\Models\Objects\SimpleFieldsTrait;
+use Splash\Scopes\Product\CategoriesReceiver;
 use Splash\Scopes\Product\GalleryReceiver;
 use Splash\Scopes\Product\VariantsReceiver;
 use Splash\SyliusSplashPlugin\Services\SyliusSplashLocator;
@@ -35,7 +36,8 @@ use Sylius\Component\Core\Model\ProductVariantInterface;
     type: "Product",
     scopes: array(
         VariantsReceiver::class,
-        GalleryReceiver::class
+        GalleryReceiver::class,
+        CategoriesReceiver::class
     )
 )]
 class Product extends AbstractStandaloneObject implements PrimaryKeysAwareInterface
@@ -60,6 +62,7 @@ class Product extends AbstractStandaloneObject implements PrimaryKeysAwareInterf
     use Product\StocksTrait;
     use Product\CoverImageTrait;
     use Product\ImagesTrait;
+    use Product\CategoriesTrait;
     use Product\AttributesTrait;
 
     // Products Variants Traits

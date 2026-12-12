@@ -15,16 +15,11 @@
 
 namespace Splash\SyliusSplashPlugin\Tests\Core;
 
-use Doctrine\ORM\EntityManagerInterface;
-use Doctrine\Persistence\ObjectRepository;
 use PHPUnit\Framework\Assert;
 use Splash\Bundle\Services\Doctrine\DeferredCommitsQueue;
 use Splash\Core\Components\CommitsManager;
-use Splash\Core\Dictionary\SplOperations;
-use Splash\SyliusSplashPlugin\Phpunit\SyliusContainerTrait;
+use Splash\SyliusSplashPlugin\Phpunit\SyliusEntitiesTrait;
 use Sylius\Component\Core\Model\ChannelPricingInterface;
-use Sylius\Component\Core\Model\CustomerInterface;
-use Sylius\Component\Core\Model\ProductInterface;
 use Sylius\Component\Core\Model\ProductVariantInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
@@ -33,7 +28,7 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
  */
 class Unit11DeferredCommitsTest extends KernelTestCase
 {
-    use SyliusContainerTrait;
+    use SyliusEntitiesTrait;
 
     /**
      * Commit is Sent once the Flush is Done
@@ -112,60 +107,6 @@ class Unit11DeferredCommitsTest extends KernelTestCase
         foreach ($product->getVariants() as $variant) {
             Assert::assertTrue($this->isCommitted("Product", (string) $variant->getId()));
         }
-    }
-
-    /**
-     * Check if an Object Update was Committed in this Session
-     */
-    private function isCommitted(string $objectType, string $objectId): bool
-    {
-        foreach (CommitsManager::getSessionCommitted() as $commit) {
-            if (($objectType != $commit["type"]) || (SplOperations::UPDATE != $commit["action"])) {
-                continue;
-            }
-            if (in_array($objectId, array_map("strval", (array) $commit["id"]), true)) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    /**
-     * Get a Sylius Customer
-     */
-    private function getCustomer(): CustomerInterface
-    {
-        $repository = $this->getSyliusService("sylius.repository.customer");
-        Assert::assertInstanceOf(ObjectRepository::class, $repository);
-        $customer = $repository->findOneBy(array());
-        Assert::assertInstanceOf(CustomerInterface::class, $customer);
-
-        return $customer;
-    }
-
-    /**
-     * Get a Sylius Product with Variants
-     */
-    private function getProduct(): ProductInterface
-    {
-        $repository = $this->getSyliusService("sylius.repository.product");
-        Assert::assertInstanceOf(ObjectRepository::class, $repository);
-        $product = $repository->findOneBy(array());
-        Assert::assertInstanceOf(ProductInterface::class, $product);
-
-        return $product;
-    }
-
-    /**
-     * Get Doctrine Entity Manager
-     */
-    private function getEntityManager(): EntityManagerInterface
-    {
-        $entityManager = $this->getSyliusService("doctrine.orm.entity_manager");
-        Assert::assertInstanceOf(EntityManagerInterface::class, $entityManager);
-
-        return $entityManager;
     }
 
     /**

@@ -33,6 +33,7 @@ class SyliusSplashLocator implements ServiceSubscriberInterface
     use ServiceMethodsSubscriberTrait;
     use LocatorTraits\LocatorSystemTrait;
     use LocatorTraits\LocatorProductTrait;
+    use LocatorTraits\LocatorCategoryTrait;
     use LocatorTraits\LocatorCustomerTrait;
     use LocatorTraits\LocatorAddressTrait;
     use LocatorTraits\LocatorOrderTrait;

@@ -19,6 +19,7 @@ Guidelines for AI assistants and LLMs working on the Splash Sync Plugin for Syli
 | `ThirdParty` | `src/Objects/ThirdParty.php` | Customer |
 | `Address` | `src/Objects/Address.php` | Address |
 | `Product` | `src/Objects/Product.php` | Product variant (+ parent product) |
+| `Category` | `src/Objects/Category.php` | Taxon (products categories) |
 | `Order` | `src/Objects/Order.php` | Order |
 | `Invoice` | `src/Objects/Invoice.php` | Order, read only |
 
@@ -39,7 +40,7 @@ src/
 ├── Resources/config/     # Symfony services
 ├── Resources/docs/       # User documentation (en & fr)
 └── Services/             # Business logic, one folder per domain
-    ├── Address/  Customer/  Order/  Product/
+    ├── Address/  Category/  Customer/  Order/  Product/
     ├── System/           # Configuration, channels, taxes, units, payments
     └── SyliusSplashLocator.php
 tests/Core/               # PHPUnit unit tests (UnitXX...Test.php)
